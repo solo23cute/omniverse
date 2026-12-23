@@ -6,6 +6,7 @@ class_name ArmyverseNetworkPlayer
 @export var jump_velocity: float = 4.4
 
 var _gravity: float = 9.8
+@onready var _visuals: ArmyverseCharacterVisuals = $CharacterVisuals
 
 func _ready() -> void:
 	var owns_avatar := is_multiplayer_authority()
@@ -35,5 +36,6 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 
 	move_and_slide()
+	_visuals.set_motion_state(Vector2(velocity.x, velocity.z).length(), velocity.y, is_on_floor())
 	if direction.length_squared() > 0.01:
 		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 10.0))
