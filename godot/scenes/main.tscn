@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/network_world.gd" id="3_network"]
 [ext_resource type="Script" path="res://scripts/multiplayer_lobby.gd" id="4_lobby"]
 [ext_resource type="Script" path="res://scripts/vehicle_world.gd" id="5_vehicles"]
+[ext_resource type="Script" path="res://scripts/interior_manager.gd" id="6_interiors"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.36
@@ -54,3 +55,6 @@ script = ExtResource("4_lobby")
 
 [node name="VehicleWorld" type="Node3D" parent="."]
 script = ExtResource("5_vehicles")
+
+[node name="InteriorManager" type="Node3D" parent="."]
+script = ExtResource("6_interiors")
