@@ -13,7 +13,15 @@ This is the Godot 4 project for the first planned installment in **The Armyverse
 
 Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5). Desktop controls: WASD / arrow keys to move, mouse to look, Shift to sprint, Space to jump, F near a parked vehicle to enter, W/S to accelerate or reverse, A/D to steer, Space to brake, E to exit, Esc to release/capture the mouse.
 
-## Vehicle prototype\n\nThe current 3D slice adds three arcade-style drivable car prototypes to the city. Walk close to a car and press F to enter; use W/S to accelerate/reverse, A/D to steer, Space to brake and E to exit. This is an early offline driving foundation using placeholder geometry, not final vehicle physics or a finished traffic simulation. Vehicle synchronization, traffic AI, damage, garages, ownership, customization and mobile touch driving controls remain future milestones.\n\n## Series direction
+## Vehicle prototype
+
+The current 3D slice adds three arcade-style drivable car prototypes. Walk close to a car and press F to enter; use W/S to accelerate/reverse, A/D to steer, Space to brake and E to exit. This is an early offline driving foundation using placeholder geometry, not final vehicle physics or a finished traffic simulation. Vehicle synchronization, traffic AI, damage, garages, ownership, customization and mobile touch driving controls remain future milestones.
+
+## Enterable building prototype
+
+All 16 procedural buildings now have an interactive entrance. Walk up to an entrance and press F to enter a simple furnished demonstration interior; press E to return to the exact exterior position. The first interior is a shared prototype room used to verify the enter/exit flow. Individual venue layouts, furnished residential interiors, businesses, mission interactions, save/load state and multiplayer interior synchronization remain future work.
+
+## Series direction
 
 Armyverse is intended to grow from San Aurelio into a connected open-world universe with additional cities and territories, evolving neighborhoods, properties and businesses, vehicle progression, factions, police response, activities, and interconnected stories. These are goals for staged development, not claims that the systems are already implemented.
 
