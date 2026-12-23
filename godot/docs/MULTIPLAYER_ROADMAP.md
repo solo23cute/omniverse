@@ -2,7 +2,7 @@
 
 ## Direction
 
-Multiplayer is now an active development track for **Armyverse: San Aurelio**. The intended experience is a shared San Aurelio session where players can explore, meet, race, take on co-op missions, compete in team challenges, and eventually use supported properties and businesses together.
+Multiplayer is local co-op only for **Armyverse: San Aurelio**: one host and one guest on the same device or local network, with a hard maximum of two players total. There is no public matchmaking, internet server browser, relay service or third-player slot. Single-player remains fully playable offline.
 
 This document describes the target and implementation order. It is not a claim that those gameplay features are already live.
 
@@ -25,14 +25,14 @@ This document describes the target and implementation order. It is not a claim t
 5. Replicate only the state needed by other players. Do not continuously send the whole world, inventories or save files.
 6. Use reliable messages for important events and appropriate throttled/unreliable updates for frequent movement snapshots.
 7. Validate every client request, cap packet sizes and player counts, handle disconnects/timeouts, and never expose server secrets in the client.
-8. Treat public matchmaking, dedicated servers, voice, cross-play and persistent shared-world hosting as later decisions. The first online tests should be invite-only and small.
+8. Treat public matchmaking, dedicated servers, voice, cross-play and persistent shared-world hosting are out of scope. Local sessions are limited to two players total.
 
 ## Delivery milestones
 
 ### M1 — Connection and session lifecycle
 - Godot ENet host/join/leave transport wrapper.
 - Connection state and player/session signals.
-- Configurable address, port and small player cap.
+- Local IPv4 address/port and a fixed two-player total cap (one host + one guest).
 - Offline mode remains the default and continues to work without a server.
 - Automated startup/import checks and a documented two-instance manual test.
 
@@ -41,7 +41,7 @@ This document describes the target and implementation order. It is not a claim t
 - Local-only camera and input authority.
 - Interpolated remote movement and clean despawn on disconnect.
 - Host/join UI and visible connection/player status.
-- Test two clients on one LAN before internet play.
+- Test exactly two clients on one LAN; additional clients must be refused.
 
 ### M3 — Shared world interactions
 - Server-validated interaction requests.
@@ -56,11 +56,11 @@ This document describes the target and implementation order. It is not a claim t
 - Parties/invites, profiles, car meets and team challenges.
 - Shared property/business features only after persistent ownership and economy validation are secure.
 
-### M6 — Internet service and release hardening
-- Choose dedicated hosting or relay/NAT traversal based on cost and scale.
-- Authentication, moderation, privacy, abuse reporting, telemetry opt-in, server monitoring, load tests and recovery plans.
-- Android network testing across Wi-Fi/mobile networks and poor connectivity.
+### M6 — Local co-op release hardening
+- Verify the strict two-player cap and rejection of any additional connection.
+- Test private IPv4 LAN and localhost sessions, disconnect/reconnect behavior, and Android Wi-Fi compatibility.
+- Keep the mode private to the local network; do not add public matchmaking, internet relays or dedicated servers.
 
 ## Current implementation boundary
 
-The first code slice adds a reusable ENet session transport manager. It provides host/join/leave lifecycle and connection signals. It does **not** yet replicate player avatars, sync missions/vehicles, provide matchmaking, or host a public online service. Those are explicit next milestones and must be implemented and tested before advertising them as available.
+The ENet transport accepts only localhost/private IPv4 addresses and creates hosts with exactly one remote-client slot: two players total including the host. Internet play and matchmaking are intentionally unsupported. Avatar replication remains in development and must pass a real two-client test before being called ready.
