@@ -1235,7 +1235,16 @@ function makeInterior(v) {
     I.loots.push({ x: x, y: y, kind: kind, label: label, amount: amt, taken: I.hot, hold: hold || 0, holdT: 0 });
   }
   function npc(x, y, role) { I.npcs.push({ x: x, y: y, angle: Math.PI / 2, role: role, shirt: randPick(SHIRTS), pants: randPick(PANTS), skin: randPick(SKINS), flee: 0, gone: false, walk: 0 }); }
-  if (v.type === 'store') {
+  if (v.type === 'home') {
+    // Furnished residential interior with a clear route to the exit.
+    prop('booth', 54, 62, 132, 48, '#657b91');
+    prop('table', w * 0.56, 92, 58, 58, '#9b704b');
+    prop('shelf', w - 92, 62, 42, 104, '#76553c');
+    prop('booth', 58, h - 112, 104, 34, '#8b674f');
+    prop('plant', w - 48, h - 88, 30, 30, null, true);
+    prop('counter', w * 0.48, h - 82, 94, 20, '#8b674f');
+    npc(w * 0.66, h * 0.52, 'resident');
+  } else if (v.type === 'store') {
     prop('counter', w * 0.2, 62, w * 0.6, 26, '#8a5a3a');
     loot(w * 0.36, 106, 'cash', 'Rob the register', 60, 140, 0);
     loot(w * 0.64, 106, 'safe', 'Crack the counter safe', 140, 280, 1.8);
@@ -1298,7 +1307,8 @@ function leaveVenue() {
   if (!S.inside) return;
   var v = S.inside.venue, W = S.world, B = W.B;
   S.inside = null;
-  S.player.x = v.at[0] * B; S.player.y = v.at[1] * B + 26;
+  S.player.x = (typeof v.doorX === 'number') ? v.doorX : v.at[0] * B;
+  S.player.y = (typeof v.doorY === 'number') ? v.doorY + 24 : v.at[1] * B + 26;
   resolveCircle(S.player, 10, W);
   S.cam.x = S.player.x; S.cam.y = S.player.y;
   rebuildMarkers();
@@ -1497,6 +1507,24 @@ function findInteraction() {
         return { act: 'biz', label: (pend >= 1 ? 'Collect $' + pend : 'Collect business income'), entry: entry };
       }
     }
+  }
+  // Procedurally generated homes are usable destinations, not decorative shells.
+  // Named businesses and mission markers retain priority above residential doors.
+  var building = null, buildingDist = 86;
+  for (i = 0; i < S.world.blds.length; i++) {
+    var candidate = S.world.blds[i];
+    if (!candidate.enterable) continue;
+    d = dist(P.x, P.y, candidate.doorX, candidate.doorY);
+    if (d < buildingDist) { buildingDist = d; building = candidate; }
+  }
+  if (building) {
+    var bx = building.doorX, by = building.doorY;
+    return { act: 'venue', label: 'Enter: ' + building.interiorName, venue: {
+      key: S.mapId + ':home:' + building.seed, map: S.mapId, type: 'home',
+      def: { w: 460, h: 340 }, name: building.interiorName,
+      at: [Math.round(bx / S.world.B), Math.round(by / S.world.B)],
+      doorX: bx, doorY: by, seed: building.seed
+    } };
   }
   // people on the street can be robbed
   for (i = 0; i < S.peds.length; i++) {
