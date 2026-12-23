@@ -1,0 +1,48 @@
+extends CharacterBody3D
+class_name OmniversePlayerController
+
+@export var walk_speed: float = 5.2
+@export var sprint_speed: float = 8.4
+@export var ground_acceleration: float = 22.0
+@export var air_acceleration: float = 7.0
+@export var jump_velocity: float = 4.6
+@export var mouse_sensitivity: float = 0.0024
+
+@onready var camera_pivot: Node3D = $CameraPivot
+@onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
+
+var _pitch: float = -0.22
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		camera_pivot.rotate_y(-event.relative.x * mouse_sensitivity)
+		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.95, 0.12)
+		spring_arm.rotation.x = _pitch
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+
+func _physics_process(delta: float) -> void:
+	var move_input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var camera_basis: Basis = camera_pivot.global_transform.basis
+	var move_direction: Vector3 = camera_basis.x * move_input.x + camera_basis.z * move_input.y
+	move_direction.y = 0.0
+	move_direction = move_direction.normalized()
+
+	var target_speed: float = sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var acceleration: float = ground_acceleration if is_on_floor() else air_acceleration
+	velocity.x = move_toward(velocity.x, move_direction.x * target_speed, acceleration * delta)
+	velocity.z = move_toward(velocity.z, move_direction.z * target_speed, acceleration * delta)
+
+	if not is_on_floor():
+		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = jump_velocity
+
+	move_and_slide()
+
+	if move_direction.length_squared() > 0.01:
+		var target_yaw: float = atan2(move_direction.x, move_direction.z)
+		$BodyMesh.rotation.y = lerp_angle($BodyMesh.rotation.y, target_yaw, minf(1.0, delta * 10.0))
