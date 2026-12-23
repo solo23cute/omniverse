@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OMNIVERSE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hudTL">
+      <div class="bar"><div id="hpFill" class="fill hp"></div></div>
+      <div class="bar"><div id="arFill" class="fill ar"></div></div>
+      <div id="hudRow"><span id="money">$0</span><span id="stars"></span></div>
+      <div id="weaponTxt">Pistol 48</div>
+    </div>
+    <div id="hudTR">
+      <canvas id="minimap" width="164" height="164"></canvas>
+      <div id="clock">06:00</div>
+      <div id="district">Port Solara</div>
+      <div id="weather"></div>
+    </div>
+    <div id="objective" class="hidden">
+      <div id="objName"></div>
+      <div id="objText"></div>
+      <div id="objTimer"></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="prompt" class="hidden"></div>
+    <button id="btnPause" title="Menu">II</button>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" class="hidden">
+    <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+    <div id="pad">
+      <button id="btnSprint" class="tbtn small">RUN</button>
+      <button id="btnUse" class="tbtn use">USE</button>
+      <button id="btnBrake" class="tbtn small">BRAKE</button>
+      <button id="btnFire" class="tbtn fire">FIRE</button>
+    </div>
+  </div>
+
+  <!-- Title -->
+  <div id="title">
+    <div id="titleBox">
+      <div id="logo">OMNIVERSE</div>
+      <div id="tag">Two sagas. Sixteen districts. Endless jobs.</div>
+      <p class="note">An original open-world sandbox built from scratch. It is inspired by classic crime-action games, but it shares no code, art, names, characters or maps with any commercial title. The San Aurelio manifest is built in: open the Codex tab in the menu to see the plan and what is built.</p>
+      <div class="tbtns">
+        <button id="btnContinue" class="btn primary big">Continue</button>
+        <button id="btnNew" class="btn big">New Game</button>
+      </div>
+      <div id="oldNote" class="hidden">Your browser is too old to show the game controls. Install Chrome or another modern browser from the Play Store, then open this page again.</div>
+      <div id="titleHelp">Move: WASD / arrows or left stick &middot; Fire: F or FIRE &middot; Use: E or USE &middot; Run / Brake: Shift or Space / RUN, BRAKE &middot; Weapons: keys 1-5 &middot; Esc: menu</div>
+    </div>
+  </div>
+
+  <!-- Pause menu -->
+  <div id="menu" class="hidden">
+    <div id="menuBox">
+      <div id="menuHead">
+        <div id="menuTitle">OMNIVERSE</div>
+        <button id="menuResume" class="btn small">Resume &#9654;</button>
+      </div>
+      <div id="menuTabs"></div>
+      <div id="menuBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js?v=9"></script>
+<script src="js/manifest.js?v=8"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/game.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
+</body>
+</html>
