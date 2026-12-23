@@ -33,3 +33,8 @@ Target: Android 4.4 (WebView / Chrome 30+) up to Android 16. The code uses ES5 s
 ## Status
 
 Real-device testing (Galaxy Tab 3, Tab A, A14, A17, A9, Tab S8), touch controls, PWA install and Tab 3 performance have not been checked on hardware yet.
+
+
+## 3D development build
+
+A separate Godot 4 project is being developed in [`godot/`](godot/README.md) for the 3D Full build. The existing browser/Canvas game remains available while its districts, missions, vehicles, interiors, AI, economy and other systems are migrated against the San Aurelio feature catalogue. The current Godot project is an early third-person city prototype, not yet a complete feature-equivalent replacement.
