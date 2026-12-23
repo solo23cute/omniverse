@@ -37,3 +37,10 @@ The source-backed catalogue is copied to `data/world_catalog.json`: 12 named dis
 ## Performance target
 
 The Full build follows the manifest's GLES 3.0+ / arm64 direction. The Galaxy Tab 3 is a GLES 2.0-era device and cannot be promised this full 3D renderer; keep the current lightweight Pocket/browser path available until a tested GLES 2.0-compatible build is proven. Do not label a build device-compatible without a real-device report.
+
+
+## Multiplayer development
+
+Multiplayer is an active development track. The reusable ENet transport manager is registered as the `NetworkSession` autoload and exposes `host_session(port, max_clients)`, `join_session(address, port)`, `leave_session()`, connection status, and peer join/leave signals. It is a transport foundation only: remote player avatars, synchronized movement, lobby UI, matchmaking, missions, vehicles and shared progression are not yet implemented.
+
+See [the multiplayer roadmap](docs/MULTIPLAYER_ROADMAP.md) for the intended feature set, architecture rules, safety requirements and staged delivery plan. Early testing is intended for small invite-only/LAN sessions; public matchmaking and persistent online services require separate server, security, moderation and operating-cost work.
