@@ -1,9 +1,9 @@
-; OMNIVERSE 3D - Godot 4 compatibility renderer starter project.
-; The browser game at the repository root remains untouched and playable.
+; Armyverse: San Aurelio - Godot 4 compatibility renderer starter project.
+; The browser/Pocket game at the repository root remains available during migration.
 config_version=5
 
 [application]
-config/name="OMNIVERSE 3D"
+config/name="Armyverse: San Aurelio"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
