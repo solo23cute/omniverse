@@ -229,3 +229,95 @@ The player should be able to pursue a lawful, creative, community-focused, entre
 - Property and business ownership persist and can be inspected after saving and loading.
 - Automated tests cover destination transitions, travel state persistence, ownership, and key interactions; manual visual checks are documented.
 - All destinations and activities are original fictional content. This catalogue is a development target, not a claim that these locations are already playable.
+
+
+## Expansion: science fiction, extraterrestrial life, superpowers, and reincarnation
+
+Armyverse may grow beyond a contemporary Earth setting into an optional science-fiction and supernatural sandbox. These systems should be discoverable through world events, character choices, missions, and separate destinations. They must not replace the grounded everyday-life experience; players who want an ordinary life should be able to ignore these storylines.
+
+### Alien life and invasion scenarios
+- Add UFO sightings, unexplained signals, alien visitors, first-contact missions, peaceful diplomacy, alien languages, and competing theories about extraterrestrial life.
+- Build optional invasion story arcs with escalating public events, emergency broadcasts, evacuation choices, resistance groups, and recovery after the crisis.
+- Allow players to cooperate with authorities, help civilians, investigate incidents, negotiate with alien factions, or join fictional alien-aligned groups.
+- Include secret research sites, observatories, underground science facilities, crashed-object investigation locations, and public hearings about contact.
+- Alien characters can become allies, rivals, companions, or romance candidates only where the character is an adult and the relationship is consensual.
+- Make invasion outcomes persistent: districts may be damaged, evacuated, rebuilt, politically changed, or culturally transformed.
+
+### Space travel and living beyond Earth
+- Add a spaceport and a staged route from training and passenger travel to piloting spacecraft.
+- Create several distinct fictional planets and moons, each with its own gravity, atmosphere, climate, ecosystems, settlements, hazards, and cultures.
+- Let players visit, explore, work, own property, build homes, establish businesses, and eventually settle permanently on another planet.
+- Add colony life: housing, food/water/energy needs, transport, research, construction, community leadership, trade, and relationships.
+- Provide planetary exploration activities such as mapping, scientific surveys, rescue missions, archaeology, wildlife observation, and discovery of ancient ruins.
+- Include return travel and the possibility of choosing an off-world home as the player's main residence.
+- Make space exploration an optional expansion path, not a requirement for the base contemporary city experience.
+
+### Superpowers and extraordinary abilities
+- Powers may appear through rare events, alien encounters, experimental technology, ancient artifacts, inherited traits, or supernatural storylines.
+- Possible abilities: flight, super strength, speed, enhanced senses, teleportation, invisibility, protective shields, healing, controlled energy projection, and limited time-related abilities.
+- Use progression, stamina/energy costs, cooldowns, training, and situational consequences so abilities remain fun rather than making every challenge trivial.
+- Let players conceal, reveal, register, study, or use powers publicly, with NPC and institutional reactions that depend on the world state.
+- Add optional hero, vigilante, rescue, celebrity, research, and power-misuse storylines with consequences.
+- Keep power systems modular so an ordinary character can remain entirely powerless.
+
+### Death, resurrection, and remembered lives
+- Treat death as a meaningful story system with clear player-facing rules, save protections, and optional settings for how permanent consequences should be.
+- Add rare resurrection storylines, afterlife exploration, ghost encounters, and opportunities to return to life.
+- Add a reincarnation mode where a new playable life can begin as a different person while retaining selected memories from the previous life.
+- Past-life memories can reveal old relationships, unfinished promises, hidden locations, former enemies, family history, and personal skills.
+- Keep the new character's identity, family, appearance, and circumstances distinct; past-life knowledge should create story possibilities rather than simply duplicate the old character.
+- Allow players to choose whether reincarnation is enabled, how much memory carries forward, and whether the previous life remains part of the world's history.
+
+## Expanded relationship, family, and social simulation
+
+- Support dating, friendship, breakups, proposals, marriage, divorce, co-parenting, and blended families with NPCs.
+- Add consensual relationship arrangements that may include open relationships or multiple spouses where the setting's rules and involved adult characters permit it.
+- Let players pursue relationships with multiple NPCs, while giving each character their own boundaries, preferences, agency, and reactions. A relationship cannot be acquired or transferred like property; betrayal, deception, or interference can create believable relationship consequences.
+- Add family trees, multiple households, stepfamilies, custody arrangements, child support, inheritance, family gatherings, and visits between relatives.
+- Support multiple children and twins or other multiple births as optional family outcomes, with family schedules and age-appropriate non-sexual child gameplay.
+- Add relationship milestones, anniversaries, shared homes, family travel, celebrations, arguments, reconciliation, and long-term memories.
+- NPCs retain their own choices and can decline romance, end relationships, or pursue independent lives.
+
+## Expanded fictional crime, investigation, and justice gameplay
+
+Criminal play should be a choice among many possible lifestyles. The focus is on fictional missions, character drama, stealth/action challenges, risk, investigation, and consequences—not real-world instructions for committing crimes.
+
+- **Vehicle crime stories:** fictional vehicle theft missions, getaway challenges, vehicle recovery investigations, chop-shop storylines, and consequences such as wanted status, impound, restitution, or arrest.
+- **Business rivalry:** compete for customers, expose corrupt competitors, negotiate acquisitions, sabotage as an abstract mission event, or pursue a fictional criminal takeover with retaliation and legal risk.
+- **Institutional intrigue:** investigate corruption, leak fictional documents, expose bribery, infiltrate story locations, recover stolen public assets, or face consequences for crimes against public institutions.
+- **Restricted-location missions:** story-driven access challenges involving military installations, government buildings, research bases, and secure facilities. Keep these as fictional game scenarios with abstract objectives and no real-world security-bypass guidance.
+- **Heists and capers:** multi-stage fictional missions with planning choices, crew personalities, disguises as a game mechanic, alarms, branching complications, escape sequences, and evidence consequences.
+- **Fraud and scams:** abstract dialogue/puzzle missions, forged fictional documents as plot devices, identity mysteries, and investigations; do not reproduce real fraud methods or usable templates.
+- **Smuggling and black-market plots:** fictional contraband storylines represented through abstract inventory and mission systems, with faction pressure, inspections as game events, and law-enforcement consequences.
+- **Cybercrime fiction:** fictional hacking puzzles, computer terminals, network maps, and timed logic challenges that do not teach real intrusion or credential theft.
+- **Political and corporate corruption:** blackmail-themed fictional story arcs, whistleblowing, campaign scandals, bribery investigations, corporate espionage as abstract narrative missions, and courtroom consequences.
+- **Prison life and re-entry:** intake, cell routines, prison jobs, education, friendships and rivalries, visits, legal appeals, hearings, release planning, and rebuilding life after incarceration.
+- **Courtroom gameplay:** attend hearings, meet legal counsel, present fictional evidence through simplified case mechanics, hear witness testimony, receive rulings, appeal outcomes, and experience sentencing or exoneration.
+- **Consequences and redemption:** reputation, family strain, lost employment, asset seizure, fines, community service, probation-style objectives, restorative justice, and opportunities to rebuild a lawful life.
+
+### More fun systemic events
+- Dynamic world news, rumors, radio and television coverage, social media reactions, and NPC conversations responding to major player actions.
+- Random but coherent events: celebrity visits, festivals, storms, blackouts, alien sightings, power awakenings, missing-person mysteries, public demonstrations, sports finals, and neighborhood emergencies.
+- Factions with shifting alliances, rivalries, leadership changes, and memories of how the player treated them.
+- Collectibles and discoveries with story value: old photographs, family letters, alien artifacts, historical records, and evidence tied to previous lives.
+- Player-created legacy: businesses, buildings, family history, public monuments, memorials, and community changes can persist across generations or reincarnations.
+
+## Expanded development sequencing
+
+1. Build a modular world-event and faction framework that can support ordinary civic events and extraordinary incidents.
+2. Add a small alien mystery storyline in San Aurelio before attempting a full invasion.
+3. Prototype one off-world destination with a complete travel transition, exploration loop, and save persistence.
+4. Prototype one balanced superpower and its progression/consequence loop before adding a full power catalogue.
+5. Add optional death/rebirth rules and a small past-life memory prototype with persistent story flags.
+6. Expand relationships and family state, including multiple-adult relationship arrangements and multiple-child household support.
+7. Add one complete fictional heist/investigation/court/prison loop, then expand criminal variety.
+8. Expand the systems into additional regions only after each slice is playable, tested, and performant.
+
+### Additional acceptance criteria
+- All alien, planetary, supernatural, and superpower content is optional and does not block ordinary life simulation.
+- Space travel and planet settlement preserve inventory, relationships, finances, ownership, and save state.
+- Rebirth preserves only the configured memories and world-history facts; the new life has its own identity and relationships.
+- Relationship systems model adult consent, boundaries, and independent NPC agency.
+- Criminal missions remain fictional and are tested for both success and consequence paths.
+- Court, prison, and re-entry systems are playable interactions rather than decorative menu labels.
+- These are proposed features until implemented and verified in the game.
