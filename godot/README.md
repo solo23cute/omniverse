@@ -49,9 +49,9 @@ The Full build follows the manifest's GLES 3.0+ / arm64 direction. The Galaxy Ta
 
 ## Multiplayer development
 
-Multiplayer is an active development track. The reusable ENet transport manager is registered as the `NetworkSession` autoload and exposes `host_session(port, max_clients)`, `join_session(address, port)`, `leave_session()`, connection status, and peer join/leave signals. It is a transport foundation only: remote player avatars, synchronized movement, lobby UI, matchmaking, missions, vehicles and shared progression are not yet implemented.
+Multiplayer is an active development track. The reusable ENet transport manager is registered as the `NetworkSession` autoload and exposes `host_session(port)`, `join_session(address, port)`, `leave_session()`, connection status, and peer join/leave signals. It is a transport foundation only: remote player avatars, synchronized movement, lobby UI, matchmaking, missions, vehicles and shared progression are not yet implemented.
 
-See [the multiplayer roadmap](docs/MULTIPLAYER_ROADMAP.md) for the intended feature set, architecture rules, safety requirements and staged delivery plan. Early testing is intended for small invite-only/LAN sessions; public matchmaking and persistent online services require separate server, security, moderation and operating-cost work.
+See [the multiplayer roadmap](docs/MULTIPLAYER_ROADMAP.md) for the intended feature set, architecture rules, safety requirements and staged delivery plan. Local co-op is limited to two players total: one host and one guest on localhost or a private IPv4 LAN. Internet addresses and additional player slots are intentionally unsupported. Single-player remains available offline.
 
 
 ### Pairing a controller on Android
