@@ -11,7 +11,7 @@ var ed = null, edMsg = '', edJsonBox = '';
 var SAVE_KEY = 'omniverse_save_v1';
 var cv, ctx, el = {}, viewW = 800, viewH = 450, lastT = 0, hudCache = {}, starCache = -1;
 var AC = null, noiseBuf = null;
-var MAX_CANVAS_PX = 2400000;
+var MAX_CANVAS_PX = 4200000;
 
 /* ---------------- compatibility shims for older Android browsers ---------------- */
 if (!window.requestAnimationFrame) {
@@ -358,6 +358,7 @@ function applyQualityToCanvas() {
   if (scale < 0.5) scale = 0.5;
   var maxPx = MAX_CANVAS_PX;
   if (q <= 0.6) maxPx = 700000;
+  else if (q < 1) maxPx = 2400000;
   var px = viewW * viewH * scale * scale;
   if (px > maxPx) scale = Math.sqrt(maxPx / (viewW * viewH));
   cv.width = Math.max(320, Math.round(viewW * scale));
