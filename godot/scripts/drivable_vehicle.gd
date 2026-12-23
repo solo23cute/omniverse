@@ -98,7 +98,8 @@ func exit_vehicle() -> void:
 	exiting_player.visible = true
 	exiting_player.set_physics_process(true)
 	exiting_player.set_process_unhandled_input(true)
-	exiting_player.get_node("CameraPivot/SpringArm3D/Camera3D").current = true
+	var player_camera := exiting_player.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	player_camera.current = true
 
 func _physics_process(delta: float) -> void:
 	if driver != null and Input.is_action_just_pressed("vehicle_exit"):
