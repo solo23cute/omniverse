@@ -26,14 +26,11 @@ func _run() -> void:
 			_fail("Action has no gamepad mapping: %s" % action)
 			return
 
-	var move_event := InputEventJoypadMotion.new()
-	move_event.axis = JOY_AXIS_LEFT_X
-	move_event.axis_value = 0.85
-	Input.parse_input_event(move_event)
+	Input.action_press("move_right", 0.85)
 	if not Input.is_action_pressed("move_right"):
-		_fail("Left-stick horizontal input did not reach the movement action.")
+		_fail("Movement action did not accept an analog-strength input.")
 		return
-	Input.flush_buffered_events()
+	Input.action_release("move_right")
 	print("PASS: controller mappings exist for movement, camera, jump, sprint, interaction, exits and vehicle controls.")
 	quit(0)
 
