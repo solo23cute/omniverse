@@ -66,6 +66,10 @@ function buildBlockBuildings(W, c, rng) {
       color: th.bld[Math.floor(rng() * th.bld.length)],
       seed: Math.floor(rng() * 1000)
     };
+    b.enterable = (b.seed % 4 === 0);
+    b.doorX = b.x + b.w / 2;
+    b.doorY = b.y + b.h + 8;
+    b.interiorName = ['Palm Court Apartment', 'Seabreeze House', 'Cedar Street Home', 'Harbor View Flat'][b.seed % 4];
     c.items.push(b); W.blds.push(b);
     W.solids.push({ x: p.x, y: p.y, w: p.w, h: p.h });
   }
@@ -470,6 +474,22 @@ function drawBuildings(ctx, S, W, x0, y0, x1, y1) {
       ctx.fillStyle = 'rgba(0,0,0,0.32)';
       for (k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(ux + 12 + k * 14, uy + 24, 4.5, 0, TAU); ctx.fill(); }
     }
+    // A visible doorway marks buildings that can be entered.
+    if (b.enterable) {
+      var doorX = b.x + b.w / 2, doorY = b.y + b.h - 16;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      rr(ctx, doorX - 15, doorY - 2, 30, 19, 3); ctx.fill();
+      ctx.fillStyle = '#263448';
+      rr(ctx, doorX - 11, doorY, 22, 16, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,226,160,0.8)';
+      ctx.fillRect(doorX - 7, doorY + 3, 14, 2);
+      ctx.fillStyle = '#d5b46a';
+      ctx.beginPath(); ctx.arc(doorX + 6, doorY + 10, 1.5, 0, TAU); ctx.fill();
+      if (hd) {
+        ctx.fillStyle = 'rgba(255,220,150,0.12)';
+        ctx.beginPath(); ctx.arc(doorX, doorY + 13, 22, 0, TAU); ctx.fill();
+      }
+    }
     // shop front: awning and door
     if (b.seed % 3 === 0 && b.h > 90) {
       var aw = Math.min(b.w - 24, 90), ax = b.x + (b.w - aw) / 2, ay = b.y + b.h - 13;
@@ -739,7 +759,8 @@ var INTERIOR_STYLE = {
   bar: { floor: '#4a3228', floor2: '#3a2720', wall: '#2e2436', wallTop: '#41304d', trim: '#7a4530', checker: 0 },
   diner: { floor: '#efece4', floor2: '#dcd7ca', wall: '#7a3434', wallTop: '#983f3f', trim: '#c9483f', checker: 1 },
   pawn: { floor: '#d3cbbd', floor2: '#c2b8a6', wall: '#463a5a', wallTop: '#5a4a72', trim: '#5a4a3a', checker: 0 },
-  bank: { floor: '#e2e7ee', floor2: '#cfd7e2', wall: '#3b4a63', wallTop: '#4d6080', trim: '#b08a2e', checker: 1 }
+  bank: { floor: '#e2e7ee', floor2: '#cfd7e2', wall: '#3b4a63', wallTop: '#4d6080', trim: '#b08a2e', checker: 1 },
+  home: { floor: '#b99b79', floor2: '#a88765', wall: '#536273', wallTop: '#718399', trim: '#d0a56e', checker: 0 }
 };
 
 var PROP_GOODS = ['#e05a5a', '#e8b84a', '#4fae6a', '#5a8ad6', '#d67ab0', '#e07a3a', '#9a7ad6'];
