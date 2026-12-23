@@ -1300,7 +1300,7 @@ function enterVenue(v) {
   S.cam.x = P.x; S.cam.y = P.y;
   input.fire = false;
   sfx('click');
-  toast(v.name + ' — ' + (S.inside.hot ? 'the staff are on guard. Nothing to take right now.' : 'rob the register, safe or vault, then leave before the cops come.'), '');
+  toast(v.name + ' — ' + (v.type === 'home' ? 'explore the home and use the doorway to leave.' : (S.inside.hot ? 'the staff are on guard. Nothing to take right now.' : 'rob the register, safe or vault, then leave before the cops come.')), '');
 }
 
 function leaveVenue() {
