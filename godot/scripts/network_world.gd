@@ -61,6 +61,6 @@ func _spawn_player(data: Variant) -> Node:
 	var peer_id: int = int(data.get("peer_id", 1))
 	var player := NETWORK_PLAYER_SCENE.instantiate() as CharacterBody3D
 	player.name = "NetworkPlayer_%d" % peer_id
-	player.set_multiplayer_authority(peer_id)
+	player.set_multiplayer_authority(peer_id, true)
 	player.position = Vector3(float((peer_id % 4) * 3), 1.05, 18.0 + float((peer_id % 3) * 3))
 	return player
