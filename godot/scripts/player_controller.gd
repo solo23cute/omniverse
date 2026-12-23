@@ -14,6 +14,7 @@ class_name OmniversePlayerController
 var _pitch: float = -0.22
 
 func _ready() -> void:
+	add_to_group("local_player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -25,6 +26,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("interact"):
+		_try_enter_nearest_vehicle()
 	var move_input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var camera_basis: Basis = camera_pivot.global_transform.basis
 	var move_direction: Vector3 = camera_basis.x * move_input.x + camera_basis.z * move_input.y
@@ -46,3 +49,16 @@ func _physics_process(delta: float) -> void:
 	if move_direction.length_squared() > 0.01:
 		var target_yaw: float = atan2(move_direction.x, move_direction.z)
 		$BodyMesh.rotation.y = lerp_angle($BodyMesh.rotation.y, target_yaw, minf(1.0, delta * 10.0))
+
+func _try_enter_nearest_vehicle() -> void:
+	var nearest: Node3D
+	var nearest_distance: float = 4.5
+	for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
+		if not candidate is Node3D:
+			continue
+		var distance: float = global_position.distance_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	if nearest != null:
+		nearest.enter_vehicle(self)
