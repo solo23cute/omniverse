@@ -1,0 +1,60 @@
+extends Node
+class_name ArmyverseNetworkWorld
+
+const NETWORK_PLAYER_SCENE: PackedScene = preload("res://scenes/network_player.tscn")
+
+var _spawner: MultiplayerSpawner
+var _online: bool = false
+
+func _ready() -> void:
+	_spawner = MultiplayerSpawner.new()
+	_spawner.name = "PlayerSpawner"
+	_spawner.spawn_path = NodePath("..")
+	_spawner.spawn_function = _spawn_player
+	_spawner.add_spawnable_scene("res://scenes/network_player.tscn")
+	add_child(_spawner)
+
+	NetworkSession.peer_joined.connect(_on_peer_joined)
+	NetworkSession.status_changed.connect(_on_session_status_changed)
+
+func _on_session_status_changed(status: String, _detail: String) -> void:
+	var now_online: bool = status in ["hosting", "connected"]
+	if now_online and not _online:
+		_online = true
+		var offline_player := get_node_or_null("../Player")
+		if offline_player != null:
+			offline_player.visible = false
+			offline_player.set_physics_process(false)
+		if multiplayer.is_server():
+			_spawn_peer(multiplayer.get_unique_id())
+			for peer_id in multiplayer.get_peers():
+				_spawn_peer(peer_id)
+	elif not now_online and _online:
+		_online = false
+		for child in get_parent().get_children():
+			if child is ArmyverseNetworkPlayer:
+				child.queue_free()
+		var offline_player := get_node_or_null("../Player")
+		if offline_player != null:
+			offline_player.visible = true
+			offline_player.set_physics_process(true)
+
+func _on_peer_joined(peer_id: int) -> void:
+	if multiplayer.is_server() and _online:
+		_spawn_peer(peer_id)
+
+func _spawn_peer(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	for child in get_parent().get_children():
+		if child is ArmyverseNetworkPlayer and child.get_multiplayer_authority() == peer_id:
+			return
+	_spawner.spawn({"peer_id": peer_id})
+
+func _spawn_player(data: Variant) -> Node:
+	var peer_id: int = int(data.get("peer_id", 1))
+	var player := NETWORK_PLAYER_SCENE.instantiate() as CharacterBody3D
+	player.name = "NetworkPlayer_%d" % peer_id
+	player.set_multiplayer_authority(peer_id)
+	player.position = Vector3(float((peer_id % 4) * 3), 1.05, 18.0 + float((peer_id % 3) * 3))
+	return player
