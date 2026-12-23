@@ -1,17 +1,21 @@
-# OMNIVERSE 3D — first playable foundation
+# Armyverse: San Aurelio — 3D development foundation
 
-This is the new Godot 4 project for the 3D Full build. It is intentionally separate from the existing browser game at the repository root so the current 2D game remains playable while systems are migrated and verified.
+This is the Godot 4 project for the first planned installment in **The Armyverse Series**. It is intentionally separate from the existing browser game at the repository root so the current Pocket/browser game remains playable while systems are migrated and verified.
 
 ## Current vertical slice
 
 - Third-person 3D character with camera-relative movement, mouse-look, sprint and jump.
 - A procedural San Aurelio city block with roads, lane markings, sidewalks, varied building heights, facade windows, entry markers, trees, streetlights, a sky and directional shadows.
 - Godot's Compatibility renderer, matching the repository's Full-build GLES 3.0+ direction.
-- No external asset dependency in this first slice; geometry is procedural and is a foundation for replacing blockout art with authored PBR assets.
+- No external asset dependency in this first slice; geometry is procedural and is a foundation for replacing blockout art with authored assets.
 
 ## Run
 
 Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5). Desktop controls: WASD / arrow keys to move, mouse to look, Shift to sprint, Space to jump, Esc to release/capture the mouse.
+
+## Series direction
+
+Armyverse is intended to grow from San Aurelio into a connected open-world universe with additional cities and territories, evolving neighborhoods, properties and businesses, vehicle progression, factions, police response, activities, and interconnected stories. These are goals for staged development, not claims that the systems are already implemented.
 
 ## Feature-preservation rule
 
@@ -21,13 +25,14 @@ The source-backed catalogue is copied to `data/world_catalog.json`: 12 named dis
 
 ## Migration sequence
 
-1. 3D movement, camera, city streaming boundaries and performance instrumentation.
-2. Shared save schema and district/feature data adapters.
+1. Third-person movement, camera, character model/animation, touch controls and gameplay testing.
+2. City streaming boundaries, performance instrumentation, shared save schema and district/feature data adapters.
 3. Vehicle physics, traffic and pedestrian AI.
 4. Enterable venues and residential interiors.
-5. Mission/story, combat, wanted system, economy and activities.
+5. Mission/story, combat, wanted system, economy, factions and activities.
 6. Weather, time-of-day, radio, cutscenes and the remaining manifest workability contracts.
-7. Android Full build and a separate Pocket compatibility strategy, with device tests before release.
+7. Additional cities and territories, introduced in testable content increments.
+8. Android Full build and a separate Pocket compatibility strategy, with device tests before release.
 
 ## Performance target
 
