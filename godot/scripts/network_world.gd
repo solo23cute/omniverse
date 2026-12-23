@@ -25,6 +25,9 @@ func _on_session_status_changed(status: String, _detail: String) -> void:
 		if offline_player != null:
 			offline_player.visible = false
 			offline_player.set_physics_process(false)
+			var offline_camera := offline_player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D")
+			if offline_camera is Camera3D:
+				offline_camera.current = false
 		if multiplayer.is_server():
 			_spawn_peer(multiplayer.get_unique_id())
 			for peer_id in multiplayer.get_peers():
@@ -38,6 +41,9 @@ func _on_session_status_changed(status: String, _detail: String) -> void:
 		if offline_player != null:
 			offline_player.visible = true
 			offline_player.set_physics_process(true)
+			var offline_camera := offline_player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D")
+			if offline_camera is Camera3D:
+				offline_camera.current = true
 
 func _on_peer_joined(peer_id: int) -> void:
 	if multiplayer.is_server() and _online:
