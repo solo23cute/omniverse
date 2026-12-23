@@ -1,0 +1,29 @@
+name: Armyverse building interior gameplay test
+
+on:
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/building-interior-gameplay-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  building-interior-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Import project resources
+        run: godot --headless --editor --path godot --quit
+
+      - name: Exercise building entrance and exit
+        run: godot --headless --path godot --script res://tests/building_interior_test.gd
