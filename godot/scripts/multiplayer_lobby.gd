@@ -3,6 +3,7 @@ class_name ArmyverseMultiplayerLobby
 
 var _status_label: Label
 var _players_label: Label
+var _roster_label: Label
 var _address_input: LineEdit
 var _port_input: LineEdit
 var _host_button: Button
@@ -106,6 +107,38 @@ func _build_interface() -> void:
 	note.add_theme_font_size_override("font_size", 10)
 	note.modulate = Color(0.72, 0.78, 0.86, 1.0)
 	layout.add_child(note)
+	_build_roster_panel()
+
+func _build_roster_panel() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "OnlinePlayerRoster"
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	panel.position = Vector2(-330, 18)
+	panel.custom_minimum_size = Vector2(310, 170)
+	panel.add_theme_stylebox_override("panel", _make_panel_style())
+	add_child(panel)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 10)
+	panel.add_child(layout)
+
+	var heading := Label.new()
+	heading.text = "SAN AURELIO ONLINE"
+	heading.add_theme_font_size_override("font_size", 16)
+	layout.add_child(heading)
+
+	var subheading := Label.new()
+	subheading.text = "SESSION PLAYER ROSTER"
+	subheading.add_theme_font_size_override("font_size", 11)
+	layout.add_child(subheading)
+
+	var separator := HSeparator.new()
+	layout.add_child(separator)
+
+	_roster_label = Label.new()
+	_roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_roster_label.text = "PLAYER 1  •  HOST\nWAITING FOR PLAYER 2"
+	layout.add_child(_roster_label)
 
 func _make_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -185,3 +218,21 @@ func _refresh_players() -> void:
 		var suffix := " (you)" if peer_id == multiplayer.get_unique_id() else ""
 		lines.append("Player %d%s" % [peer_id, suffix])
 	_players_label.text = "\n".join(lines) + "\n\n%d / 2 players" % ids.size()
+	_refresh_roster(ids)
+
+func _refresh_roster(ids: Array[int] = []) -> void:
+	if not is_instance_valid(_roster_label):
+		return
+	if NetworkSession.get_status() not in ["hosting", "connected"]:
+		_roster_label.text = "PLAYER 1  •  HOST\nWAITING FOR PLAYER 2"
+		return
+	var roster_lines: PackedStringArray = []
+	for slot in range(2):
+		var peer_id := slot + 1
+		if ids.has(peer_id):
+			var role := "HOST" if peer_id == 1 else "GUEST"
+			var local_tag := "  •  YOU" if peer_id == multiplayer.get_unique_id() else ""
+			roster_lines.append("PLAYER %d  •  %s%s\nCONNECTED" % [peer_id, role, local_tag])
+		else:
+			roster_lines.append("PLAYER %d  •  OPEN SLOT\nWAITING TO JOIN" % peer_id)
+	_roster_label.text = "\n\n".join(roster_lines)
