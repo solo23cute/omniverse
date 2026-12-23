@@ -70,3 +70,8 @@ The 3D prototype now builds a lightweight procedural character rig from Godot pr
 - `play_emote(&"wave")`, `play_emote(&"greet")`, `play_emote(&"celebrate")` or `play_emote(&"dance")` plays a short emote.
 
 This is a functional placeholder animation rig, not final motion-captured character art. It is deliberately modular so authored character meshes, clothing, facial rigs and higher-quality animation clips can replace the generated geometry later. The headless CI test checks rig creation and the idle/walk/run/jump/wave state transitions.
+
+
+## Visual art direction
+
+The intended art direction is premium, realistic and cinematic, with original Armyverse characters and locations. See [the visual art direction guide](docs/VISUAL_ART_DIRECTION.md) for character modeling, facial detail, animation families, world rendering, asset pipeline and delivery gates. The current procedural character is a temporary animation prototype, not the final character art.
