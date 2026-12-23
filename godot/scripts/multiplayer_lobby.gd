@@ -14,7 +14,7 @@ func _ready() -> void:
 	NetworkSession.status_changed.connect(_on_status_changed)
 	NetworkSession.peer_joined.connect(_on_peer_changed)
 	NetworkSession.peer_left.connect(_on_peer_changed)
-	_refresh_state("Offline. Host a session or join a friend's session.")
+	_refresh_state("Offline. Host locally or join someone on the same network.")
 
 func _build_interface() -> void:
 	var panel := PanelContainer.new()
@@ -29,7 +29,7 @@ func _build_interface() -> void:
 	panel.add_child(layout)
 
 	var title := Label.new()
-	title.text = "SAN AURELIO  •  MULTIPLAYER"
+	title.text = "SAN AURELIO  •  LOCAL 2-PLAYER"
 	title.add_theme_font_size_override("font_size", 16)
 	layout.add_child(title)
 
@@ -102,7 +102,7 @@ func _build_interface() -> void:
 	layout.add_child(_players_label)
 
 	var note := Label.new()
-	note.text = "Early LAN test build • Private sessions only"
+	note.text = "LOCAL NETWORK ONLY • 2 PLAYERS MAX"
 	note.add_theme_font_size_override("font_size", 10)
 	note.modulate = Color(0.72, 0.78, 0.86, 1.0)
 	layout.add_child(note)
@@ -184,4 +184,4 @@ func _refresh_players() -> void:
 	for peer_id in ids:
 		var suffix := " (you)" if peer_id == multiplayer.get_unique_id() else ""
 		lines.append("Player %d%s" % [peer_id, suffix])
-	_players_label.text = "\n".join(lines)
+	_players_label.text = "\n".join(lines) + "\n\n%d / 2 players" % ids.size()
