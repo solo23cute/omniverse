@@ -60,3 +60,13 @@ See [the multiplayer roadmap](docs/MULTIPLAYER_ROADMAP.md) for the intended feat
 2. Launch the Android game build after pairing. Godot receives supported Android gamepad events automatically; no account or in-game pairing code is required.
 3. Use the left stick to move, right stick to rotate the camera, X/Square to interact, B/Circle to exit, and the triggers/shoulder button to drive.
 4. If a controller uses a different layout, use the controller's Android mapping or remapping utility. The physical device and exported Android build still need a hands-on compatibility check before release.
+
+
+## Character animation foundation
+
+The 3D prototype now builds a lightweight procedural character rig from Godot primitive meshes. The same visual rig is attached to the local player and network avatars, with automatic idle, walk, run, jump and fall poses. A small emote API supports wave, greeting, celebration and dance loops without requiring imported animation assets:
+
+- `set_motion_state(horizontal_speed, vertical_speed, grounded)` selects locomotion automatically.
+- `play_emote(&"wave")`, `play_emote(&"greet")`, `play_emote(&"celebrate")` or `play_emote(&"dance")` plays a short emote.
+
+This is a functional placeholder animation rig, not final motion-captured character art. It is deliberately modular so authored character meshes, clothing, facial rigs and higher-quality animation clips can replace the generated geometry later. The headless CI test checks rig creation and the idle/walk/run/jump/wave state transitions.
