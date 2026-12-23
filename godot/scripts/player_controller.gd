@@ -61,4 +61,4 @@ func _try_enter_nearest_vehicle() -> void:
 			nearest = candidate
 			nearest_distance = distance
 	if nearest != null:
-		nearest.enter_vehicle(self)
+		nearest.call("enter_vehicle", self)
