@@ -4,6 +4,7 @@ class_name OmniverseCityBuilder
 const CITY_HALF_SIZE: float = 132.0
 const ROAD_WIDTH: float = 15.0
 const BLOCK_CENTERS: Array[float] = [-90.0, -30.0, 30.0, 90.0]
+const BUILDING_ENTRANCE_SCRIPT = preload("res://scripts/building_entrance.gd")
 
 var _rng := RandomNumberGenerator.new()
 var _materials: Dictionary = {}
@@ -126,6 +127,18 @@ func _add_building(center: Vector3, index: int) -> void:
 	# Visible entrance markers are placeholders until the venue/interior system is ported.
 	_box("EntryDoor", Vector3(center.x, 1.05, center.z + depth * 0.5 + 0.06), Vector3(1.7, 2.1, 0.12), Color("394b59"))
 	_box("EntryCanopy", Vector3(center.x, 2.25, center.z + depth * 0.5 + 0.45), Vector3(3.0, 0.22, 1.0), Color("b77b4a"))
+
+	var entrance := Area3D.new()
+	entrance.name = "BuildingEntrance_%02d" % index
+	entrance.position = Vector3(center.x, 1.1, center.z + depth * 0.5 + 1.25)
+	entrance.set_script(BUILDING_ENTRANCE_SCRIPT)
+	entrance.set("building_name", "San Aurelio Building %02d" % index)
+	add_child(entrance)
+	var entrance_shape := CollisionShape3D.new()
+	var entrance_box := BoxShape3D.new()
+	entrance_box.size = Vector3(3.2, 2.6, 2.8)
+	entrance_shape.shape = entrance_box
+	entrance.add_child(entrance_shape)
 
 func _build_street_furniture() -> void:
 	for x in [-108.0, -48.0, 12.0, 72.0]:
