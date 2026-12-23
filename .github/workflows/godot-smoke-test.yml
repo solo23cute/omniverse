@@ -33,3 +33,9 @@ jobs:
 
       - name: Launch the 3D main scene
         run: godot --headless --path godot --quit-after 120
+
+      - name: Exercise vehicle gameplay interactions
+        run: godot --headless --path godot --script res://tests/vehicle_integration_test.gd
+
+      - name: Exercise building interior interactions
+        run: godot --headless --path godot --script res://tests/building_interior_test.gd
