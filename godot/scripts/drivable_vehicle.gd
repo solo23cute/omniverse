@@ -101,6 +101,9 @@ func exit_vehicle() -> void:
 	exiting_player.get_node("CameraPivot/SpringArm3D/Camera3D").current = true
 
 func _physics_process(delta: float) -> void:
+	if driver != null and Input.is_action_just_pressed("vehicle_exit"):
+		exit_vehicle()
+		return
 	if driver == null:
 		speed = move_toward(speed, 0.0, friction_rate * delta)
 		return
