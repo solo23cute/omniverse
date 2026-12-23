@@ -7,6 +7,7 @@ class_name OmniversePlayerController
 @export var air_acceleration: float = 7.0
 @export var jump_velocity: float = 4.6
 @export var mouse_sensitivity: float = 0.0024
+@export var controller_look_speed: float = 2.2
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
@@ -26,6 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
+	_apply_controller_camera(delta)
 	if Input.is_action_just_pressed("interact"):
 		_try_interact()
 	if Input.is_action_just_pressed("exit_interior"):
@@ -49,6 +51,17 @@ func _physics_process(delta: float) -> void:
 	if move_direction.length_squared() > 0.01:
 		var target_yaw: float = atan2(move_direction.x, move_direction.z)
 		$BodyMesh.rotation.y = lerp_angle($BodyMesh.rotation.y, target_yaw, minf(1.0, delta * 10.0))
+
+func _apply_controller_camera(delta: float) -> void:
+	var look := Vector2(
+		Input.get_axis("camera_look_left", "camera_look_right"),
+		Input.get_axis("camera_look_up", "camera_look_down")
+	)
+	if look.length_squared() < 0.01:
+		return
+	camera_pivot.rotate_y(-look.x * controller_look_speed * delta)
+	_pitch = clampf(_pitch + look.y * controller_look_speed * delta, -0.95, 0.12)
+	spring_arm.rotation.x = _pitch
 
 func _try_interact() -> void:
 	var nearest_vehicle: Node3D
