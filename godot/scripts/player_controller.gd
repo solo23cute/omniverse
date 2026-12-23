@@ -48,9 +48,11 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
 	move_and_slide()
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	$CharacterVisuals.set_motion_state(horizontal_speed, velocity.y, is_on_floor())
 	if move_direction.length_squared() > 0.01:
 		var target_yaw: float = atan2(move_direction.x, move_direction.z)
-		$BodyMesh.rotation.y = lerp_angle($BodyMesh.rotation.y, target_yaw, minf(1.0, delta * 10.0))
+		$CharacterVisuals.rotation.y = lerp_angle($CharacterVisuals.rotation.y, target_yaw, minf(1.0, delta * 10.0))
 
 func _apply_controller_camera(delta: float) -> void:
 	var look := Vector2(
