@@ -52,3 +52,11 @@ The Full build follows the manifest's GLES 3.0+ / arm64 direction. The Galaxy Ta
 Multiplayer is an active development track. The reusable ENet transport manager is registered as the `NetworkSession` autoload and exposes `host_session(port, max_clients)`, `join_session(address, port)`, `leave_session()`, connection status, and peer join/leave signals. It is a transport foundation only: remote player avatars, synchronized movement, lobby UI, matchmaking, missions, vehicles and shared progression are not yet implemented.
 
 See [the multiplayer roadmap](docs/MULTIPLAYER_ROADMAP.md) for the intended feature set, architecture rules, safety requirements and staged delivery plan. Early testing is intended for small invite-only/LAN sessions; public matchmaking and persistent online services require separate server, security, moderation and operating-cost work.
+
+
+### Pairing a controller on Android
+
+1. Pair the Bluetooth controller in Android Settings → Connected devices / Bluetooth, or connect a compatible USB controller with an OTG adapter.
+2. Launch the Android game build after pairing. Godot receives supported Android gamepad events automatically; no account or in-game pairing code is required.
+3. Use the left stick to move, right stick to rotate the camera, X/Square to interact, B/Circle to exit, and the triggers/shoulder button to drive.
+4. If a controller uses a different layout, use the controller's Android mapping or remapping utility. The physical device and exported Android build still need a hands-on compatibility check before release.
