@@ -11,9 +11,9 @@ This is the Godot 4 project for the first planned installment in **The Armyverse
 
 ## Run
 
-Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5). Desktop controls: WASD / arrow keys to move, mouse to look, Shift to sprint, Space to jump, Esc to release/capture the mouse.
+Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5). Desktop controls: WASD / arrow keys to move, mouse to look, Shift to sprint, Space to jump, F near a parked vehicle to enter, W/S to accelerate or reverse, A/D to steer, Space to brake, E to exit, Esc to release/capture the mouse.
 
-## Series direction
+## Vehicle prototype\n\nThe current 3D slice adds three arcade-style drivable car prototypes to the city. Walk close to a car and press F to enter; use W/S to accelerate/reverse, A/D to steer, Space to brake and E to exit. This is an early offline driving foundation using placeholder geometry, not final vehicle physics or a finished traffic simulation. Vehicle synchronization, traffic AI, damage, garages, ownership, customization and mobile touch driving controls remain future milestones.\n\n## Series direction
 
 Armyverse is intended to grow from San Aurelio into a connected open-world universe with additional cities and territories, evolving neighborhoods, properties and businesses, vehicle progression, factions, police response, activities, and interconnected stories. These are goals for staged development, not claims that the systems are already implemented.
 
