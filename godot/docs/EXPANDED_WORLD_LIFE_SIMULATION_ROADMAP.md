@@ -135,3 +135,97 @@ This roadmap describes intended development, not features already complete. Deli
 ## Current boundary
 
 The current 3D project is an early playable foundation. The expanded career catalogue, hospital simulation, relationship/family systems, mafia/criminal campaign, aviation, multi-region travel, political leadership, large-scale NPC simulation, nightlife, and horror events are roadmap goals and are not represented as completed features yet.
+
+
+## Expanded destination atlas — global travel and local discovery
+
+The world should grow by adding meaningful destinations, not by filling a map with empty scenery. Each destination is a fictional place with its own visual identity, local services, activities, residents, economy, and reasons to return. Travel is a core feature: players can discover destinations, book or arrange journeys at airports, board flights, arrive at a new region, and continue exploring on foot or by vehicle. Keep offline single-player fully supported.
+
+### Connected fictional destinations
+
+The following is a proposed destination catalogue. Names are original working names and can be refined during world production.
+
+- **San Aurelio — coastal metropolis:** the first major hub, with a financial district, old town, waterfront, beach promenade, arts quarter, university area, residential suburbs, luxury hills, industrial docks, airport corridor, and rural outskirts.
+- **Puerto Cielo — tropical island city:** beaches, marina, fishing village, rainforest roads, hillside homes, resort strip, local markets, and a small regional airport.
+- **Northstar Bay — northern harbor city:** cold-weather neighborhoods, snowy outskirts, shipyards, lighthouse coast, mountain roads, ski village, and seasonal festivals.
+- **Red Mesa — desert frontier region:** desert city, canyon towns, farms, roadside diners, solar fields, national-park-style wilderness, and remote settlements.
+- **Verdant Vale — countryside and wine-country region:** villages, orchards, farms, forests, lakes, hiking routes, country estates, and small-town community centers.
+- **Crown Meridian — international capital:** government quarter, embassies, museums, galleries, universities, transit hubs, major shopping streets, and formal civic venues.
+- **Kintsugi Harbor — dense modern island metropolis:** high-rise business center, lively night markets, creative studios, waterfront rail district, gardens, and hillside neighborhoods.
+- **Porto Bravura — Mediterranean-inspired coastal region:** historic lanes, plazas, hillside communities, beaches, fishing harbor, restaurants, and art festivals.
+- **New Carthage — historic river city:** old neighborhoods, bridges, cultural institutions, universities, markets, and modern commercial districts.
+- **Cloudreach — mountain resort region:** alpine town, cabins, forests, lakes, scenic roads, climbing areas, and winter sports locations.
+
+Destinations should unlock progressively through discovery, story progress, employment, personal finances, and travel opportunities. Not every destination needs to be available at the beginning.
+
+### Neighborhoods and smaller places inside each destination
+
+Every major city should contain multiple distinct districts and smaller settlements rather than one interchangeable downtown. Examples include:
+- Downtown and financial center; historic district; arts and design quarter; university and student neighborhood.
+- Family suburbs; apartment blocks; gated/luxury hillside homes; affordable housing districts; retirement communities.
+- Waterfront, beaches, marinas, ports, industrial parks, warehouses, and logistics areas.
+- Shopping streets, indoor malls, markets, restaurants, cafés, hotels, cinemas, theaters, sports venues, and concert spaces.
+- Parks, botanical gardens, trails, lakes, campgrounds, farms, ranches, forests, deserts, mountains, and rural villages.
+- Airports, train stations, bus terminals, ferry docks, and highway rest stops.
+- Government/civic districts, courthouses, police and fire stations, hospitals, schools, libraries, and community centers.
+
+### Places players can enter and visit
+
+Build a reusable location-interaction framework, but give important buildings their own layouts and activities:
+- **Faith and community:** churches, chapels, community halls, places for quiet reflection, volunteer centers, and community events. Attendance and faith-related activities are optional; the game does not force a belief system.
+- **Memorial and family visits:** cemeteries, gravestones, memorial gardens, funeral homes, and family plots. Players can visit, read inscriptions, leave flowers, remember characters, attend memorial services, and see persistent story-related memorials.
+- **Justice and corrections:** police stations, detention facilities, jails, prisons, courthouses, visitor reception areas, and legal offices. Players can visit eligible incarcerated characters, attend scheduled visits, bring permitted in-game visitor items, speak through visitation systems, hire legal help, and experience consequences or release events.
+- **Homes and property:** apartments, starter homes, family houses, luxury estates, vacation properties, and rental units. Players can buy, sell, rent, decorate, renovate, furnish, share, and manage properties.
+- **Business and creative spaces:** shops, offices, studios, galleries, fashion/design workshops, recording spaces, restaurants, salons, gyms, garages, hotels, and warehouses. Players can work, create, exhibit, manage staff, serve customers, and grow a business.
+- **Arts and culture:** museums, art galleries, theaters, cinemas, libraries, music venues, design exhibitions, festivals, and public art spaces.
+- **Everyday services:** banks, clinics, dentists, barbers, salons, grocery stores, repair shops, laundromats, post offices, and public transport hubs.
+- **Public services:** hospitals, schools, universities, city halls, courts, emergency services, and civic offices.
+
+### More ways to live
+
+The player should be able to pursue a lawful, creative, community-focused, entrepreneurial, political, adventurous, or criminal life—or change direction over time.
+
+- **Creative careers:** painter, sculptor, illustrator, photographer, fashion designer, interior designer, architect, graphic designer, musician, actor, filmmaker, and gallery curator. Creative work should include making or commissioning original work, building a portfolio, taking commissions, exhibiting work, earning reputation, and selling creations.
+- **Community and service:** volunteer, charity organizer, community worker, teacher, librarian, faith-community volunteer, healthcare worker, and emergency responder.
+- **Business and everyday work:** shop owner, café owner, restaurateur, property developer, hotel operator, mechanic, builder, driver, journalist, and other careers with distinct tasks and progression.
+- **Civic life:** campaign volunteer, elected representative, councillor, mayor, governor, and later national leadership. Elections should have candidates, platforms, voting, public approval, budgets, and visible consequences.
+- **Personal life:** make friends, date other adults, marry, raise a family, care for relatives, host gatherings, travel, pursue hobbies, and build a home life.
+- **Adventurer and explorer:** take guided tours, hike, camp, visit landmarks, attend festivals, explore historical sites, and uncover optional mysteries.
+- **Criminal path:** choose fictional organized-crime storylines or smaller criminal activities, with risk, investigations, arrest, incarceration, court outcomes, and lasting consequences. Crime is optional, not the default identity of the player.
+
+### Ownership, property, and business systems
+
+- Purchase homes and businesses through in-world listings, estate agents, auctions, or story opportunities.
+- Rent properties, collect rent, pay upkeep, furnish and renovate spaces, and manage household expenses.
+- Build a business from a small creative studio or shop into a larger operation; hire staff, set opening hours, manage stock/services, and build a reputation.
+- Allow lawful acquisition and fictional hostile/criminal takeovers as separate gameplay paths, with consequences, resistance, legal risk, and possible loss of ownership.
+- Keep ownership and business state persistent across saves and travel between regions.
+
+### Travel and destination gameplay
+
+- Airport flow: arrive at terminal, use ticket/check-in systems, pass appropriate in-game security, find the gate, board, fly, land, collect baggage, and leave the destination airport.
+- Add flights between destination pairs, schedules, fares, travel time, delays, weather impacts, and destination discovery.
+- Provide ground alternatives where appropriate: cars, taxis, buses, trains, ferries, and walking.
+- Give each region signature activities, local businesses, jobs, events, architecture, climate, and NPC routines.
+- Build travel as an actual playable loop rather than a menu that simply teleports the player everywhere.
+
+### Delivery sequence for the expanded world
+
+1. **San Aurelio district expansion:** establish a district map, named landmarks, residential and commercial zones, rural edges, and discoverable points of interest.
+2. **Destination and travel framework:** create destination data, map/route selection, airport terminals, flight schedules, travel transitions, and save persistence.
+3. **First additional destination:** deliver one compact but complete destination with unique landmarks, shops, homes, activities, and NPC routines before adding many empty regions.
+4. **Everyday-life locations:** add a church/community venue, art gallery/studio, cemetery/memorial garden, courthouse, and jail visitation slice with appropriate interactions.
+5. **Creative and civic progression:** deliver one complete creative career loop and a first local-election loop alongside existing career foundations.
+6. **Property and business ownership:** add purchase, ownership persistence, furnishing/renovation, business operation, and lawful/criminal acquisition branches.
+7. **Regional expansion:** add the remaining destinations in polished batches, with performance budgets and region-specific content.
+
+### Location feature acceptance criteria
+
+- A location is more than a map marker: the player can reach it, enter it where intended, interact with its core features, and leave.
+- Travel preserves player state, owned property, relationships, career progress, and world events.
+- Each released destination has a minimum set of meaningful activities, services, NPC routines, and visual identity.
+- Cemetery and memorial interactions respect persistent story state; jail visits respect character eligibility and visit schedules.
+- Churches and community venues are optional places to visit, with no forced religious choice or penalty for not attending.
+- Property and business ownership persist and can be inspected after saving and loading.
+- Automated tests cover destination transitions, travel state persistence, ownership, and key interactions; manual visual checks are documented.
+- All destinations and activities are original fictional content. This catalogue is a development target, not a claim that these locations are already playable.
