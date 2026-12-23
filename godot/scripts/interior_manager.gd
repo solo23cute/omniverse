@@ -23,7 +23,9 @@ func enter_building(player: CharacterBody3D, entrance: Node) -> void:
 	_active_building = str(entrance.get("building_name"))
 	player.velocity = Vector3.ZERO
 	player.global_position = INTERIOR_ORIGIN + Vector3(0.0, 1.05, 0.0)
-	player.camera_pivot.rotation.y = 0.0
+	var camera_pivot := player.get_node_or_null("CameraPivot") as Node3D
+	if camera_pivot != null:
+		camera_pivot.rotation.y = 0.0
 	player.visible = true
 	player.set_physics_process(true)
 	player.set_process_unhandled_input(true)
