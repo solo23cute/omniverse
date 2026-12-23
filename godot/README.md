@@ -11,7 +11,7 @@ This is the Godot 4 project for the first planned installment in **The Armyverse
 
 ## Run
 
-Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5). Desktop controls: WASD / arrow keys to move, mouse to look, Shift to sprint, Space to jump, F near a parked vehicle to enter, W/S to accelerate or reverse, A/D to steer, Space to brake, E to exit, Esc to release/capture the mouse.
+Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5). Desktop controls: WASD / arrow keys to move, mouse to look, Shift to sprint, Space to jump, F near a parked vehicle or building entrance to interact, W/S to accelerate or reverse, A/D to steer, Space to brake, E to exit, Esc to release/capture the mouse. Standard gamepads are supported on desktop and Android: left stick moves/steers, right stick looks, A/Cross jumps, X/Square interacts, B/Circle exits, left-stick click sprints, right shoulder brakes, and the triggers accelerate/reverse. Button labels vary by controller layout; the game reads Godot’s mapped joypad inputs.
 
 ## Vehicle prototype
 
