@@ -11,6 +11,9 @@ class_name ArmyverseDrivableVehicle
 var driver: CharacterBody3D
 var speed: float = 0.0
 var _camera: Camera3D
+var _camera_pivot: Node3D
+var _camera_pitch: float = -0.12
+@export var controller_look_speed: float = 2.2
 var _body_mesh: MeshInstance3D
 var _wheel_nodes: Array[MeshInstance3D] = []
 
@@ -69,6 +72,7 @@ func _build_vehicle() -> void:
 
 func _build_camera() -> void:
 	var pivot := Node3D.new()
+	_camera_pivot = pivot
 	pivot.name = "VehicleCameraPivot"
 	pivot.position = Vector3(0, 2.6, 0.8)
 	add_child(pivot)
@@ -102,6 +106,8 @@ func exit_vehicle() -> void:
 	player_camera.current = true
 
 func _physics_process(delta: float) -> void:
+	if driver != null:
+		_apply_controller_camera(delta)
 	if driver != null and Input.is_action_just_pressed("vehicle_exit"):
 		exit_vehicle()
 		return
@@ -125,3 +131,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	for wheel in _wheel_nodes:
 		wheel.rotate_x(-speed * delta / 0.38)
+
+func _apply_controller_camera(delta: float) -> void:
+	var look := Vector2(
+		Input.get_axis("camera_look_left", "camera_look_right"),
+		Input.get_axis("camera_look_up", "camera_look_down")
+	)
+	if look.length_squared() < 0.01:
+		return
+	_camera_pivot.rotate_y(-look.x * controller_look_speed * delta)
+	_camera_pitch = clampf(_camera_pitch + look.y * controller_look_speed * delta, -0.75, 0.25)
+	_camera_pivot.rotation.x = _camera_pitch
