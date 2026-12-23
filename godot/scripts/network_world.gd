@@ -49,7 +49,7 @@ func _on_session_status_changed(status: String, _detail: String) -> void:
 				offline_camera.current = true
 
 func _on_peer_joined(peer_id: int) -> void:
-	if multiplayer.is_server() and _online:
+	if multiplayer.is_server():
 		_spawn_peer(peer_id)
 
 func _spawn_peer(peer_id: int) -> void:
