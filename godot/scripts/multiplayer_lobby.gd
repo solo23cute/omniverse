@@ -206,6 +206,7 @@ func _refresh_players() -> void:
 		return
 	if NetworkSession.get_status() not in ["hosting", "connected"]:
 		_players_label.text = "No active session"
+		_refresh_roster()
 		return
 
 	var ids: Array[int] = [multiplayer.get_unique_id()]
