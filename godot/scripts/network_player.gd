@@ -8,8 +8,10 @@ class_name ArmyverseNetworkPlayer
 var _gravity: float = 9.8
 
 func _ready() -> void:
-	set_physics_process(is_multiplayer_authority())
-	if is_multiplayer_authority():
+	var owns_avatar := is_multiplayer_authority()
+	set_physics_process(owns_avatar)
+	set_process_unhandled_input(owns_avatar)
+	if owns_avatar:
 		var camera := Camera3D.new()
 		camera.name = "LocalCamera"
 		camera.position = Vector3(0.0, 2.8, 6.2)
