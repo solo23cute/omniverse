@@ -6,12 +6,14 @@ on:
       - "san-aurelio.manifest.json"
       - "godot/data/world_catalog.json"
       - "godot/tools/validate_catalog.py"
+      - "godot/**"
       - ".github/workflows/catalog-validation.yml"
   pull_request:
     paths:
       - "san-aurelio.manifest.json"
       - "godot/data/world_catalog.json"
       - "godot/tools/validate_catalog.py"
+      - "godot/**"
       - ".github/workflows/catalog-validation.yml"
 
 jobs:
@@ -24,3 +26,18 @@ jobs:
           python-version: "3.12"
       - name: Verify no district or feature catalogue drift
         run: python godot/tools/validate_catalog.py
+
+  godot-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Import project and validate resources
+        run: godot --headless --editor --path godot --quit
+      - name: Launch the 3D main scene
+        run: godot --headless --path godot --quit-after 120
