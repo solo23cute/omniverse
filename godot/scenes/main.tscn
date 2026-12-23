@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/city_builder.gd" id="1_city"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/multiplayer_lobby.gd" id="4_lobby"]
 [ext_resource type="Script" path="res://scripts/vehicle_world.gd" id="5_vehicles"]
 [ext_resource type="Script" path="res://scripts/interior_manager.gd" id="6_interiors"]
+[ext_resource type="Script" path="res://scripts/character_visuals.gd" id="7_visuals"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.36
@@ -34,6 +35,9 @@ shape = SubResource("CapsuleShape_player")
 position = Vector3(0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_player")
 surface_material_override/0 = SubResource("Material_player")
+
+[node name="CharacterVisuals" type="Node3D" parent="Player"]
+script = ExtResource("7_visuals")
 
 [node name="CameraPivot" type="Node3D" parent="Player"]
 position = Vector3(0, 1.45, 0)

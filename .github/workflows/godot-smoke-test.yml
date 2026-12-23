@@ -42,3 +42,6 @@ jobs:
 
       - name: Validate controller input mappings
         run: godot --headless --path godot --script res://tests/controller_support_test.gd
+
+      - name: Validate procedural character animations
+        run: godot --headless --path godot --script res://tests/character_animation_test.gd

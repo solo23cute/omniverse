@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/network_player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/character_visuals.gd" id="2_visuals"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_network"]
 radius = 0.38
@@ -28,6 +29,9 @@ shape = SubResource("CapsuleShape_network")
 [node name="BodyMesh" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("CapsuleMesh_network")
+
+[node name="CharacterVisuals" type="Node3D" parent="."]
+script = ExtResource("2_visuals")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 root_path = NodePath("..")
