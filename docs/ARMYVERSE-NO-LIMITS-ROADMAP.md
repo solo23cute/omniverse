@@ -39,4 +39,7 @@ Armyverse is **single-player only**, on mobile and PC. No multiplayer and **no s
 - Alien planet districts (Xeno Prime, Crystal Wastes, Nebula Port, Glow Forest) with portals.
 - Hover cars: road driving + flight toggle (H/HOVER), altitude, landing, hover traffic.
 - Eras: 1925 past, today, 2099 future, alien planet; time machine/portals; era missions; rebirth carry-over.
+- Deep-time eras: Beyond Space-Time (young parents, family choice affecting rebirth, future selves/children advice from choices/endings), Dinosaur Age, Myth Age, Gods War, Goddess War; creatures/people, enterable caves/temples, era missions, no cars in ancient ages.
+- Abilities system (human/supernatural/elemental, unlockable, V use / C cycle) + bonded creatures sharing gift abilities.
+- Beings: werewolf, vampire, hybrid, witch, fairy, ghost, dragonkin, angel, mermaid as creator species and NPCs; X transformation, gift abilities, weaknesses.
 - Single-player only, no server (Solo's decision). Next: life basics depth, careers/power, endings, phone playtest.

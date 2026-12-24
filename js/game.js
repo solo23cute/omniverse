@@ -267,7 +267,10 @@ function trafficPos(v) {
   v.angle = a.angle;
   v.vx = Math.cos(a.angle) * a.cur; v.vy = Math.sin(a.angle) * a.cur; v.spd = a.cur;
 }
+var ANCIENT_ERAS = ['continuum','dinosaur','myth','gods_war','goddess_war'];
+function isAncientEra() { return !!(S.world && S.world.def && ANCIENT_ERAS.indexOf(S.world.def.era) >= 0); }
 function spawnTrafficCar(minD, maxD) {
+  if (isAncientEra()) return null; /* no cars before cars existed */
   var W = S.world, n = W.n, B = W.B, P = S.player, tries, ix, iy, d, dx, dy, jx, jy, lane, x, y, dp;
   for (tries = 0; tries < 10; tries++) {
     ix = Math.floor(Math.random() * (n + 1)); iy = Math.floor(Math.random() * (n + 1));
@@ -325,6 +328,7 @@ function updateTraffic(v, dt) {
 }
 
 function spawnParkedCars() {
+  if (isAncientEra()) return;
   var W = S.world, i, k, j, c, types = ['sedan', 'sedan', 'suv', 'sports', 'muscle', 'bike', 'truck', 'sedan'];
   for (i = 0; i < W.parkings.length; i++) {
     c = W.parkings[i];
@@ -338,6 +342,7 @@ function spawnParkedCars() {
 }
 
 function spawnFreeCar(minD, maxD) {
+  if (isAncientEra()) return null;
   var W = S.world, B = W.B, n = W.n, P = S.player, tries, ang, d, x, y, ix, iy, horiz, off;
   for (tries = 0; tries < 8; tries++) {
     ang = Math.random() * TAU; d = minD + Math.random() * (maxD - minD);
@@ -502,6 +507,81 @@ function cycleWeapon(dir) {
   switchWeapon('fists');
 }
 
+/* ---- abilities, bonded creatures, family choice (Solo) ---- */
+function ensureAbilitySave() {
+  if (!save.abilities || !save.abilities.unlocked) save.abilities = { unlocked: [], active: null };
+  if (!save.bond) save.bond = { creature: null, level: 0 };
+  return save.abilities;
+}
+function hasAbility(id) { ensureAbilitySave(); return save.abilities.unlocked.indexOf(id) >= 0; }
+function unlockAbility(id, free) {
+  var def = abilityDef(id); if (!def) return false; ensureAbilitySave();
+  if (hasAbility(id)) { save.abilities.active = id; return true; }
+  if (!free) { if (save.money < def.price) { toast('Not enough money for ' + def.name + '.', 'bad'); return false; } save.money -= def.price; }
+  save.abilities.unlocked.push(id); save.abilities.active = id;
+  toast(def.icon + ' Ability unlocked: ' + def.name + ' (press V)', 'good'); sfx('cash'); saveGame(); return true;
+}
+function bondCreature(id) {
+  var def = bondCreatureDef(id); if (!def) return false; ensureAbilitySave();
+  if (save.bond.creature === id) { save.bond.level++; toast(def.icon + ' ' + def.name + ' bond level ' + save.bond.level + '!', 'good'); saveGame(); return true; }
+  if (save.money < def.price) { toast('Not enough money to bond with ' + def.name + '.', 'bad'); return false; }
+  save.money -= def.price; save.bond = { creature: id, level: 1 };
+  toast(def.icon + ' Bonded with ' + def.name + '! It shares ' + abilityDef(def.gift).name + '.', 'good');
+  unlockAbility(def.gift, true); saveGame(); return true;
+}
+function cycleAbility() {
+  ensureAbilitySave(); var u = save.abilities.unlocked;
+  if (!u.length) { toast('No abilities yet. Unlock one in the Pets tab.', 'bad'); return; }
+  var i = u.indexOf(save.abilities.active);
+  save.abilities.active = u[(i + 1) % u.length];
+  toast(abilityDef(save.abilities.active).icon + ' ' + abilityDef(save.abilities.active).name + ' ready (V)', ''); saveGame();
+}
+function abilityBlast(color, dmg, stun, knock) {
+  var P = S.player, i, e, d;
+  burst(P.x, P.y, color, 34, 340, 6);
+  for (i = 0; i < S.enemies.length; i++) { e = S.enemies[i]; if (e.dead) continue; d = dist(P.x, P.y, e.x, e.y);
+    if (d < 240) { e.hp -= dmg; e.hitT = 0.3; e.stunT = Math.max(e.stunT || 0, stun); e.x += (e.x - P.x) / (d || 1) * knock; e.y += (e.y - P.y) / (d || 1) * knock; if (e.hp <= 0 && typeof killEnemy === 'function') killEnemy(e); } }
+  for (i = 0; i < S.peds.length; i++) { e = S.peds[i]; if (e.dead) continue; d = dist(P.x, P.y, e.x, e.y);
+    if (d < 240) { e.stunT = Math.max(e.stunT || 0, stun); e.fleeT = 3; e.fx = P.x; e.fy = P.y; } }
+}
+function useAbility() {
+  ensureAbilitySave(); var id = save.abilities.active, P = S.player;
+  if (!id || !hasAbility(id)) { toast('No ability equipped. Unlock one in the Pets tab.', 'bad'); return false; }
+  var def = abilityDef(id);
+  if (id === 'flight') { P.flying = !P.flying; toast(P.flying ? '🪽 Flying! Press V to land.' : 'Landed.', 'good'); }
+  else if (id === 'speed') { P.speedT = 6; burst(P.x, P.y, '#5ff2ff', 18, 260, 4); toast('💨 Super Speed!', 'good'); }
+  else if (id === 'strength') { P.armor = Math.min(100, (P.armor || 0) + 40); abilityBlast('#ffd23f', 35, 1.2, 90); toast('💪 Super Strength!', 'good'); }
+  else if (id === 'healing') { P.hp = Math.min(P.maxhp, P.hp + 45); burst(P.x, P.y, '#56d97a', 26, 200, 5); toast('💚 Healing Light!', 'good'); }
+  else if (id === 'teleport') { burst(P.x, P.y, '#b07aff', 24, 260, 5); P.x += Math.cos(P.angle) * 240; P.y += Math.sin(P.angle) * 240;
+    P.x = clamp(P.x, 30, S.world.size - 30); P.y = clamp(P.y, 30, S.world.size - 30); if (!P.flying) resolveCircle(P, 10, S.world); burst(P.x, P.y, '#b07aff', 24, 260, 5); toast('🌀 Teleported!', 'good'); }
+  else if (id === 'invisibility') { P.invisT = 10; S.heat = 0; toast('👻 Invisible for a little while.', 'good'); }
+  else if (id === 'fire') { abilityBlast('#ff7a2a', 45, 0.8, 60); toast('🔥 Fire Blast!', 'good'); }
+  else if (id === 'ice') { abilityBlast('#7ad7ff', 20, 3.5, 20); toast('❄️ Ice Nova!', 'good'); }
+  else if (id === 'lightning') { abilityBlast('#ffe94a', 55, 2, 40); S.cam.shake = Math.max(S.cam.shake, 8); toast('⚡ Lightning Strike!', 'good'); }
+  else if (id === 'earth') { P.armor = 100; burst(P.x, P.y, '#a88a64', 26, 220, 7); toast('🪨 Earth Shield: full armor!', 'good'); }
+  else if (id === 'water') { abilityBlast('#3ab8e0', 15, 1.5, 130); P.hp = Math.min(P.maxhp, P.hp + 15); toast('🌊 Water Wave!', 'good'); }
+  else if (id === 'time_slow') { P.slowT = 8; toast('⏳ Time slows for everyone else.', 'good'); }
+  sfx('click'); return true;
+}
+function transformBeing() {
+  var c = normalizeCharacter(save.character), b = beingDef(c.species), P = S.player;
+  P.transformed = !P.transformed;
+  if (P.transformed) {
+    unlockAbility(b.gift, true);
+    if (b.id === 'fairy' || b.id === 'vampire' || b.id === 'dragonkin' || b.id === 'angel') P.flying = true;
+    if (b.id === 'werewolf' || b.id === 'hybrid') { P.speedT = 12; P.armor = Math.min(100, (P.armor || 0) + 25); }
+    if (b.id === 'ghost' || b.id === 'vampire') P.invisT = Math.max(P.invisT || 0, 6);
+    burst(P.x, P.y, '#ffd23f', 30, 300, 6);
+    toast(b.icon + ' ' + b.transform + '! Gift: ' + abilityDef(b.gift).name + ' (V). Weakness: ' + b.weakness, 'good');
+  } else { P.flying = false; toast('Back to your everyday form.', ''); }
+  sfx('click'); return P.transformed;
+}
+function applyFamilyChoice(id) {
+  var fc = familyChoice(id); if (!fc) return false;
+  save.familyChoice = id;
+  save.rebirthBonus = { armor: fc.armor, money: fc.money, luck: fc.luck };
+  toast('💛 ' + fc.name + '. Rebirth gift: ' + fc.rebirth, 'good'); sfx('cash'); saveGame(); return true;
+}
 function updatePlayerOnFoot(dt) {
   var P = S.player, W = S.world, i, v, d;
   var mx = (input.right ? 1 : 0) - (input.left ? 1 : 0) + joy.x;
@@ -509,14 +589,19 @@ function updatePlayerOnFoot(dt) {
   var mag = Math.sqrt(mx * mx + my * my);
   if (mag > 1) { mx /= mag; my /= mag; mag = 1; }
   P.moving = mag > 0.12;
+  var being = beingDef(normalizeCharacter(save.character).species);
+  if ((being.id === 'vampire' || being.id === 'hybrid') && S.dark < 0.25 && (P.invisT || 0) <= 0 && !S.inside) { P.hp = Math.max(5, P.hp - dt * (being.id === 'vampire' ? 0.7 : 0.35)); }
+  if ((being.id === 'werewolf' || being.id === 'hybrid') && S.dark > 0.6) P.speedT = Math.max(P.speedT || 0, 0.2);
+  P.speedT = Math.max(0, (P.speedT || 0) - dt); P.invisT = Math.max(0, (P.invisT || 0) - dt); P.slowT = Math.max(0, (P.slowT || 0) - dt);
   if (mag > 0.12) {
-    var spd = input.sprint ? 255 : 158;
+    var spd = (input.sprint ? 255 : 158) * (P.speedT > 0 ? 1.9 : 1) * (P.flying ? 1.7 : 1);
     P.x += mx * spd * dt; P.y += my * spd * dt;
     if (!S.aimTarget) P.angle = Math.atan2(my, mx);
     P.walk = (P.walk || 0) + dt * (input.sprint ? 15 : 11);
     save.stats.dist += spd * dt * 0.05;
   }
-  resolveCircle(P, 10, W);
+  if (P.flying) { P.x = clamp(P.x, 20, W.size - 20); P.y = clamp(P.y, 20, W.size - 20); }
+  else resolveCircle(P, 10, W);
   for (i = 0; i < S.vehicles.length; i++) {
     v = S.vehicles[i];
     if (v.dead) continue;
@@ -792,7 +877,7 @@ function updateWanted(dt) {
     }
   }
   if (!near) {
-    S.heat += dt;
+    S.heat += dt * (P.invisT > 0 ? 3 : 1);
     var need = Math.max(6, 17 - S.wanted * 2.2);
     if (save.ghost) need *= 0.65;
     if (S.heat >= need) {
@@ -819,9 +904,39 @@ function spawnPed(minD, maxD) {
     if (Math.random() < 0.5) { k = clamp(Math.round(y / W.B), 0, W.n); y = k * W.B + (Math.random() < 0.5 ? off : -off); }
     else { k = clamp(Math.round(x / W.B), 0, W.n); x = k * W.B + (Math.random() < 0.5 ? off : -off); }
     var alienLocal = W.def && W.def.planet;
-    var p = { x: x, y: y, angle: Math.random() * TAU, shirt: randPick(SHIRTS), pants: randPick(PANTS),
+    var eraId = W.def ? W.def.era : null;
+    var eraLook = null, creature = null, pedName = null, shirtC = null, pantsC = null;
+    var roll = Math.random();
+    if (eraId === 'dinosaur') { shirtC = randPick(['#8a6544','#6e5638','#a07a4e']); pantsC = '#5e4a30';
+      eraLook = { species:'human', body:'athletic', hairStyle:'long', hairColor:'#241c17', eyes:'normal', trait:'none', accessory:'none', shoes:'#4a3826' };
+      if (roll < 0.4) creature = randPick(['dino','dino','dino_big']); }
+    else if (eraId === 'myth') { shirtC = randPick(['#f2ecd8','#e8dcc0','#c9b48a']); pantsC = '#8a7350';
+      eraLook = { species:'creature', body:'average', hairStyle:'long', hairColor:'#5a3a1e', eyes:'normal', trait:randPick(['ears','wings','horns','none']), accessory:'chain', shoes:'#6e5638' };
+      if (roll < 0.3) creature = randPick(['myth_beast','griffin']); }
+    else if (eraId === 'gods_war') { shirtC = randPick(['#8a2f2f','#b8860b','#5e4a30']); pantsC = '#3e3226';
+      eraLook = { species:'creature', body:'big', hairStyle:'spikes', hairColor:'#ffd23f', eyes:'glow', trait:'wings', accessory:'chain', shoes:'#2a2118' };
+      if (roll < 0.35) creature = 'god'; }
+    else if (eraId === 'goddess_war') { shirtC = randPick(['#7a3a8a','#b07aff','#ff8ad7']); pantsC = '#4e3a6e';
+      eraLook = { species:'creature', body:'average', hairStyle:'long', hairColor:'#2a1e3e', eyes:'glow', trait:'wings', accessory:'earrings', shoes:'#34264a' };
+      if (roll < 0.35) creature = 'goddess'; }
+    else if (eraId === 'continuum') { shirtC = randPick(['#ff8ad7','#5ff2ff','#b07aff','#ffd23f']); pantsC = '#2a2a5e';
+      eraLook = { species:'human', body:'average', hairStyle:randPick(['long','dreads','ponytail','curly']), hairColor:randPick(['#241c17','#5a3a1e','#b07aff']), eyes:'glow', trait:'none', accessory:'none', shoes:'#1c1440' };
+      if (roll < 0.12) { pedName = 'Young Mom'; shirtC = '#e23b6e'; }
+      else if (roll < 0.24) { pedName = 'Young Dad'; shirtC = '#2e7fd6'; }
+      else if (roll < 0.34) { pedName = 'Future You'; shirtC = '#ffd23f'; }
+      else if (roll < 0.44) { pedName = randPick(['Future Daughter','Future Son','Future Child']); shirtC = '#56d97a'; } }
+    else if (eraId === 'future' && roll < 0.3) { pedName = randPick(['Future You','Future Daughter','Future Son','Future Child']); shirtC = '#ffd23f'; }
+    if (!creature && !pedName && Math.random() < 0.16) {
+      var nb = randPick(BEINGS.slice(3));
+      pedName = nb.name;
+      eraLook = { species:nb.id, body:'average', hairStyle:randPick(['long','spikes','dreads','curly']), hairColor:randPick(['#241c17','#5a3a1e','#b07aff','#e23b3b']), eyes:'glow', trait: nb.id === 'fairy' || nb.id === 'angel' || nb.id === 'dragonkin' ? 'wings' : (nb.id === 'werewolf' || nb.id === 'hybrid' ? 'ears' : (nb.id === 'mermaid' ? 'fins' : 'none')), accessory:'none', shoes:'#222831' };
+      if (nb.id === 'werewolf' || nb.id === 'hybrid') creature = 'werewolf';
+      if (nb.id === 'vampire') shirtC = '#3a0e1e';
+      if (nb.id === 'ghost') shirtC = '#dfe8f2';
+    }
+    var p = { x: x, y: y, angle: Math.random() * TAU, shirt: shirtC || randPick(SHIRTS), pants: pantsC || randPick(PANTS), creature: creature, name: pedName,
       skin: alienLocal ? randPick(['#7ae68a','#6ac2e0','#b07aff','#ff8ad7','#9aa5b1']) : randPick(SKINS),
-      look: alienLocal ? { species:'alien', body:'average', hairStyle:'spikes', hairColor:'#2affc8', eyes:'alien', eyeColor:'#5ff2ff', trait:randPick(['antenna','ears','spots','fins']), accessory:'none', shoes:'#222831' } : null, speed: 40 + Math.random() * 20, dead: false, deadT: 0, tx: x, ty: y, fleeT: 0, fx: 0, fy: 0, cash: 15 + Math.floor(Math.random() * 80), robbed: false, walk: 0, moving: false, hp: 40, stunT: 0, hitT: 0 };
+      look: eraLook || (alienLocal ? { species:'alien', body:'average', hairStyle:'spikes', hairColor:'#2affc8', eyes:'alien', eyeColor:'#5ff2ff', trait:randPick(['antenna','ears','spots','fins']), accessory:'none', shoes:'#222831' } : null), speed: 40 + Math.random() * 20, dead: false, deadT: 0, tx: x, ty: y, fleeT: 0, fx: 0, fy: 0, cash: 15 + Math.floor(Math.random() * 80), robbed: false, walk: 0, moving: false, hp: 40, stunT: 0, hitT: 0 };
     var tx = p.x, ty = p.y;
     resolveCircle(p, 8, W);
     if (dist(p.x, p.y, tx, ty) > 2) continue;
@@ -1772,6 +1887,10 @@ function updateInside(dt) {
   mag = Math.sqrt(mx * mx + my * my);
   if (mag > 1) { mx /= mag; my /= mag; mag = 1; }
   P.moving = mag > 0.12;
+  var being = beingDef(normalizeCharacter(save.character).species);
+  if ((being.id === 'vampire' || being.id === 'hybrid') && S.dark < 0.25 && (P.invisT || 0) <= 0 && !S.inside) { P.hp = Math.max(5, P.hp - dt * (being.id === 'vampire' ? 0.7 : 0.35)); }
+  if ((being.id === 'werewolf' || being.id === 'hybrid') && S.dark > 0.6) P.speedT = Math.max(P.speedT || 0, 0.2);
+  P.speedT = Math.max(0, (P.speedT || 0) - dt); P.invisT = Math.max(0, (P.invisT || 0) - dt); P.slowT = Math.max(0, (P.slowT || 0) - dt);
   if (mag > 0.12) {
     spd = 150;
     P.x += mx * spd * dt; P.y += my * spd * dt; P.angle = Math.atan2(my, mx);
@@ -2114,6 +2233,8 @@ function newProfile() {
     outfit: { shirt: '#2e7fd6', pants: '#2b2f3a', skin: '#c98f6a' },
     character: defaultCharacter(),
     pets: { owned: [], active: null },
+    abilities: { unlocked: [], active: null }, bond: { creature: null, level: 0 },
+    familyChoice: null, rebirthBonus: { armor: 0, money: 0, luck: 0 }, era: 'present', rebirths: 0,
     weapons: { owned: ['fists', 'pistol'], ammo: { pistol: 48 }, weapon: 'pistol', custom: {} },
     garage: { solara: ['sedan', 'sports'] },
     biz: [],

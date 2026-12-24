@@ -86,6 +86,9 @@ function loadSave() {
     o.character = normalizeCharacter(o.character);
     if (!o.pets || !o.pets.owned) o.pets = { owned: [], active: null };
     if (!o.era) o.era = 'present'; if (!o.rebirths) o.rebirths = 0;
+    if (!o.abilities || !o.abilities.unlocked) o.abilities = { unlocked: [], active: null };
+    if (!o.bond) o.bond = { creature: null, level: 0 };
+    if (!o.rebirthBonus) o.rebirthBonus = { armor: 0, money: 0, luck: 0 };
     if (!o.weapons.custom) o.weapons.custom = {};
     if (!o.stats) o.stats = d.stats;
     if (!o.customMaps) o.customMaps = [];
@@ -254,6 +257,9 @@ function bindInput() {
       if (c === 'KeyR') { cycleWeapon(-1); e.preventDefault(); return; }
       if (c === 'KeyT') { useStreak(); e.preventDefault(); return; }
       if (c === 'KeyH') { toggleHover(); e.preventDefault(); return; }
+      if (c === 'KeyV') { useAbility(); e.preventDefault(); return; }
+      if (c === 'KeyC') { cycleAbility(); e.preventDefault(); return; }
+      if (c === 'KeyX') { transformBeing(); e.preventDefault(); return; }
     }
   });
   document.addEventListener('keyup', function (e) {
@@ -849,7 +855,7 @@ function tabSettings() {
     '<button class="btn small good" data-act="save">Save now</button>' +
     '<button class="btn small ' + (resetArmed ? 'danger' : '') + '" data-act="reset">' + (resetArmed ? 'Tap again to erase' : 'Erase progress') + '</button></div></div>';
   h += '<div class="m-h">How to play</div><div class="m-note">' +
-    'Keyboard: WASD or arrows move · F or J fires · E uses (enter car, start mission, collect) · Shift runs · Space is handbrake in a car, run on foot · Tab wheel, keys 1-9 slots, T streak · Q / R cycle weapons · H hover fly/land in a hover car · Pink O portal = time/space travel · Esc opens this menu.<br>' +
+    'Keyboard: WASD or arrows move · F or J fires · E uses (enter car, start mission, collect) · Shift runs · Space is handbrake in a car, run on foot · Tab wheel, keys 1-9 slots, T streak · Q / R cycle weapons · H hover fly/land · V use ability · C cycle ability · X transform (werewolf, vampire, hybrid...) · Pink O portal = time/space travel · Esc opens this menu.<br>' +
     'Touch: left stick moves · FIRE shoots · USE does actions · RUN sprints on foot · BRAKE is the handbrake in a car. When you hold FIRE near an enemy, shots aim at them for you.<br>' +
     'Stars are your wanted level (up to seven): police chase you, and you lose them by staying away until the stars fade. Seven stars is the highest alert: a full manhunt. A respray at the purple P marker clears them for $200. The green S marker is your safehouse: it heals you and saves the game. Letter markers are your businesses.<br>' +
     'The cyan letter marker starts the next OMNIVERSE mission. The amber letter marker starts the next Salt Ledger chapter. Jobs and heists are on the Jobs tab and can be replayed forever. The Codex tab shows the San Aurelio manifest and what is built.<br>' +
@@ -877,12 +883,14 @@ function colorRow(label, key, list) {
 }
 function tabCreator() {
   var c = save.character, h = '<div class="m-h">Character Creator</div>';
-  h += '<div class="m-note">Woman or man, human, alien or creature. Everything saves and shows in game.</div>';
+  h += '<div class="m-note">Woman or man: human, alien, werewolf, vampire, hybrid, witch, fairy, ghost, dragonkin, angel, mermaid. Press X in game to transform. Everything saves.</div>';
   h += '<div style="text-align:center"><canvas id="charPrev" width="220" height="300" style="background:#141a26;border-radius:14px"></canvas></div>';
   h += '<div class="m-row"><div class="m-main"><div class="m-title">Name</div><input id="charName" value="' + esc(c.name) + '" maxlength="18" style="font-size:18px;padding:8px;border-radius:8px;width:90%"></div>' +
     '<div class="m-acts"><button class="btn small good" data-act="charname">Save name</button><button class="btn small" data-act="charrandom">Random</button></div></div>';
   h += choiceRow('Who are you?', 'gender', CHARACTER_OPTIONS.gender);
-  h += choiceRow('Species', 'species', CHARACTER_OPTIONS.species);
+  h += choiceRow('Species / Being', 'species', CHARACTER_OPTIONS.species);
+  var bd = beingDef(c.species);
+  h += '<div class="m-note">' + bd.icon + ' <b>' + bd.name + '</b> · Transform (X): ' + bd.transform + ' · Gift ability: ' + abilityDef(bd.gift).name + ' · Weakness: ' + bd.weakness + '</div>';
   h += choiceRow('Body type', 'body', CHARACTER_OPTIONS.body);
   h += choiceRow('Hair', 'hairStyle', CHARACTER_OPTIONS.hairStyle);
   h += choiceRow('Face', 'face', CHARACTER_OPTIONS.face);
@@ -924,7 +932,27 @@ function tabPets() {
     h += '<div class="m-row"><div class="m-main"><div class="m-title">' + t.icon + ' ' + t.name + '<span class="m-pill gold">' + fmtMoney(t.price) + '</span></div><div class="m-sub">' + t.desc + '</div></div>' +
       '<div class="m-acts"><button class="btn small primary" data-act="adoptpet" data-val="' + t.id + '"' + (save.money < t.price ? ' disabled' : '') + '>Adopt</button></div></div>';
   }
-  h += '<div class="m-h">Time &amp; space</div><div class="m-note">Era: <b>' + esc(save.era || 'present') + '</b> · Rebirths: ' + (save.rebirths || 0) + '. Portals: Centro to alien planet, Plataforma 9 time machine to 1925, then 2099, then home. Rebirth: your life, money, pets and character carry through every era.</div>';
+  ensureAbilitySave();
+  h += '<div class="m-h">Abilities (press V to use, C to cycle, X to transform)</div>';
+  for (i = 0; i < ABILITIES.length; i++) { var ab = ABILITIES[i], own = hasAbility(ab.id);
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">' + ab.icon + ' ' + ab.name + '<span class="m-pill">' + ab.kind + '</span>' + (save.abilities.active === ab.id ? '<span class="m-pill gold">equipped</span>' : '') + '</div><div class="m-sub">' + ab.desc + '</div></div>' +
+      '<div class="m-acts"><button class="btn small ' + (own ? 'good' : 'primary') + '" data-act="ability" data-val="' + ab.id + '">' + (own ? 'Equip' : 'Unlock ' + fmtMoney(ab.price)) + '</button></div></div>'; }
+  h += '<div class="m-h">Bonded creatures</div><div class="m-note">Bond with a creature and share its gift ability. Bond again to level up.</div>';
+  for (i = 0; i < BOND_CREATURES.length; i++) { var bc = BOND_CREATURES[i], bonded = save.bond.creature === bc.id;
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">' + bc.icon + ' ' + bc.name + '<span class="m-pill">' + bc.era + '</span>' + (bonded ? '<span class="m-pill gold">bond Lv ' + save.bond.level + '</span>' : '') + '</div><div class="m-sub">' + bc.desc + '</div></div>' +
+      '<div class="m-acts"><button class="btn small ' + (bonded ? 'good' : 'primary') + '" data-act="bond" data-val="' + bc.id + '">' + (bonded ? 'Bond more' : 'Bond ' + fmtMoney(bc.price)) + '</button></div></div>'; }
+  h += '<div class="m-h">Time &amp; space</div><div class="m-note">Era: <b>' + esc(save.era || 'present') + '</b> · Rebirths: ' + (save.rebirths || 0) + '. Plataforma 9 time machine: Beyond Space-Time (young parents, future you and children), Dinosaur Age, Myth Age, Gods War, Goddess War, 1925, 2099, home. Centro portal: alien planet. Your life, money, pets, abilities and character carry through every era and rebirth.</div>';
+  h += '<div class="m-h">Timeline: BC → AD → 2099 and beyond</div>';
+  for (i = 0; i < TIMELINE.length; i++) { var te = TIMELINE[i];
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">🕰️ ' + esc(timelineLabel(te)) + (save.era === te.id ? '<span class="m-pill gold">you are here</span>' : '') + '</div><div class="m-sub">' + esc(te.desc) + '</div></div>' +
+      '<div class="m-acts"><button class="btn small primary" data-act="travel" data-map="' + te.map + '"' + (S.mission ? ' disabled' : '') + '>Travel</button></div></div>'; }
+  h += '<div class="m-h">Before you existed: young parents</div><div class="m-note">Choose one gentle thing to do for your young mom and dad. It echoes into every rebirth.' + (save.familyChoice ? ' Chosen: <b>' + esc(familyChoice(save.familyChoice).name) + '</b>.' : '') + '</div>';
+  for (i = 0; i < FAMILY_CHOICES.length; i++) { var fc2 = FAMILY_CHOICES[i];
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">💛 ' + fc2.name + '</div><div class="m-sub">' + fc2.desc + ' Rebirth gift: ' + fc2.rebirth + '.</div></div>' +
+      '<div class="m-acts"><button class="btn small ' + (save.familyChoice === fc2.id ? 'good' : 'primary') + '" data-act="family" data-val="' + fc2.id + '">Choose</button></div></div>'; }
+  h += '<div class="m-h">Advice from your future self &amp; children</div>';
+  var adv = futureAdvice(save);
+  for (i = 0; i < adv.length; i++) h += '<div class="m-row"><div class="m-main"><div class="m-title">🔮 ' + esc(adv[i].who) + '</div><div class="m-sub">' + esc(adv[i].text) + '</div></div></div>';
   for (i = 0; i < ERA_MISSIONS.length; i++) h += '<div class="m-row"><div class="m-main"><div class="m-title">' + ERA_MISSIONS[i].name + '</div><div class="m-sub">' + ERA_MISSIONS[i].desc + '</div></div></div>';
   return h;
 }
@@ -955,6 +983,9 @@ function handleMenuAction(act, t) {
     return;
   }
   if (act === 'job') { if (startJob(t.getAttribute('data-kind'))) closeMenu(); return; }
+  if (act === 'ability') { unlockAbility(t.getAttribute('data-val')); renderMenu('pets'); return; }
+  if (act === 'bond') { bondCreature(t.getAttribute('data-val')); renderMenu('pets'); return; }
+  if (act === 'family') { applyFamilyChoice(t.getAttribute('data-val')); renderMenu('pets'); return; }
   if (act === 'ending') { if (chooseEnding(t.getAttribute('data-val'))) renderMenu('story'); return; }
   if (act === 'sagaend') { if (chooseSagaEnding(t.getAttribute('data-val'))) renderMenu('story'); return; }
   if (act === 'abandon') { abandonMission(); renderMenu(menuTab); return; }

@@ -107,6 +107,11 @@ var DISTRICTS = [
   { id:'nebula_port', name:'Nebula Port', gang:null, planet:true, vibe:'Space port on a purple sea.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
   { id:'glow_forest', name:'Glow Forest', gang:null, planet:true, vibe:'Bioluminescent forest city.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
   { id:'san_aurelio_1925', name:'San Aurelio 1925', gang:null, era:'past', vibe:'A century ago: classic cars, family streets.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
+  { id:'continuum_age', name:'Beyond Space-Time', gang:null, era:'continuum', vibe:'A dreamlike age before you existed: star paths, memory homes, young parents.', life:'Young families, memory keepers, future visitors.', crime:'No crime here. Choices echo into rebirth.', mix:['home','apartment','diner','store','clinic','office'], hooks:['Meet your young parents','Advice from your future self','Future children'] },
+  { id:'dinosaur_age', name:'Dinosaur Age', gang:null, era:'dinosaur', vibe:'Jungle rivers, cave homes and giant dinosaurs walking the trails.', life:'Cave families, egg nests, river camps.', crime:'Stampedes and stolen eggs.', mix:['home','home','store','diner','clinic','warehouse'], hooks:['Egg rescue','Cave family help','Dinosaur trail'] },
+  { id:'myth_age', name:'Myth Age', gang:null, era:'myth', vibe:'White temples, hero statues and mythical beasts in the gardens.', life:'Heroes, temple keepers, storytellers.', crime:'Temple treasure thieves.', mix:['home','apartment','store','diner','gym','office','clinic'], hooks:['Temple of Heroes','Calm a mythical beast','River blessing'] },
+  { id:'gods_war', name:'Gods War', gang:null, era:'gods_war', vibe:'Storm temples and two god armies facing off across the plaza.', life:'Sky soldiers, storm priests, truce messengers.', crime:'War loot and broken truces.', mix:['apartment','office','gym','clinic','warehouse','diner'], hooks:['Sky truce','Storm temple','Pick a side or stop the war'] },
+  { id:'goddess_war', name:'Goddess War', gang:null, era:'goddess_war', vibe:'Moon temples, starlight gardens and goddess queens at war.', life:'Moon priestesses, star warriors, flower keepers.', crime:'Stolen moon flowers.', mix:['home','apartment','store','diner','gym','clinic'], hooks:['Moon truce','Starlight shield','Moon flower delivery'] },
   { id:'san_aurelio_2099', name:'San Aurelio 2099', gang:null, era:'future', vibe:'Future city: hover cars, glowing towers.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] }
 ];
 
@@ -126,9 +131,17 @@ function buildingTypeFor(seed, mapId) {
   return mix[Math.abs(seed) % mix.length];
 }
 
+var ERA_PLACE_NAMES = {
+  continuum_age:['Memory Home','Before-You House','Young Parents Home','Star Path Diner','Continuum Clinic','Future Family House'],
+  dinosaur_age:['Cave Home','Egg Nest Camp','River Cave','Bone Store','Jungle Camp','Fossil Cave'],
+  myth_age:['Temple Home','Hero Hall','River Temple','Storyteller House','Beast Garden','Marble Diner'],
+  gods_war:['Storm Temple','Sky Barracks','Truce Hall','Thunder Clinic','War Camp','Cloud Store'],
+  goddess_war:['Moon Temple','Starlight Home','Moon Garden House','Goddess Hall','Flower Store','Night Clinic']
+};
 var ALIEN_NAMES = ['Xeno Prime Tower','Nebula Nest','Crystal Dome Home','Glowshroom Market','Starlight Diner','Portal Plaza Suites','Void Clinic','Orbit Gym','Hover Garage','Comet Cantina'];
 function buildingNameFor(seed, type, mapId) {
   var dd = mapId ? districtForMap(mapId) : null;
+  if (dd && ERA_PLACE_NAMES[mapId]) return ERA_PLACE_NAMES[mapId][Math.abs(Math.floor(seed/7)) % ERA_PLACE_NAMES[mapId].length];
   if (dd && dd.planet) return ALIEN_NAMES[Math.abs(Math.floor(seed/7)) % ALIEN_NAMES.length];
   var def = BUILDING_TYPES[type] || BUILDING_TYPES.home;
   return def.names[Math.abs(Math.floor(seed / 7)) % def.names.length];
