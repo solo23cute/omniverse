@@ -20,3 +20,5 @@ Solo picks phase order; implement one small piece per PR with tests.
 City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can start with Hometown Hoodrats -> mafia leader.
 
 City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can start with Hometown Hoodrats -> mafia leader.
+
+Gangs in San Aurelio: Hometown Hoodrats (red/black), D Hoodrats (red/blue, Dallas), San Hoodrats (orange/gold, San Antonio).
