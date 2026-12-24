@@ -19,7 +19,11 @@
    tall slender ~7.5 heads, long legs/arms, small head, canvas painted face
    (detailed eyes/lashes/brows/nose/lips/blush/freckles/beards), strand-
    textured hair with shine, fitted patterned clothes with folds, jewelry,
-   piercings and glasses; original implementation, no EA assets/characters. Original art,
+   piercings and glasses; original implementation, no EA assets/characters. Realistic-human pass:
+   sculpted head mesh (forehead/brow/cheekbones/jaw/chin/eye sockets), 3D eyeballs/iris/lids/
+   brows/lashes, modeled nose bridge/tip/nostrils, lips, ears, pore skin texture, segmented
+   fingers with nails, trapezius/collarbones, garment seams/creases, shaped shoes. PC (Electron)
+   + Android (Capacitor) packaging in desktop/ and android/. Original art,
    inspired-by open-world feel only. Honest scope: stylized, not AAA/GTA6
    photorealism. Classic 2D game untouched. */
 (function(){
@@ -185,6 +189,12 @@ function sidewalkTexture(theme){
 function fabricTexture(color,pattern){
  return canvasTex(128,128,function(g,w,h){g.fillStyle=color;g.fillRect(0,0,w,h);
   noiseOver(g,w,h,700,['rgba(255,255,255,.5)','rgba(0,0,0,.5)'],0.10,1.6);
+  // woven thread texture: fine warp/weft lines
+  g.globalAlpha=0.10;g.strokeStyle='#000';g.lineWidth=1;
+  for(var wy=0;wy<h;wy+=3){g.beginPath();g.moveTo(0,wy);g.lineTo(w,wy);g.stroke()}
+  g.globalAlpha=0.07;g.strokeStyle='#fff';
+  for(var wx=0;wx<w;wx+=3){g.beginPath();g.moveTo(wx,0);g.lineTo(wx,h);g.stroke()}
+  g.globalAlpha=1;
   if(pattern==='stripes'){g.fillStyle='rgba(255,255,255,.75)';
    for(var y=10;y<h;y+=26)g.fillRect(0,y,w,7)}
   if(pattern==='plaid'){g.fillStyle='rgba(255,255,255,.35)';
@@ -370,16 +380,32 @@ function faceTexture(L,skin,fem,beard,seed){
   vg.addColorStop(0,'rgba(255,255,255,.10)');vg.addColorStop(0.75,'rgba(0,0,0,0)');
   vg.addColorStop(1,'rgba(70,35,20,.22)');g.fillStyle=vg;g.fillRect(0,0,w,h);
   noiseOver(g,w,h,900,['rgba(255,255,255,.5)','rgba(90,45,25,.5)'],0.05,1.6);
+  // real skin: pores, tone variation, faint blemishes, fine lines
+  for(var po=0;po<5200;po++){var px=r()*w,py=r()*h;
+   g.fillStyle=r()<0.5?'rgba(90,45,25,.08)':'rgba(255,235,215,.07)';
+   g.beginPath();g.arc(px,py,0.5+r()*0.9,0,7);g.fill()}
+  for(var tp=0;tp<46;tp++){var tx2=r()*w,ty2=r()*h,tr=14+r()*44;
+   var tg=g.createRadialGradient(tx2,ty2,1,tx2,ty2,tr);
+   tg.addColorStop(0,r()<0.5?'rgba(160,80,50,.07)':'rgba(255,225,195,.07)');
+   tg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=tg;
+   g.beginPath();g.arc(tx2,ty2,tr,0,7);g.fill()}
+  g.strokeStyle='rgba(100,55,35,.20)';g.lineWidth=1.3; // nasolabial + under-eye lines
+  [-1,1].forEach(function(sd){g.beginPath();g.moveTo(cx+15*sd,306);
+   g.quadraticCurveTo(cx+30*sd,330,cx+27*sd,350);g.stroke();
+   g.beginPath();g.moveTo(cx+20*sd,248);g.quadraticCurveTo(cx+37*sd,254,cx+52*sd,247);g.stroke()});
+  g.strokeStyle='rgba(100,55,35,.12)';
+  for(var fl=0;fl<3;fl++){g.beginPath();g.moveTo(cx-42,150+fl*15);
+   g.quadraticCurveTo(cx,144+fl*15,cx+42,150+fl*15);g.stroke()} // forehead lines
   function ell(x,y,rx,ry,fill){g.fillStyle=fill;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()}
   // cheek contour + blush
   [-1,1].forEach(function(sd){
    ell(cx+52*sd,300,26,34,'rgba(120,60,35,.06)');
-   ell(cx+46*sd,294,26,15,fem?'rgba(230,105,130,.24)':'rgba(200,110,90,.08)');
+   ell(cx+46*sd,294,26,15,fem?'rgba(215,110,120,.13)':'rgba(200,110,90,.06)');
    ell(cx+40*sd,286,13,7,fem?'rgba(245,160,175,.30)':'rgba(220,150,120,.12)');
   });
   ell(cx,392,26,14,'rgba(120,60,35,.10)'); // chin/jaw shade
   // eyeshadow
-  if(fem)[-1,1].forEach(function(sd){ell(cx+35*sd,208,24,13,'rgba(150,90,110,.28)');
+  if(fem)[-1,1].forEach(function(sd){ell(cx+35*sd,208,24,13,'rgba(150,90,110,.13)');
    ell(cx+35*sd,203,17,8,'rgba(210,150,160,.25)')});
   // brows: many short strokes, arched
   [-1,1].forEach(function(sd){
@@ -425,7 +451,7 @@ function faceTexture(L,skin,fem,beard,seed){
   if(r()<0.5){g.fillStyle='rgba(70,38,24,.8)';g.beginPath();
    g.arc(cx+(r()<0.5?-46:46),318+r()*22,2.1,0,7);g.fill()}
   // lips: cupid bow, gradient, mouth line, gloss
-  var lip=fem?'#a83a54':'#8a5244',lip2=fem?'#cf6a84':'#a56c5c';
+  var lip=fem?'#96505c':'#85584c',lip2=fem?'#b57a7e':'#9c7062';
   var lg=g.createLinearGradient(0,338,0,368);lg.addColorStop(0,lip);lg.addColorStop(1,lip2);
   g.fillStyle=lg;g.beginPath();
   g.moveTo(cx-26,352);g.quadraticCurveTo(cx-11,338,cx-2,347);g.quadraticCurveTo(cx,344,cx+2,347);
@@ -473,6 +499,26 @@ function latheBody(points,material,parent,sx,sz){
  var m=new THREE.Mesh(new THREE.LatheGeometry(pts,24),material);
  m.scale.set(sx||1,1,sz||0.72);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
+function skinTexture(skin,seed){
+ var r=rng(seed^0x5eed);
+ return canvasTex(256,256,function(g,w,h){
+  g.fillStyle=skin;g.fillRect(0,0,w,h);
+  for(var i=0;i<3400;i++){g.fillStyle=r()<0.5?'rgba(90,45,25,.07)':'rgba(255,235,215,.06)';
+   g.beginPath();g.arc(r()*w,r()*h,0.5+r()*0.9,0,7);g.fill()}
+  for(var t=0;t<30;t++){var x=r()*w,y=r()*h,rad=12+r()*38;
+   var tg=g.createRadialGradient(x,y,1,x,y,rad);
+   tg.addColorStop(0,r()<0.5?'rgba(160,80,50,.08)':'rgba(255,225,195,.08)');
+   tg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=tg;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}
+  g.strokeStyle='rgba(100,55,35,.10)';g.lineWidth=0.8; // fine skin creases
+  for(var c=0;c<60;c++){var cx2=r()*w,cy2=r()*h;g.beginPath();g.moveTo(cx2,cy2);
+   g.lineTo(cx2+(r()-0.5)*22,cy2+(r()-0.5)*8);g.stroke()}
+ },2,2);
+}
+function tube(points,radius,color,parent,material){
+ var curve=new THREE.CatmullRomCurve3(points.map(function(q){return new THREE.Vector3(q[0],q[1],q[2])}));
+ var m=new THREE.Mesh(new THREE.TubeGeometry(curve,14,radius,7,false),material||mat(color));
+ m.castShadow=true;(parent||scene).add(m);return m;
+}
 function makePerson(L){
  L=Object.assign({},look,L||{});
  var g=new THREE.Group();g.userData.look=L;
@@ -492,9 +538,11 @@ function makePerson(L){
  var topMat=new THREE.MeshStandardMaterial({map:fabricTexture(top,pattern),roughness:0.92});
  var botMat=new THREE.MeshStandardMaterial({map:fabricTexture(bottom,'denim'),roughness:0.95});
  var skinCol=new THREE.Color(skin);if(skinCol.convertSRGBToLinear)skinCol.convertSRGBToLinear();
- var skinMat=new THREE.MeshStandardMaterial({color:skinCol,roughness:L.being==='Robot'?0.32:0.46,metalness:L.being==='Robot'?0.65:0.0});
- var faceMat=(L.being==='Alien'||L.being==='Robot')?skinMat:
-   new THREE.MeshStandardMaterial({map:faceTexture(L,skin,fem,beard,seed),roughness:0.48});
+ var skinTex=L.being==='Robot'?null:skinTexture(skin,seed);
+ var skinMat=new THREE.MeshStandardMaterial({color:L.being==='Robot'?skinCol:0xffffff,map:skinTex,
+   bumpMap:skinTex,bumpScale:0.015,roughness:L.being==='Robot'?0.32:0.52,metalness:L.being==='Robot'?0.65:0.0});
+ var faceTex=(L.being==='Alien'||L.being==='Robot')?null:faceTexture(L,skin,fem,beard,seed);
+ var faceMat=faceTex?new THREE.MeshStandardMaterial({map:faceTex,bumpMap:faceTex,bumpScale:0.008,roughness:0.5}):skinMat;
  var hairMat=new THREE.MeshStandardMaterial({map:hairTexture(L.hairCol),roughness:0.42});
  function paint(mesh,m){mesh.material=m;return mesh}
  function skinEll(r,x,y,z,parent,sx,sy,sz){return paint(ellipsoid(r,skin,x,y,z,parent,sx,sy,sz),skinMat)}
@@ -515,8 +563,13 @@ function makePerson(L){
   skinEll(0.028,0,-0.43,0,knee,0.9,0.8,0.9); // ankle
   if(!dress&&!sporty)paint(cyl(0.040*bodyW,0.043*bodyW,0.05,bottom,0,-0.405,0,knee,14),botMat); // trouser cuff
   if(sporty)paint(cyl(0.042*bodyW,0.045*bodyW,0.06,'#f5f5f5',0,-0.40,0,knee,14),skinMat); // sock
+  if(!dress&&!sporty)box(0.006,0.40,0.006,bottom,0,-0.22,0.052*bodyW,knee); // trouser crease
   var shoe=ellipsoid(0.058,L.shoes,0,-0.455,0.055,knee,0.92,0.58,2.05);
+  ellipsoid(0.050,L.shoes,0,-0.462,0.145,knee,0.95,0.52,1.05); // toe box
+  box(0.088,0.055,0.075,L.shoes,0,-0.448,-0.035,knee); // heel counter
+  var tongue=box(0.052,0.075,0.016,L.shoes,0,-0.415,0.045,knee);tongue.rotation.x=-0.5;
   box(0.092,0.024,0.24,'#f4f1ea',0,-0.482,0.055,knee); // sole
+  box(0.090,0.030,0.070,'#e2ddd2',0,-0.480,-0.030,knee); // heel
   for(var lc=0;lc<3;lc++)box(0.056,0.008,0.018,'#ffffff',0,-0.428,0.015+lc*0.045,knee); // laces
   return{hip:hip,knee:knee};
  }
@@ -534,6 +587,12 @@ function makePerson(L){
   collar.position.set(0,0.552,0.010);collar.rotation.x=Math.PI/2.25;collar.scale.set(1.15,0.82,1);torso.add(collar)}
  var hem=cyl(0.120*bodyW,0.126*bodyW,0.045,top,0,0.13,0,torso,24);hem.scale.z=0.68;paint(hem,topMat);
  var waist=cyl(0.148*bodyW,0.152*bodyW,0.055,bottom,0,0.065,0,torso,24);waist.scale.z=0.70;paint(waist,botMat);
+ // garment seams + cloth fold ridges down the front and sides
+ [-1,1].forEach(function(s){
+  tube([[0.105*s*bodyW,0.50,0.045],[0.118*s*bodyW,0.34,0.052],[0.108*s*bodyW,0.15,0.048]],0.0035,top,torso,topMat);
+  tube([[0.055*s*bodyW,0.30,0.082],[0.062*s*bodyW,0.20,0.080],[0.058*s*bodyW,0.12,0.078]],0.0030,top,torso,topMat);
+  tube([[0.150*s*bodyW,0.02,0.030],[0.152*s*bodyW,-0.05,0.028]],0.0032,bottom,torso,botMat); // side seam
+ });
  if(!dress){box(0.045,0.032,0.010,'#d8b25a',0,0.065,0.104,torso,{metalness:0.8,roughness:0.3}); // belt buckle
   if(L.outfit==='Suit'||L.outfit==='Era clothes')for(var bt=0;bt<4;bt++)ellipsoid(0.008,'#f2ead8',0,0.48-bt*0.09,0.096-bt*0.004,torso,1,1,0.5); // buttons
   [-1,1].forEach(function(s){var pk=paint(box(0.062,0.014,0.008,bottom,0.076*s*bodyW,0.035,0.100,torso),botMat);
@@ -576,9 +635,19 @@ function makePerson(L){
   if(jewelry){var br=new THREE.Mesh(new THREE.TorusGeometry(0.031,0.0045,8,22),
     mat('#d8b25a',{metalness:0.85,roughness:0.28}));
    br.position.y=-0.272;br.rotation.x=Math.PI/2;el.add(br)} // bracelet
-  skinEll(0.041,0,-0.335,0.004,el,0.78,1.25,0.42); // palm
-  for(var f=0;f<4;f++){var fg=cyl(0.0072,0.0056,0.062-(f===0||f===3?0.013:0),skin,(f-1.5)*0.0155,-0.415,0.006,el,7);paint(fg,skinMat)}
-  var thumb=cyl(0.0076,0.006,0.05,skin,-side*0.031,-0.36,0.012,el,7);thumb.rotation.z=side*0.55;paint(thumb,skinMat);
+  skinEll(0.041,0,-0.335,0.004,el,0.80,1.28,0.44); // palm with thenar mound
+  skinEll(0.024,-side*0.018,-0.330,0.012,el,0.8,1.35,0.55);
+  var fingerLens=[0.058,0.070,0.066,0.050];
+  for(var f=0;f<4;f++){ // segmented fingers: knuckles, joints, nails
+   var fx=(f-1.5)*0.0155,fl=fingerLens[f],fy=-0.382;
+   skinEll(0.0085,fx,fy,0.006,el,1,0.9,1); // knuckle
+   var seg1=cyl(0.0070,0.0062,fl*0.44,skin,fx,fy-fl*0.22,0.007,el,8);paint(seg1,skinMat);
+   var seg2=cyl(0.0060,0.0052,fl*0.34,skin,fx,fy-fl*0.60,0.009,el,8);paint(seg2,skinMat);seg2.rotation.x=0.10;
+   var seg3=cyl(0.0050,0.0040,fl*0.26,skin,fx,fy-fl*0.88,0.012,el,8);paint(seg3,skinMat);seg3.rotation.x=0.20;
+   var nail=ellipsoid(0.0048,'#e8cfc4',fx,fy-fl*0.94,0.016,el,0.85,1.25,0.35);nail.rotation.x=0.35;
+  }
+  var thumb=cyl(0.0082,0.0062,0.052,skin,-side*0.032,-0.362,0.014,el,8);thumb.rotation.z=side*0.55;thumb.rotation.x=-0.25;paint(thumb,skinMat);
+  ellipsoid(0.005,'#e8cfc4',-side*0.044,-0.386,0.020,el,0.85,1.2,0.35); // thumbnail
   if(L.being==='Werewolf'||L.being==='Hybrid')for(var c=0;c<4;c++)cone(0.006,0.036,'#e8e2d4',(c-1.5)*0.0155,-0.462,0.008,el,6).rotation.x=Math.PI;
   sh.rotation.z=side*0.02;el.rotation.x=-0.16;
   return{sh:sh,el:el};
@@ -586,27 +655,83 @@ function makePerson(L){
  parts.armL=arm(-1);parts.armR=arm(1);
  // long neck + small head: vertex-tapered skull with painted face texture
  paint(cyl(0.046,0.056,0.14,skin,0,0.63,0.003,torso,16),skinMat);
+ [-1,1].forEach(function(s){ // trapezius slope + collarbones + sternocleidomastoid
+  var trap=skinEll(0.048,0.072*s*bodyW,0.560,-0.020,torso,1.45,0.42,0.78);trap.rotation.z=-s*0.42;
+  tube([[0.018*s,0.565,0.058],[0.075*s*bodyW,0.552,0.052],[0.125*s*bodyW,0.535,0.028]],0.0075,skin,torso,skinMat);
+  tube([[0.040*s,0.685,0.010],[0.034*s,0.625,0.038],[0.014*s,0.575,0.055]],0.0085,skin,torso,skinMat);
+ });
+ if(masc)skinEll(0.013,0,0.648,0.048,torso,0.9,1.1,0.7); // Adam's apple
  var head=new THREE.Group();head.position.y=0.715;torso.add(head);parts.head=head;
- var skullGeo=new THREE.SphereGeometry(1,36,28);
+ var skullGeo=new THREE.SphereGeometry(1,48,36);
  var pos=skullGeo.attributes.position;
+ function gauss(x,y,cx,cy,sx,sy){var dx=(x-cx)/sx,dy=(y-cy)/sy;return Math.exp(-(dx*dx+dy*dy))}
  for(var vi=0;vi<pos.count;vi++){
   var vx=pos.getX(vi),vy=pos.getY(vi),vz=pos.getZ(vi);
-  var taper=vy<0?1-0.24*Math.pow(-vy,1.5):1-0.03*vy; // slim jaw/chin, smooth cranium
-  var faceFlat=vz>0.55?1-0.08*(vz-0.55):1;
-  pos.setXYZ(vi,vx*taper,vy,vz*taper*faceFlat);
+  var taper=vy<0?1-0.26*Math.pow(-vy,1.45):1-0.02*vy; // jaw narrows to chin
+  var faceFlat=vz>0.55?1-0.06*(vz-0.55):1;
+  var nx=vx*taper,ny=vy,nz=vz*taper*faceFlat;
+  if(vz>0.15){ // sculpted human face plane (front hemisphere)
+   nz+=0.045*gauss(vx,vy,0,0.52,0.62,0.34);        // forehead
+   nz+=0.030*gauss(vx,vy,0,0.30,0.70,0.13);        // brow ridge
+   nz-=0.055*gauss(Math.abs(vx),vy,0.40,0.13,0.24,0.17); // eye sockets
+   nx+=Math.sign(vx)*0.035*gauss(Math.abs(vx),vy,0.72,-0.12,0.30,0.26); // cheekbones
+   nz+=0.028*gauss(Math.abs(vx),vy,0.58,-0.18,0.30,0.24);
+   nz-=0.030*gauss(Math.abs(vx),vy,0.52,-0.42,0.30,0.22); // cheek hollow
+   nx+=Math.sign(vx)*0.028*gauss(Math.abs(vx),vy,0.62,-0.62,0.26,0.24); // jaw angle
+   nz+=0.055*gauss(vx,vy,0,-0.86,0.30,0.20);       // chin
+   nz+=0.020*gauss(vx,vy,0,-0.02,0.16,0.42);       // nose bridge base
+   nz-=0.022*gauss(vx,vy,0,-0.66,0.34,0.10);       // under-lip fold
+  }
+  if(vz<-0.3)nz*=0.94; // flatter back of skull
+  pos.setXYZ(vi,nx,ny,nz);
  }
  skullGeo.computeVertexNormals();
  var skull=new THREE.Mesh(skullGeo,faceMat);
  var alien=L.being==='Alien';
  skull.scale.set(alien?0.084:0.095,alien?0.140:0.120,alien?0.094:0.099);
  skull.position.y=0.005;skull.castShadow=true;head.add(skull);
- // small nose volume over the painted shading (never a snout for humans)
- if(!alien&&L.being!=='Robot')skinEll(0.011,0,-0.038,0.088,head,0.9,1.2,0.7);
+ // modeled human face: eyeballs/lids/brows/lashes, nose, lips (never a snout)
+ if(!alien&&L.being!=='Robot'){
+  var lipMat=new THREE.MeshStandardMaterial({color:new THREE.Color(fem?'#9c5560':'#8a5a4e'),roughness:0.38});
+  if(lipMat.color.convertSRGBToLinear)lipMat.color.convertSRGBToLinear();
+  [-1,1].forEach(function(s){
+   var ex=0.037*s,ey=0.016;
+   ellipsoid(0.0155,'#f6f1ea',ex,ey,0.082,head,1.18,0.92,0.62,{roughness:0.18}); // eyeball
+   var iris=ellipsoid(0.0068,L.eyes,ex,ey,0.0945,head,1,1,0.35,{roughness:0.15});
+   ellipsoid(0.0032,'#0a0705',ex,ey,0.0975,head,1,1,0.35);
+   ellipsoid(0.0016,'#ffffff',ex-0.0025,ey+0.003,0.099,head,1,1,0.4); // glint
+   var lid=skinEll(0.0165,ex,ey+0.0075,0.0835,head,1.22,0.62,0.60);lid.rotation.x=0.35; // upper eyelid
+   tube([[ex-0.017,ey+0.004,0.090],[ex-0.006,ey+0.0105,0.095],[ex+0.007,ey+0.0105,0.095],[ex+0.017,ey+0.003,0.089]],
+     fem?0.0022:0.0017,'#17100c',head); // lash line
+   tube([[ex-0.014,ey-0.008,0.089],[ex,ey-0.011,0.092],[ex+0.014,ey-0.008,0.089]],0.0011,'#4a2e20',head);
+   // 3D brow following the brow ridge
+   var brow=tube([[0.012*s,0.043,0.090],[0.034*s,0.050,0.088],[0.056*s,0.045,0.078],[0.066*s,0.038,0.066]],
+     fem?0.0034:0.0044,L.hairCol,head,hairMat);brow.scale.y=0.72;
+  });
+  // nose: bridge, tip, alar wings, nostrils, columella
+  var bridge=cyl(0.0075,0.0105,0.052,skin,0,-0.006,0.091,head,10);bridge.rotation.x=0.28;paint(bridge,skinMat);
+  skinEll(0.0125,0,-0.034,0.098,head,1.05,0.85,0.85); // tip
+  [-1,1].forEach(function(s){
+   skinEll(0.0085,0.0135*s,-0.041,0.091,head,1,0.78,0.8); // nostril wing
+   ellipsoid(0.0042,'#3a2018',0.008*s,-0.047,0.094,head,1.15,0.55,0.6); // nostril opening
+  });
+  skinEll(0.005,0,-0.046,0.093,head,0.8,1.1,0.7); // columella
+  // lips: cupid-bow upper lobes, fuller lower lip, mouth line + corners
+  [-1,1].forEach(function(s){
+   var up=ellipsoid(0.0135,'#9c5560',0.011*s,-0.066,0.084,head,1.25,0.55,0.55);up.material=lipMat;up.rotation.z=-s*0.14;
+  });
+  var low=ellipsoid(0.0155,'#9c5560',0,-0.076,0.085,head,1.45,0.62,0.58);low.material=lipMat;
+  tube([[-0.024,-0.070,0.082],[-0.010,-0.0725,0.089],[0,-0.072,0.090],[0.010,-0.0725,0.089],[0.024,-0.070,0.082]],
+    0.0014,'#5e2e30',head); // mouth line
+  skinEll(0.010,0,-0.098,0.072,head,1.25,0.8,0.8); // chin pad
+ }
  // ears flush to head (pointed for vampire/fairy) + hoop earrings / studs
  [-1,1].forEach(function(s){
   if(L.being==='Vampire'||L.being==='Fairy'||L.being==='Hybrid'){
    var ear=cone(0.019,0.075,skin,0.090*s,0.035,-0.004,head,8);ear.rotation.z=-s*0.85;paint(ear,skinMat);
-  }else skinEll(0.024,0.089*s,-0.004,-0.003,head,0.36,0.9,0.62);
+  }else{skinEll(0.024,0.089*s,-0.004,-0.003,head,0.36,0.9,0.62);
+   skinEll(0.014,0.096*s,-0.002,0.001,head,0.28,0.72,0.5); // inner ear
+   skinEll(0.007,0.094*s,-0.028,0.004,head,0.4,0.9,0.6)} // earlobe
   if(jewelry&&L.being!=='Robot'){
    var hoop=new THREE.Mesh(new THREE.TorusGeometry(0.015,0.0028,8,22),
      mat('#e8c87a',{metalness:0.9,roughness:0.25}));
@@ -643,7 +768,11 @@ function makePerson(L){
   [-1,1].forEach(function(s){hairEll(0.042,0.088*s,L.hair==='Short'?0.005:-0.035,-0.018,hair,0.42,L.hair==='Short'?1.15:1.85,0.84)}); // side panels
   return c;
  }
- if(L.hair!=='Bald'&&L.being!=='Robot')hairCap();
+ if(L.hair!=='Bald'&&L.being!=='Robot'){hairCap();
+  for(var fw=0;fw<26;fw++){var fa=(fw/25-0.5)*2.0; // hairline strands / flyaways
+   var fx2=Math.sin(fa)*0.082,fz2=Math.cos(fa)*0.058+0.018;
+   var fst=cyl(0.0016,0.0011,0.055+sr()*0.05,L.hairCol,fx2,0.055,fz2,hair,5);
+   fst.rotation.z=Math.sin(fa)*0.35;fst.rotation.x=0.30;paint(fst,hairMat)}}
  if(L.hair==='Long'){
   hairEll(0.102,0,-0.27,-0.078,hair,1.02,3.15,0.52); // back sheet to mid-back
   [-1,1].forEach(function(s){for(var wv=0;wv<3;wv++) // wavy front strands over shoulders

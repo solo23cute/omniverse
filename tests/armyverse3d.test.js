@@ -56,4 +56,21 @@ Object.keys(eras).forEach(function (e) {
 });
 assert.ok(js.indexOf("sph(0.34,'#ff4f8a'") < 0, 'pink ball pet removed');
 assert.ok(js.indexOf('pet.rotation.x+=') < 0, 'pet no longer tumbles like a ball');
+// realistic-human pass + PC/Android packaging
+['sculpted human face plane','eye sockets','cheekbones','jaw angle','eyeball','lash line',
+ 'nostril wing','mouth line','segmented fingers','skinTexture','pores','trapezius','collarbones',
+ 'garment seams','toe box','hairline strands'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0, 'realistic human feature: ' + k);
+});
+['desktop/main.js','desktop/package.json','desktop/scripts/copy-game.js',
+ 'android/app/src/main/AndroidManifest.xml','android/app/build.gradle','BUILDING.md'].forEach(function (f) {
+  assert.ok(fs.existsSync(path.join(root, f)), 'packaging file: ' + f);
+});
+var deskPkg = JSON.parse(fs.readFileSync(path.join(root, 'desktop/package.json'), 'utf8'));
+assert.strictEqual(deskPkg.build.appId, 'com.thatladybear.armyverse');
+assert.ok(deskPkg.scripts['dist:win'].indexOf('electron-builder') >= 0, 'windows dist script');
+var manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+assert.ok(manifest.indexOf('Armyverse: No Limits') >= 0, 'android app label');
+var gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
+assert.ok(gradle.indexOf('minSdk 24') >= 0 && gradle.indexOf('targetSdk 35') >= 0, 'android sdk levels');
 console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, Sims-reference people/pets)');

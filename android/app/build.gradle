@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.thatladybear.armyverse'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.thatladybear.armyverse'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+// Bundle the game from the repo root into APK assets before building.
+tasks.register('copyGame', Copy) {
+    from(rootDir.parentFile) { include '3d.html', 'index.html', 'style.css', 'sw.js' }
+    from(rootDir.parentFile) { include 'js/**' }
+    into layout.projectDirectory.dir('src/main/assets/game')
+}
+preBuild.dependsOn copyGame
