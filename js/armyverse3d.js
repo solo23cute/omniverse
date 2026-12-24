@@ -24,8 +24,11 @@
    brows/lashes, modeled nose bridge/tip/nostrils, lips, ears, pore skin texture, segmented
    fingers with nails, trapezius/collarbones, garment seams/creases, shaped shoes. PC (Electron)
    + Android (Capacitor) packaging in desktop/ and android/. Original art,
-   inspired-by open-world feel only. Honest scope: stylized, not AAA/GTA6
-   photorealism. Classic 2D game untouched. */
+   inspired-by open-world feel only. Real-model pass: player/NPCs/creator are REAL rigged 3D human models
+   (MakeHuman CC0 via Ara 3D Gen, embedded GLB, walk/run/idle clips,
+   skin/hair/outfit tint variation) — see ASSETS-LICENSE.md. Procedural
+   people remain only as an error fallback. Honest scope: real human
+   models, still not AAA/GTA6 photorealism. Classic 2D game untouched. */
 (function(){
 var $=function(id){return document.getElementById(id)};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
@@ -519,7 +522,7 @@ function tube(points,radius,color,parent,material){
  var m=new THREE.Mesh(new THREE.TubeGeometry(curve,14,radius,7,false),material||mat(color));
  m.castShadow=true;(parent||scene).add(m);return m;
 }
-function makePerson(L){
+function makeProceduralPerson(L){
  L=Object.assign({},look,L||{});
  var g=new THREE.Group();g.userData.look=L;
  // tall slender Sims-reference proportions: ~7.5 heads, long legs/arms, small head
@@ -857,8 +860,145 @@ function makePerson(L){
  g.userData.height=1.81; // tall slender adult scale vs cars/doors
  return g;
 }
+/* ---------- real 3D human models (MakeHuman CC0 via Ara 3D Gen) ----------
+   Player, NPCs and the creator use real rigged human GLB models (woman +
+   man base models, Idle/Walk/Run clips), embedded gzip+base64 in
+   js/models/ so PC/Android/offline all work with no network. Variation:
+   skin/hair/outfit/shoe material tints, body width/height scale, plus
+   supernatural trait add-ons on the human base. See ASSETS-LICENSE.md. */
+var humanModels={},humanWaiters=[],humanLoadStarted=false;
+function decodeModel(b64){
+ var bin=atob(b64),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ var raw=window.pako?pako.ungzip(bytes):bytes;
+ return raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
+}
+function loadHumanModels(){
+ if(humanLoadStarted)return;humanLoadStarted=true;
+ if(!window.ARMY_HUMAN_MODELS||!THREE.GLTFLoader){humanModels.error=true;flushHumanWaiters();return}
+ var loader=new THREE.GLTFLoader(),pending=2;
+ ['woman','man'].forEach(function(key){
+  try{
+   loader.parse(decodeModel(window.ARMY_HUMAN_MODELS[key]),'',function(gltf){
+    humanModels[key]=gltf;if(--pending===0)flushHumanWaiters();
+   },function(err){humanModels.error=true;if(--pending===0)flushHumanWaiters()});
+  }catch(e){humanModels.error=true;if(--pending===0)flushHumanWaiters()}
+ });
+}
+function flushHumanWaiters(){
+ var w=humanWaiters;humanWaiters=[];
+ w.forEach(function(fn){fn()});
+}
+function tintMat(m,color,amt){
+ var c=m.clone();
+ if(color){var t=new THREE.Color(color);c.color=new THREE.Color(0xffffff).lerp(t,amt===undefined?1:amt)}
+ return c;
+}
+function attachHumanModel(g,L){
+ var key=L.gender==='Man'?'man':'woman';
+ var src=humanModels[key]||humanModels.woman||humanModels.man;
+ if(!src){ // load failed: procedural fallback so nobody is invisible
+  var fb=makeProceduralPerson(L);g.add(fb);g.userData.parts=fb.userData.parts;return;
+ }
+ var model=THREE.SkeletonUtils.clone(src.scene);
+ var skin=L.being==='Ghost'?'#dfeeff':L.being==='Alien'?'#7fd8a8':L.being==='Robot'?'#b9c4ce':L.being==='Vampire'?'#f2e2da':L.skin;
+ var top=L.outfit==='Hero suit'?'#c9183a':L.top;
+ model.traverse(function(o){
+  if(!o.isMesh)return;
+  o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;
+  var mats=Array.isArray(o.material)?o.material:[o.material];
+  var out=mats.map(function(m){
+   var n=(m.name||'').toLowerCase();
+   if(n.indexOf('skin')>=0)return tintMat(m,skin,0.82);
+   if(n.indexOf('hair')>=0||n.indexOf('eyebrow')>=0)return tintMat(m,L.hair==='Bald'?'#000000':L.hairCol,0.9);
+   if(n.indexOf('outfit')>=0)return tintMat(m,top,0.78);
+   if(n.indexOf('shoe')>=0)return tintMat(m,L.shoes,0.85);
+   return m.clone();
+  });
+  o.material=Array.isArray(o.material)?out:out[0];
+  if(L.being==='Ghost'){out.forEach(function(m){m.transparent=true;m.opacity=0.66})}
+ });
+ var bodyW={Slim:0.90,Average:1.0,Curvy:1.14,Muscular:1.16,Big:1.34}[L.body]||1.0;
+ var heightScale=(key==='man'?0.99:1.06)*(L.being==='Alien'?1.05:1);
+ model.scale.set(bodyW,heightScale,bodyW);
+ model.position.y=0.03;
+ g.add(model);
+ g.userData.model=model;
+ var mixer=new THREE.AnimationMixer(model);
+ var clips={};
+ (src.animations||[]).forEach(function(c){clips[c.name.toLowerCase()]=c});
+ g.userData.mixer=mixer;g.userData.clips=clips;g.userData.clipName=null;
+ setPersonClip(g,'idle',1);
+ addBeingTraits(g,L);
+}
+function setPersonClip(g,name,rate){
+ var u=g.userData;if(!u.mixer||u.clipName===name)return;
+ var clip=u.clips[name]||u.clips.idle;if(!clip)return;
+ if(u.action)u.action.fadeOut(0.18);
+ u.action=u.mixer.clipAction(clip);u.action.reset().fadeIn(0.18).play();
+ u.clipName=name;
+}
+function addBeingTraits(g,L){
+ var trait=new THREE.Group();g.add(trait);g.userData.trait=trait;
+ var headY=1.72;
+ if(L.being==='Angel'||L.being==='Fairy'||L.being==='Dragonkin'){
+  [-1,1].forEach(function(s){
+   var wing=ellipsoid(0.34,L.being==='Dragonkin'?'#7a2a3a':L.being==='Fairy'?'#bfeaff':'#ffffff',
+    0.34*s,1.42,-0.20,trait,1.5,0.62,0.10);
+   wing.rotation.z=s*0.55;
+   if(s<0)g.userData.parts.wingL=wing;else g.userData.parts.wingR=wing;
+  });
+ }
+ if(L.being==='Alien'){[-1,1].forEach(function(s){
+  var an=cyl(0.006,0.006,0.16,'#7fd8a8',0.05*s,headY+0.10,0,trait,7);an.rotation.z=-s*0.3;
+  ellipsoid(0.02,'#2affc8',0.075*s,headY+0.19,0,trait);})}
+ if(L.being==='Dragonkin'){[-1,1].forEach(function(s){
+  var hn=cone(0.022,0.17,'#e8dcc0',0.08*s,headY+0.06,-0.03,trait,9);
+  hn.rotation.z=-s*0.45;hn.rotation.x=-0.35;})}
+ if(L.being==='Robot'){[-1,1].forEach(function(s){
+  var disc=cyl(0.04,0.04,0.02,'#39434e',0.11*s,headY-0.05,0,trait,16);disc.rotation.z=Math.PI/2;});
+  cyl(0.005,0.005,0.14,'#39434e',0,headY+0.14,0,trait,7);
+  ellipsoid(0.018,'#35e0ff',0,headY+0.23,0,trait);}
+ if(L.acc==='Cap'||L.acc==='Hat'){
+  cyl(0.115,0.125,0.07,L.top,0,headY+0.075,0,trait,18);
+  if(L.acc==='Cap')box(0.16,0.02,0.12,L.top,0,headY+0.045,0.15,trait);
+  else cyl(0.20,0.20,0.015,L.top,0,headY+0.045,0,trait,20);
+ }
+ if(L.acc==='Glasses'||L.acc==='Sunglasses'){
+  var gm=L.acc==='Sunglasses'?'#14181e':'#2a2a33';
+  [-1,1].forEach(function(s){box(0.055,0.04,0.012,gm,0.042*s,headY-0.02,0.105,trait)});
+  box(0.03,0.008,0.01,gm,0,headY-0.015,0.105,trait);
+ }
+ if(L.acc==='Backpack')box(0.30,0.42,0.16,L.bottom,0,1.28,-0.22,trait);
+}
+function makePerson(L){
+ L=Object.assign({},look,L||{});
+ var g=new THREE.Group();g.userData.look=L;
+ g.userData.phase=rand(0,6.28);g.userData.height=1.78;g.userData.lastT=0;
+ // compatible dummy parts (punch/snout/wing code paths)
+ var dummy=function(){return new THREE.Group()};
+ g.userData.parts={legL:{hip:dummy(),knee:dummy()},legR:{hip:dummy(),knee:dummy()},
+  armL:{sh:dummy(),el:dummy()},armR:{sh:dummy(),el:dummy()},
+  torso:dummy(),head:dummy(),snout:dummy()};
+ g.userData.parts.snout.visible=false;
+ loadHumanModels();
+ if(humanModels.woman||humanModels.man||humanModels.error)attachHumanModel(g,L);
+ else humanWaiters.push(function(){attachHumanModel(g,L)});
+ return g;
+}
+
 function animatePerson(p,t,speed){
  var pt=p.userData.parts;if(!pt)return;
+ if(p.userData.mixer){
+  var dt=Math.min(0.05,Math.max(0,t-(p.userData.lastT||t)));p.userData.lastT=t;
+  var clip=speed>3.4?'run':speed>0.25?'walk':'idle';
+  setPersonClip(p,clip);
+  if(p.userData.action)p.userData.action.timeScale=clip==='walk'?clamp(speed/1.7,0.6,1.7):clip==='run'?clamp(speed/5.5,0.7,1.5):1;
+  p.userData.mixer.update(dt);
+  if(pt.wingL&&pt.wingR){var flap=Math.sin(t*6.5+p.userData.phase)*0.30;
+   pt.wingL.rotation.z=0.55+flap;pt.wingR.rotation.z=-0.55-flap}
+  return;
+ }
  var run=clamp(speed/7,0,1.6),ph=t*(4.4+run*4.6)+p.userData.phase;
  var sw=speed>0.25?Math.sin(ph)*0.58*clamp(run,0.35,1.2):0;
  pt.legL.hip.rotation.x=sw;pt.legR.hip.rotation.x=-sw;
@@ -1285,7 +1425,7 @@ function buildWorld(d){
  if(era==='sun_kingdom'){var big=cone(20,26,0xe8c87a,-86,13,-86,world,4);big.rotation.y=Math.PI/4}
  // people
  var eraKey=era;
- for(var ni=0;ni<20;ni++){
+ for(var ni=0;ni<14;ni++){
    var L=randomLook(r,eraKey);
    var person=makePerson(L);
    var sx=pick(roadXs)+pick([-7.5,7.5]),sz=rand(-95,95);
