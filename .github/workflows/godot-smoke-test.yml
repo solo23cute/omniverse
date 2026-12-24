@@ -48,3 +48,6 @@ jobs:
 
       - name: Validate single-player boot path
         run: godot --headless --path godot --script res://tests/single_player_boot_test.gd
+
+      - name: Validate save and load persistence
+        run: godot --headless --path godot --script res://tests/save_load_test.gd
