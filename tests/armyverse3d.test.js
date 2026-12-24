@@ -1,0 +1,42 @@
+'use strict';
+/* node tests/armyverse3d.test.js — 3D core coverage checks (static + data). */
+var fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+var root = path.join(__dirname, '..');
+var html = fs.readFileSync(path.join(root, '3d.html'), 'utf8');
+var js = fs.readFileSync(path.join(root, 'js/armyverse3d.js'), 'utf8');
+var index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+var sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+assert.ok(fs.statSync(path.join(root, 'js/vendor/three.min.js')).size > 400000, 'vendored Three.js present (offline)');
+assert.ok(html.indexOf('js/vendor/three.min.js') >= 0 && html.indexOf('js/armyverse3d.js') >= 0, '3d.html loads three + game');
+assert.ok(index.indexOf('Play in 3D') >= 0 && index.indexOf('3d.html') >= 0, 'title screen links to 3D');
+assert.ok(sw.indexOf('3d.html') >= 0 && sw.indexOf('three.min.js') >= 0, 'service worker caches 3D');
+// detailed people + Sims-style creator
+['SKINS','HAIRS','OUTFITS','BEINGS','BODIES','eye white','iris','brow','Dreadlocks','animatePerson','Randomize'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0 || html.indexOf(k) >= 0, 'people/creator feature: ' + k);
+});
+// gameplay systems
+['enterBuilding','enterCar','hover','wanted','updatePolice','punch','rob(','buyHere','garage(',
+ 'startMission','heist','race','heroAct','takeover','HERO ENDING','TAKEOVER ENDING','swimming','flying',
+ 'makeDino','TIME PORTAL','drawMinimap'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0, 'gameplay system: ' + k);
+});
+// realistic jobs: duties, pay ladder, promotion
+var sandbox = { console: console }; vm.createContext(sandbox);
+['js/gangs.js', 'js/districts.js'].forEach(function (f) {
+  vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
+});
+assert.strictEqual(sandbox.DISTRICTS.length, 42, 'all 42 districts/eras available to 3D');
+var jobsBlock = js.slice(js.indexOf('var JOBS='), js.indexOf('var jobState'));
+['Taxi Driver','Paramedic','Firefighter','Police Officer','Mechanic','Clinic Nurse','Lifeguard','Farmer'].forEach(function (t) {
+  assert.ok(jobsBlock.indexOf(t) >= 0, 'real-world job: ' + t);
+});
+assert.ok((jobsBlock.match(/duties:\[/g) || []).length >= 12, '12+ jobs with duties');
+assert.ok((jobsBlock.match(/pay:\[/g) || []).length >= 12, '12+ jobs with pay ladders');
+assert.ok(js.indexOf('PROMOTED') >= 0, 'promotion system');
+// every district era has a 3D theme
+var eras = {};
+sandbox.DISTRICTS.forEach(function (d) { eras[d.era || (d.planet ? 'alien' : 'present')] = true; });
+Object.keys(eras).forEach(function (e) {
+  assert.ok(js.indexOf(e + ':') >= 0 || e === 'present', '3D theme for era ' + e);
+});
+console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems)');

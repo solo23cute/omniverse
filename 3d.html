@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Armyverse: No Limits — 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#87b7e8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.panel{background:rgba(10,14,28,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#hud{position:fixed;left:12px;top:12px;padding:10px 14px;z-index:5;min-width:210px}
+#hud b{font-size:19px;letter-spacing:.4px}#hud .sub{opacity:.85;font-size:13px;margin-top:2px}
+.bar{height:9px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#37e08b,#b6ff5e);width:100%}
+#money{color:#ffe45e;font-weight:800}
+#topbar{position:fixed;right:12px;top:12px;z-index:6;display:flex;gap:8px;align-items:center;padding:8px}
+select,button{font:inherit;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#1b2440;color:#fff;padding:8px 10px}
+button{cursor:pointer;font-weight:700}button:hover{background:#2a3763}.primary{background:linear-gradient(135deg,#e23b3b,#8a1f6e);border:none;font-size:17px;padding:12px 22px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:7;padding:10px 18px;font-weight:700;text-align:center;max-width:92vw}
+#prompt{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:7;padding:7px 14px;background:rgba(0,0,0,.65);border-radius:99px;font-weight:700}
+.hidden{display:none!important}
+#creator{position:fixed;right:12px;top:64px;width:min(360px,94vw);max-height:calc(100vh - 80px);overflow:auto;z-index:8;padding:16px}
+#creator h1{margin:0;font-size:26px}#creator h2{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;opacity:.8;margin:16px 0 7px}
+#creator p{opacity:.88;line-height:1.4;margin:6px 0}
+.swatches{display:flex;flex-wrap:wrap;gap:7px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);padding:0}.sw.on{border-color:#fff;box-shadow:0 0 0 3px #ffcf3f}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opt{padding:7px 10px;font-size:14px}.opt.on{background:#e23b3b;border-color:#fff}
+#creator input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#10172e;color:#fff;font:inherit}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+#help{position:fixed;left:12px;bottom:12px;z-index:5;padding:9px 12px;font-size:13px;max-width:min(560px,92vw);line-height:1.45}
+#minimap{position:fixed;right:12px;bottom:12px;z-index:5;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(8,12,24,.75)}
+#joy{position:fixed;left:18px;bottom:74px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);z-index:6;display:none}
+#knob{position:absolute;left:36px;top:36px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.75)}
+#touchBtns{position:fixed;right:150px;bottom:24px;z-index:6;display:none;gap:8px}
+@media(pointer:coarse){#joy{display:block}#touchBtns{display:flex}#help{display:none}#minimap{width:104px;height:104px}}
+@media(max-width:700px){#hud{min-width:160px}#topbar{left:12px;right:auto;top:104px}#creator{top:150px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="panel"><b id="place">Centro</b><div class="sub" id="vibe"></div>
+<div class="bar"><i id="hp"></i></div><div class="sub"><span id="money">$500</span> · <span id="clock">10:00</span> · <span id="mode">On foot</span> · <span id="stars" style="color:#ffd23f"></span><div class="sub" id="paths"></div></div></div>
+<div id="topbar" class="panel"><select id="districtSel" aria-label="District and era"></select>
+<button id="btnCreator">Creator</button><button id="btnClassic">Classic 2D</button></div>
+
+<section id="creator" class="panel">
+<h1>Armyverse 3D</h1><p>Real 3D third-person San Aurelio. Make your person, pick any district or era, then walk, drive, hover, enter buildings and step through the pink portal.</p>
+<h2>Name</h2><input id="pname" type="text" maxlength="24" value="Solo">
+<h2>Person</h2><div class="opts" id="optGender"></div>
+<h2>Skin tone</h2><div class="swatches" id="swSkin"></div>
+<h2>Body</h2><div class="opts" id="optBody"></div>
+<h2>Being</h2><div class="opts" id="optBeing"></div>
+<h2>Hair style</h2><div class="opts" id="optHair"></div>
+<h2>Hair colour</h2><div class="swatches" id="swHair"></div>
+<h2>Eyes</h2><div class="swatches" id="swEyes"></div>
+<h2>Outfit</h2><div class="opts" id="optOutfit"></div>
+<h2>Top colour</h2><div class="swatches" id="swTop"></div>
+<h2>Bottom colour</h2><div class="swatches" id="swBottom"></div>
+<h2>Shoes</h2><div class="swatches" id="swShoes"></div>
+<h2>Accessory</h2><div class="opts" id="optAcc"></div>
+<div class="row"><button id="btnRandom">Randomize</button><button id="btnPlay" class="primary">Play in 3D ▶</button></div>
+<p>Drag to look around your person. Your look saves on this device.</p>
+</section>
+
+<div id="objective" class="panel hidden" style="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;padding:9px 16px;text-align:center;max-width:92vw"></div>
+<div id="prompt" class="hidden"></div><div id="toast" class="panel hidden"></div>
+<div id="help" class="panel"><b>WASD</b> move · <b>drag mouse</b> camera · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> talk / enter / drive · <b>F</b> wave/punch · <b>V</b> ability · <b>X</b> transform · <b>H</b> hover/fly · <b>M</b> mission/job/heist/race · <b>B</b> buy business/property · <b>G</b> garage/customize · <b>Y</b> hero help · <b>U</b> takeover · <b>1–9</b> quick era</div>
+<canvas id="minimap" width="132" height="132"></canvas>
+<div id="joy"><div id="knob"></div></div>
+<div id="touchBtns"><button data-k="use">USE</button><button data-k="jump">JUMP</button><button data-k="ability">POWER</button></div>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/gangs.js"></script>
+<script src="js/districts.js"></script>
+<script src="js/armyverse3d.js?v=1"></script>
+</body></html>
