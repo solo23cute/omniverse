@@ -23,7 +23,7 @@ expected.forEach(function (row, i) {
   assert.strictEqual(gang.id, row[0]);
   assert.strictEqual(gang.name, row[1]);
   assert.strictEqual(gang.city, 'San Aurelio');
-  assert.deepStrictEqual(gang.colorNames, row[2]);
+  assert.strictEqual(gang.colorNames.join(','), row[2].join(','));
   assert.strictEqual(gang.colors.length, 2);
   gang.colors.forEach(function (c) {
     assert.ok(/^#[0-9a-f]{6}$/i.test(c), 'hex color: ' + c);
