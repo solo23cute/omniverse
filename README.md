@@ -87,17 +87,21 @@ core — honest scope: a playable 3D core, not AAA graphics.
 
 Armyverse 3D now has procedural facade/asphalt/sidewalk/grass/fabric textures, a gradient sky with sun glow, clouds and a distant skyline, curbs and zebra crosswalks, working traffic lights, street signs, benches, hydrants, mailboxes, market stalls and billboards, varied trees (palms, pines, layered canopies), storefronts with striped awnings, balconies, rooftop water towers, and more human-proportioned people with patterned clothes. Original art throughout — an open-world feel, honestly still stylized rather than photorealistic.
 
-## Realism pass (people, animals, cars, trees, levels)
+## Sims-look pass (people, animals, cars, trees, levels)
 
-- People use realistic adult proportions (~7.5 heads tall, 1.8 units vs cars/doors):
-  vertex-tapered skull with jaw/chin, almond eyes with lids/brows, human nose and
-  lips, lathed torso with waist/ribs/shoulders, tapered arms/legs, hands with fingers.
-  No snouts or separate chest spheres on humans.
+- People use smooth stylized-realistic Sims-like proportions (~6.5 heads tall,
+  1.8 units vs cars/doors), designed originally in code with no EA assets:
+  larger sculpted heads with soft jaw/chin, big almond eyes with lids/brows,
+  small smooth nose and fuller lips, voluminous sculpted hair (swept fringe,
+  side panels, thick dreadlocks/long/curly styles), fuller lathed torso with
+  collar/hem/waistband garment construction, chunkier tapered arms/legs,
+  hands with fingers and chunky shoes. No snouts on humans.
 - Aliens (almond dark eyes, elongated skull, slender build), werewolves (muzzle,
   ears, claws, tail), vampires (fangs, pointed ears, bat wings), angels/fairies
   (layered feather/translucent wings), dragonkin, witch, mermaid, robot and ghost
   each have anatomically placed traits.
-- Animals are real quadrupeds: the pet is a dog (chest, neck, muzzle, floppy ears,
+- Animals are chunky Sims-like quadrupeds with bigger heads/eyes, markings and
+  cheek fluff: the pet is a dog (chest, neck, muzzle, floppy ears,
   four jointed legs with paws, wagging tail, collar) that trots beside you; ambient
   dogs and cats wander sidewalks; dinosaurs have barrel bodies, tapered neck/tail,
   jaw, teeth and toes.
@@ -106,5 +110,5 @@ Armyverse 3D now has procedural facade/asphalt/sidewalk/grass/fabric textures, a
 - Trees have root flares, tapered leaning trunks, branches and many small leaf
   clusters; palms and pines are layered. Level lighting/materials are deeper and
   less washed out.
-- Honest scope: much more realistic proportions and anatomy, still stylized
-  procedural 3D — not photoreal AAA/GTA 6.
+- Honest scope: smooth Sims-like stylized realism from procedural geometry,
+  not photoreal AAA/GTA 6 and not EA/The Sims assets or models.
