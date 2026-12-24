@@ -15,6 +15,7 @@ The game needs a static web server, because the offline service worker does not 
 
 - `index.html`, `style.css` – page, HUD, menus, touch controls
 - `js/data.js` – settings, themes, maps, vehicles, weapons, businesses, story, endings
+- `js/gangs.js` – Armyverse gangs of San Aurelio (names, colors); test: `node tests/gangs.test.js`
 - `js/engine.js` – world builder, drawing, minimap
 - `js/game.js` – game state, missions, venues and interiors, robberies, wanted stars, endings, save data
 - `js/ui.js` – input, sound, menus, tabs
