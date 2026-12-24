@@ -1,6 +1,6 @@
 # Armyverse: San Aurelio — 3D development foundation
 
-This is the Godot 4 project for the first installment in **The Armyverse Series**. It is intentionally separate from the existing browser game at the repository root so the current Pocket/browser game remains playable while systems are migrated and verified.
+This is the active Godot 4 project for the first installment in **The Armyverse Series**. The game is single-player. The Windows PC build is the first development and playtest target; modern Android and older-tablet compatibility follow in separate optimization phases.
 
 ## Current playable foundation
 
@@ -14,19 +14,21 @@ This is the Godot 4 project for the first installment in **The Armyverse Series*
 
 These are prototype systems. The city, vehicles, interior and character visuals still use blockout/procedural assets; they are not the final realistic art pass.
 
-## Product direction
+## Platform strategy
 
-**Armyverse: San Aurelio is being developed as a single-player game.** The Godot main scene starts directly in the solo world and does not load a multiplayer lobby or network session.
+1. **Windows PC first:** keyboard/mouse and gamepad, complete core gameplay systems, regular downloadable playtest builds.
+2. **Modern Android second:** preserve shared gameplay systems and activities wherever hardware permits; add touch controls and scalable graphics/performance profiles. Galaxy A14, Galaxy A17 and Galaxy Tab A9 are primary test targets, not yet certified devices.
+3. **Galaxy Tab 3 compatibility third:** investigate a separate lightweight configuration for the SM-T217S on LineageOS 16 / Android 9. Its older GLES 2.0-era hardware may not support the same renderer or world density. Compatibility must be demonstrated on the actual tablet.
 
-- **Major release target:** Thanksgiving Day, November 25, 2027.
-- **Late-year update target:** Christmas Day, December 25, 2027.
-- **First platform priority:** Windows PC with keyboard/mouse and controller.
-- **Mobile:** a separate compatibility track; no device is called supported until tested on real hardware.
-- **Browser/Pocket:** the existing root-level browser edition remains preserved.
+PC may offer additional simulation depth, larger environments, more active entities and PC-specific enhancements. Modern mobile should receive the same shared gameplay systems whenever its hardware can support them; don't impose artificial feature locks.
 
-See [the 2027 release priorities](docs/2027_RELEASE_PRIORITIES.md) for the ordered development plan and milestone gates.
+The former browser/PWA prototype at the repository root is retired from the active release plan. Its files remain as historical reference only. The target products are a downloadable Windows game followed by a standalone Android game.
 
-## Run
+## Playtest builds
+
+A Windows development export is produced by the **Windows PC playtest build** GitHub Actions workflow when its configured branch/PR checks run. Download the workflow artifact named `armyverse-windows-playtest`, extract it, and launch `Armyverse-San-Aurelio.exe`. It is an unsigned development build, not a public release. If the workflow has not completed successfully or no artifact is attached, there is no new downloadable build for that commit yet.
+
+## Run from the editor
 
 Open this folder (`godot/`) in Godot 4.3 or newer and run `scenes/main.tscn` (F6) or the project (F5).
 
@@ -46,18 +48,12 @@ Three arcade-style drivable car prototypes are available. Walk close to a car an
 All 16 procedural buildings have an interactive entrance. Walk up to an entrance and press F to enter a simple furnished demonstration interior; press E to return to the exact exterior position. The first interior is a shared prototype room. Individual venue layouts, furnished homes, businesses and mission interactions remain future work.
 
 ### Character animation
-The 3D prototype builds a lightweight procedural character rig from Godot primitive meshes. It supports automatic idle, walk, run, jump and fall poses plus wave, greeting, celebration and dance emotes. This is a functional placeholder, not final motion-captured character art. See [the visual art direction guide](docs/VISUAL_ART_DIRECTION.md) for the authored character and world quality target.
+The 3D prototype builds a lightweight procedural character rig from Godot primitive meshes. It supports automatic idle, walk, run, jump and fall poses plus wave, greeting, celebration and dance emotes. This is a functional placeholder, not final motion-captured character art. See [the visual art direction guide](docs/VISUAL_ART_DIRECTION.md).
 
 ## Automated checks
 
-The Godot CI workflow imports the project, launches the main scene and runs vehicle, building, controller, character-animation, single-player boot and save/load tests. These headless checks do not replace visual review or physical controller testing on the target Windows PC.
+The Godot CI workflow imports the project, launches the main scene and runs vehicle, building, controller, character-animation, single-player boot and save/load tests. The Windows playtest workflow separately attempts a real Windows export and uploads it as a build artifact. Headless checks do not replace visual review or physical controller testing on the target PC.
 
-## Feature-preservation rule
+## Asset and quality rules
 
-The existing browser build is not removed or rewritten by this project. The authoritative feature catalogue remains `../san-aurelio.manifest.json`; its source-backed copy is `data/world_catalog.json`. Before a feature is marked migrated, its Full/Pocket support and workability contract must have a 3D implementation or an explicitly documented substitute. The current 3D city block is a rendering/controller prototype, not a claim that missions, combat, economy, radio, AI or all districts have already been ported.
-
-## Performance and asset rules
-
-The Full build follows the manifest's GLES 3.0+ / arm64 direction. The Galaxy Tab 3 is a GLES 2.0-era device and cannot be promised this full 3D renderer; keep the lightweight Pocket/browser path available until a tested GLES 2.0-compatible build is proven. Do not label a build device-compatible without a real-device report.
-
-Use original or appropriately licensed assets only. Record provenance and license for imported models, textures, animation, audio and other third-party content.
+Use original or appropriately licensed assets only. Record provenance and license for imported models, textures, animation, audio and other third-party content. Do not claim photoreal characters, advanced AI, full traffic or a feature-complete life simulator until those features exist and have been verified in a playable build.
