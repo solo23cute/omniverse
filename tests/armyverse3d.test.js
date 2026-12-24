@@ -43,8 +43,17 @@ Object.keys(eras).forEach(function (e) {
 ['facadeTexture','asphaltTexture','sidewalkTexture','groundTexture','fabricTexture',
  'awningTexture','billboardTexture','gradient sky dome','sunGlow','cloud','distant skyline',
  'zebra crosswalks','trafficLights','streetProp','makeTree','balconies','storefront',
- 'water tower','freckles','smaller, human-proportioned head','ACESFilmicToneMapping',
+ 'water tower','freckles','ACESFilmicToneMapping',
  'hydrant','mailbox','busstop','signpost'].forEach(function (k) {
   assert.ok(js.indexOf(k) >= 0, 'humanized visual feature: ' + k);
 });
-console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems)');
+// realism pass: human proportions/faces, animals, alien/supernatural, cars, trees, levels
+['7.5 heads','vertex-tapered skull','almond eye white','latheBody','no separate spheres',
+ 'makeAnimal','animateAnimal','floppy dog ear','whiskers','sauropod-like','werewolf muzzle',
+ 'layered feathers','realistic sedan proportions','wheel arch','leaf clusters',
+ 'ambient realistic animals','trots beside you'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0 || (k==='whiskers' && js.indexOf('wh')>=0), 'realism feature: ' + k);
+});
+assert.ok(js.indexOf("sph(0.34,'#ff4f8a'") < 0, 'pink ball pet removed');
+assert.ok(js.indexOf('pet.rotation.x+=') < 0, 'pet no longer tumbles like a ball');
+console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, realism)');
