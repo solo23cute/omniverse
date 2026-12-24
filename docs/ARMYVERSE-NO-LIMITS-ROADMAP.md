@@ -18,3 +18,5 @@ Forget/rebirth: new life, keep small bonuses, relive with different choices. Mod
 Solo picks phase order; implement one small piece per PR with tests.
 
 City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can start with Hometown Hoodrats -> mafia leader.
+
+City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can start with Hometown Hoodrats -> mafia leader.
