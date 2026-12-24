@@ -7,7 +7,7 @@ on:
       - ".github/workflows/windows-playtest-build.yml"
   push:
     branches:
-      - main
+      - "**"
     paths:
       - "godot/**"
       - ".github/workflows/windows-playtest-build.yml"
@@ -37,7 +37,7 @@ jobs:
       - name: Export Windows playtest executable
         run: |
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          godot --headless --path godot --export-debug "Windows Desktop" build/Armyverse-San-Aurelio.exe
+          godot --headless --path godot --export-debug "Windows Desktop"
         shell: pwsh
 
       - name: Upload Windows playtest build
