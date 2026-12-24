@@ -116,3 +116,12 @@ Armyverse 3D now has procedural facade/asphalt/sidewalk/grass/fabric textures, a
   less washed out.
 - Honest scope: smooth Sims-like stylized realism from procedural geometry,
   not photoreal AAA/GTA 6 and not EA/The Sims assets or models.
+
+## PC + Android apps (Dec 24, 2026)
+
+Armyverse is now packaged as a real PC game and Android game, not only a
+browser game: `desktop/` is the Electron Windows app (installer + portable
+exe via electron-builder) and `android/` is the Android app
+(`com.thatladybear.armyverse`, "Armyverse: No Limits", minSdk 24,
+targetSdk 35, touch controls). See `BUILDING.md`. The browser files remain
+the shared game code both apps bundle.
