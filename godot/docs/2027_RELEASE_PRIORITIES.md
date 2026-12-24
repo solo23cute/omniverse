@@ -1,30 +1,37 @@
-# Armyverse: San Aurelio — 2027 release priorities
+# Armyverse: San Aurelio — development priorities
 
-## Release targets
+## Release strategy
 
-- **Major single-player release:** Thanksgiving Day, November 25, 2027.
-- **Late-year expansion/update:** Christmas Day, December 25, 2027.
+- **First playable Windows PC build:** target Q1 2027, as soon as the core loop is stable enough to test.
+- **Substantial PC feature release target:** aim for June–August 2027. This is an ambitious target, not a guarantee that every long-term feature will be complete.
+- **Expanded PC completion window:** September–December 2027 for remaining planned systems, content, polish and release hardening.
+- **Modern Android:** adapt the shared game after the PC foundation is established, while designing systems for mobile compatibility from the start.
+- **Galaxy Tab 3:** a final, separate lightweight compatibility investigation and test track.
 
-These are planning targets, not guarantees. The Thanksgiving build must be a coherent, tested game with a complete core loop. The Christmas update adds depth and content after the major release. If a feature threatens stability, it moves to a later update rather than shipping broken.
+These dates are planning targets, not promises. Ship playable increments throughout development. A feature is complete only when implemented, tested, integrated and playable—not when it appears in a roadmap.
 
 ## Product decisions
 
-- **Single-player only.** No online, LAN co-op, lobby, matchmaking, or multiplayer requirement is part of the release plan.
-- **Windows PC first.** Keyboard/mouse and controller are primary input paths. Android/mobile support is a separate compatibility track and is not claimed until tested on real devices.
-- **Original Armyverse identity.** The visual quality target is premium, realistic and cinematic. Other games are quality references only; all characters, locations, models, textures, animations, logos, UI and stories must be original or properly licensed.
-- **Preserve the browser/Pocket edition.** The existing root-level browser game remains available while the Godot 3D game is developed.
-- **Build systems before content volume.** Prefer one complete, polished activity or district over a large empty map.
+- **Single-player only.** No online, LAN co-op, lobby, matchmaking or multiplayer requirement is part of the active plan.
+- **Windows PC first.** Keyboard/mouse and gamepad are the primary initial inputs. Produce downloadable development builds for user playtesting as often as practical.
+- **Modern Android second.** Galaxy A14, Galaxy A17 and Galaxy Tab A9 are primary device targets. They should receive the same shared gameplay systems and activities wherever their hardware can run them reliably, with touchscreen controls and scalable graphics/performance.
+- **Galaxy Tab 3 third.** The SM-T217S on LineageOS 16 / Android 9 is a compatibility challenge, not a baseline. Test a lightweight renderer/content profile; do not promise feature or performance parity that the hardware cannot sustain.
+- **PC enhancements.** PC may support additional simulation depth, larger environments, more simultaneous entities and PC-specific interactions. These additions must not arbitrarily withhold shared systems from capable modern mobile devices.
+- **No active browser release.** The former root-level browser/PWA prototype is retired from the product/release plan and retained only as historical source reference. The products are a downloadable Windows PC game followed by a standalone Android game.
+- **Original Armyverse identity.** The visual target is premium, realistic and cinematic. All characters, locations, models, textures, animations, logos, UI and stories must be original or properly licensed.
+- **Build reusable systems before content volume.** Prefer one complete, polished activity or district over a large empty map.
 
 ## Priority order
 
-### P0 — Protect and stabilize the single-player foundation
+### P0 — Lock down the PC single-player foundation and playtest pipeline
 - Keep the Godot main scene independent of network services and multiplayer UI.
 - Preserve walking, camera, sprinting, jumping, controller input, driving and building entry/exit.
-- Add automated startup and regression checks for the offline game.
-- Establish a reliable save/load foundation before adding progression-heavy features.
+- Maintain automated startup and regression checks.
+- Establish reliable, versioned save/load and migration tests.
+- Produce a Windows development export artifact from CI so the player can test increments without waiting for a full release.
 - Track known issues and test results; do not mark a feature complete based only on documentation.
 
-**Exit gate:** the game launches directly into solo play, works with keyboard/mouse and a supported controller, and existing movement, vehicle and interior loops pass automated checks.
+**Exit gate:** the game launches directly into solo play, keyboard/mouse and a supported controller work, movement/vehicle/interior/save loops pass automated checks, and a Windows development build can be downloaded and launched.
 
 ### P1 — Replace the placeholder character presentation
 - Create one original hero character and one original adult NPC as the art-quality prototype.
@@ -33,26 +40,26 @@ These are planning targets, not guarantees. The Thanksgiving build must be a coh
 - Add grounded locomotion transitions, turns, starts/stops, interaction animations, facial/eye behavior and emotes.
 - Keep gameplay movement code independent from the replaceable visual model.
 
-**Exit gate:** the hero and NPC look coherent in the actual Windows game, animate without obvious clipping, and meet the art direction gate before crowd production begins.
+**Exit gate:** hero and NPC look coherent in the actual Windows game, animate without obvious clipping, and pass the art-direction gate before crowd production begins.
 
 ### P2 — Complete the core player loop
 - Reliable interaction prompts and contextual actions.
 - A small first mission/activity chain with objectives, success/failure, rewards and replay.
 - Pause/settings menu, control remapping, accessibility basics and clear HUD.
 - Save/load for player position, money, mission state, owned items and world progression.
-- Basic inventory, phone/map, player identity and character customization foundations.
+- Basic inventory, phone/map, player identity and character-customization foundations.
 
 **Exit gate:** a new player can start, explore, complete an activity, earn a reward, save, quit, reload and continue.
 
 ### P3 — Make San Aurelio feel like a real city
-- Replace the current blockout buildings and street props with a focused set of original, high-quality assets.
+- Replace blockout buildings and street props with a focused set of original, high-quality assets.
 - Finish one dense launch district before expanding to additional neighborhoods.
 - Add believable roads, sidewalks, signage, storefronts, lighting, street clutter, vegetation and skyline layers.
 - Add traffic and pedestrian prototypes with safe navigation, simple routines and reactions.
 - Add time-of-day and weather foundations, with performance budgets and LOD/streaming tests.
 - Turn the shared demo interior into distinct functional interiors: a home, shop, workplace and public venue.
 
-**Exit gate:** the launch district supports exploration, driving, pedestrians, traffic, and several meaningful interiors at stable target performance.
+**Exit gate:** the launch district supports exploration, driving, pedestrians, traffic and several meaningful interiors at stable target performance.
 
 ### P4 — Deliver the life-simulation and progression core
 - Money, purchases, rewards, expenses and a balanced economy.
@@ -83,30 +90,34 @@ These are planning targets, not guarantees. The Thanksgiving build must be a coh
 - Supernatural mysteries, powers, ghosts, resurrection and reincarnation/legacy systems.
 - Large-scale world events and deeper simulation.
 
-These are major expansion systems. Only include them in the Thanksgiving release if the core game is already stable; otherwise build them for the Christmas update or later expansions.
+These are major expansion systems. Build them after the core player loop and city/life simulation are stable; bring forward selected smaller versions only when they can be integrated and tested without destabilizing the game.
 
-## Suggested calendar
+## Accelerated working calendar
 
-| Period | Primary focus | Milestone |
+| Period | Primary focus | Playable milestone |
 |---|---|---|
-| Dec 2026–Feb 2027 | Single-player stability, save architecture, hero/NPC art prototype | Stable solo foundation |
-| Mar–Apr 2027 | Core mission loop, UI, player progression, first authored assets | First complete playable loop |
-| May–Jun 2027 | Launch district art pass, traffic/pedestrian prototypes, interiors | First city vertical slice |
-| Jul–Aug 2027 | Jobs, homes, businesses, relationships and family foundations | Life-simulation slice |
-| Sep 2027 | Story, law, vehicles, world events and content integration | Feature-complete candidate |
-| Oct 2027 | Performance, accessibility, save migration, Windows builds and regression testing | Release candidate |
-| Nov 1–24, 2027 | Bug fixing, final content lock, packaging and release checks | Thanksgiving launch readiness |
-| Nov 25, 2027 | Major single-player release target | Armyverse: San Aurelio |
-| Nov 26–Dec 24, 2027 | Follow-up fixes and carefully scoped expansion content | Christmas update preparation |
-| Dec 25, 2027 | Late-year update target | Expanded Armyverse experience |
+| Dec 2026–Jan 2027 | Single-player stability, save architecture, Windows export pipeline | Downloadable PC prototype |
+| Feb–Mar 2027 | Hero/NPC art prototype, core mission loop, HUD and settings | First complete playable loop |
+| Apr–May 2027 | Launch district art pass, traffic/pedestrian prototypes, distinct interiors | City vertical slice |
+| Jun–Aug 2027 | Jobs, homes, businesses, relationships and family foundations | Substantial PC feature build (stretch target) |
+| Sep–Oct 2027 | Story, law, vehicles, world events and selected extraordinary systems | Expanded feature candidate |
+| Nov–Dec 2027 | Remaining scoped content, performance, accessibility, save migration and release testing | PC release hardening |
 
-## Quality gates and release rules
+## Cross-platform architecture rules
 
-- Every gameplay PR should state what is implemented, what is still placeholder, how it was tested and what needs manual review.
+- Keep gameplay rules separate from rendering quality and input presentation.
+- Use scalable settings for resolution, shadows, reflections, effects, LOD, crowd density and simulation update rates.
+- Provide keyboard/mouse, gamepad and touch input through shared gameplay actions; do not hard-code gameplay exclusively to one device.
+- Avoid arbitrary feature locks on modern Android. Gate expensive options by measured capability and graceful fallbacks.
+- Profile memory, CPU, GPU, storage, heat and battery on actual devices before declaring support.
+- Keep the Tab 3 profile separate where necessary; preserve the same game identity while reducing environment density and effects to fit its limits.
+
+## Quality gates and playtesting rules
+
+- Every gameplay PR states what is implemented, what remains placeholder, how it was tested and what needs manual review.
 - Run Godot headless import, main-scene launch and relevant integration tests on every applicable PR.
-- Test the Windows build with keyboard/mouse and controller before release; automated tests do not replace visual/hardware checks.
-- Do not claim photoreal characters, advanced AI, full traffic, a large open world or a feature-complete life simulator until those features exist and are verified.
+- Produce Windows development artifacts for meaningful playable increments when the export workflow passes.
+- The user playtests visual quality, feel, controls and enjoyment on their PC; automated tests cover repeatable correctness and regressions.
+- Test Windows keyboard/mouse and controller before release; test Android and Tab 3 on physical devices before claiming compatibility.
 - Use only original or appropriately licensed assets; record source and license.
-- Protect existing browser/Pocket functionality and its save/data contracts.
-- Keep the Thanksgiving release scope adjustable. Stability, a complete player loop and a polished launch district outrank speculative feature count.
-- The Christmas update is additional development time, not a reason to ship a broken Thanksgiving build.
+- Stability and a complete player loop outrank speculative feature count. Move unstable features to later increments rather than shipping broken.
