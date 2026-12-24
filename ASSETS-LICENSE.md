@@ -37,3 +37,58 @@ Android and offline builds need no network.
 
 Game code, districts, cars, animals and procedural fallback people are
 original work for Armyverse: No Limits.
+
+## Animal models — CC0 + CC-BY
+
+Real rigged animal GLB models, embedded gzip+base64 in
+`js/models/animals-a.js` and `js/models/animals-b.js` (animation clips
+pruned to idle/walk/gallop/run/eat/fly), decoded lazily per species.
+
+### CC0 1.0 (public domain, no attribution required — credited anyway)
+
+By **Quaternius** (https://poly.pizza/u/Quaternius), Ultimate Animated
+Animals + dinosaur models, each verified CC0 1.0 on its Poly Pizza page
+on 2026-12-24:
+
+- Shiba Inu https://poly.pizza/m/y4wdQpg767
+- Husky https://poly.pizza/m/wcWiuEqwzq
+- Fox https://poly.pizza/m/Bc97C66HKi
+- Wolf https://poly.pizza/m/P1gU3Qkr9r
+- Horse https://poly.pizza/m/qvTrSG9pZF
+- White Horse https://poly.pizza/m/bEdE4rmZy9
+- Deer https://poly.pizza/m/T6Cs7tmMHJ
+- Stag https://poly.pizza/m/tQdzbZ1Cmw
+- Alpaca https://poly.pizza/m/bCVFD48i2l
+- Cow https://poly.pizza/m/26zM1outCr
+- Bull https://poly.pizza/m/a8PIIYwF7r
+- Donkey https://poly.pizza/m/qmX6nhnvp7
+- Rat https://poly.pizza/m/iltq5bVNaV
+- T-Rex https://poly.pizza/m/UYtneO5FpF
+- Velociraptor https://poly.pizza/m/cnlGH2UcDd
+- Triceratops https://poly.pizza/m/IGvrUqGrRM
+- Stegosaurus https://poly.pizza/m/eFcNbOlpvl
+- Apatosaurus https://poly.pizza/m/fvo0x8Zk3z
+- Parasaurolophus https://poly.pizza/m/KeeQrrouRK
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+### CC-BY 3.0 (attribution required — given here)
+
+- Cat by **Poly by Google**, CC-BY 3.0, https://poly.pizza/m/6dM1J6f6pm9
+  (static model; in-game breathing/trot bob only, no rig clips)
+- Bear by **madtrollstudio**, CC-BY 3.0, https://poly.pizza/m/kLLBpmcw0w
+  (static model; in-game breathing/trot bob only, no rig clips)
+- Hawk by **Sherkiz**, CC-BY 3.0, https://poly.pizza/m/RkN6MEbP6g
+  (rigged, Fly clip)
+
+CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+### Honest gaps
+
+No license-safe rigged rabbit, pig, sheep, or perched-songbird model was
+found that met the quality bar (the available ones were blocky/chibi and
+would have looked like bot animals), so those species are not included
+rather than faked. The Quaternius CC0 animals are low-poly with flat
+fur colours and no fur texture (the models have no UVs); they are real
+rigged animal models with ears/tails/legs/paws and idle/walk/gallop/eat
+animation, not photoreal animals.
