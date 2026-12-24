@@ -17,14 +17,28 @@ var _pitch: float = -0.22
 func _ready() -> void:
 	add_to_group("local_player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	SaveManager.load_player(self)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_pivot.rotate_y(-event.relative.x * mouse_sensitivity)
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.95, 0.12)
 		spring_arm.rotation.x = _pitch
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+		elif event.keycode == KEY_F5:
+			var save_error: Error = SaveManager.save_player(self)
+			if save_error == OK:
+				print("Armyverse: game saved.")
+			else:
+				push_warning("Armyverse: save failed (error %d)." % save_error)
+		elif event.keycode == KEY_F9:
+			if SaveManager.load_player(self):
+				_pitch = spring_arm.rotation.x
+				print("Armyverse: game loaded.")
+			else:
+				print("Armyverse: no valid save was found.")
 
 func _physics_process(delta: float) -> void:
 	_apply_controller_camera(delta)
