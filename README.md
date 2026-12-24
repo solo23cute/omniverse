@@ -1,6 +1,6 @@
 # OMNIVERSE
 
-OMNIVERSE is an original, top-down open-world sandbox game for Android phones and tablets. It runs in the browser (HTML canvas, plain JavaScript, no build step).
+OMNIVERSE / Armyverse: No Limits is an original open-world sandbox game with a classic top-down mode AND a real 3D third-person mode (`3d.html`, Three.js/WebGL, vendored for offline play) for Android phones and tablets. It runs in the browser (HTML canvas, plain JavaScript, no build step).
 
 All content is original: the city of San Aurelio, its districts, businesses, story, endings and art are not copied from any other game.
 
@@ -49,3 +49,35 @@ Real-device testing (Galaxy Tab 3, Tab A, A14, A17, A9, Tab S8), touch controls,
 - **Abilities & bonded creatures**: unlock human/supernatural/elemental abilities (speed, strength, healing, flight, teleport, invisibility, fire, ice, lightning, earth, water, slow time) in the Pets tab, press **V** to use, **C** to cycle. Bond with a baby dinosaur, griffin, moon fox, storm dragon and more to share their gift.
 - **Beings**: be a human, alien, werewolf, vampire, hybrid, witch, fairy, ghost, dragonkin, angel or mermaid in the Creator; press **X** to transform. Each being has a gift ability and a weakness (vampires drain in sunlight, werewolves boost at night). Werewolves, vampires, hybrids and other beings also walk the city as people.
 - Tests: `node tests/gangs.test.js`, `node tests/districts.test.js`, `node tests/weapons-creator-pets-world.test.js`, `node tests/eras-abilities-beings.test.js`.
+
+
+## Armyverse 3D (Dec 24, 2026)
+
+Open `3d.html` (or tap **Play in 3D** on the title screen). Real 3D third-person
+core — honest scope: a playable 3D core, not AAA graphics.
+
+- Detailed procedural people: faces (eyes/iris/brows/nose/mouth/ears), hair
+  styles (long, ponytail, dreadlocks, curly, afro, bun, spikes, mohawk),
+  skin tones, body types, outfits, accessories, walk animation, diverse crowd.
+- Sims-style creator (original): gender, skin, body, being (human, alien,
+  werewolf, vampire, hybrid, witch, fairy, ghost, dragonkin, angel, mermaid,
+  robot), hair, eyes, outfit, colours, accessory, randomize, live preview, saved.
+- All 42 districts/eras as 3D themed places (Centro, alien Xeno Prime,
+  Dinosaur Age with walking dinosaurs, pyramids, castles, Wild West, 1955,
+  1985, 2050/2099/2200/2500 hover cities, Beyond Space-Time…), pink time portal.
+- Enter/explore buildings and talk to the keeper, drive/wreck cars (damage,
+  smoke, crash hurt), hover cars, traffic that can hit you, run people over,
+  punch, rob stores/banks, wanted stars + police chase.
+- Missions/jobs/heists/races (M): 12 real-world jobs (taxi, paramedic,
+  firefighter, police, delivery, mechanic, diner cook, clinic nurse, office,
+  warehouse, lifeguard, farmer) with 3 duties per shift, pay ladders and
+  promotions; street races, bank heists, hero rescues, takeover claims.
+- Buy businesses/properties (B, income over time), garage customize/repair
+  (G), gangs, swimming, flying/superhero dash (V), transform (X).
+- Two paths: hero (Y, help/rescue → hero ending) vs take over the world
+  (rob/claim/empire → takeover ending). Both tracked in the HUD.
+- Controls: WASD, drag camera, Shift run, Space jump, E interact, F punch,
+  V ability, X transform, H hover, M mission, B buy, G garage, U rob/takeover,
+  Y hero, 1–9 quick era. Touch joystick + buttons on phones.
+- Test: `node tests/armyverse3d.test.js`. Three.js r128 vendored in
+  `js/vendor/` (MIT) so 3D works offline.
