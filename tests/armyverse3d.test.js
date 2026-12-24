@@ -73,4 +73,21 @@ var manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidMani
 assert.ok(manifest.indexOf('Armyverse: No Limits') >= 0, 'android app label');
 var gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
 assert.ok(gradle.indexOf('minSdk 24') >= 0 && gradle.indexOf('targetSdk 35') >= 0, 'android sdk levels');
+
+// real 3D human models pass (MakeHuman CC0 via Ara 3D Gen)
+['loadHumanModels','attachHumanModel','setPersonClip','ARMY_HUMAN_MODELS','SkeletonUtils.clone','AnimationMixer','ASSETS-LICENSE'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0, 'real human model feature: ' + k);
+});
+['js/vendor/GLTFLoader.js','js/vendor/SkeletonUtils.js','js/vendor/pako.min.js',
+ 'js/models/human-woman.js','js/models/human-man.js','ASSETS-LICENSE.md'].forEach(function (f) {
+  assert.ok(fs.existsSync(path.join(root, f)), 'real model file: ' + f);
+  assert.ok(fs.statSync(path.join(root, f)).size > 1000, 'real model file non-trivial: ' + f);
+});
+var html3d = fs.readFileSync(path.join(root, '3d.html'), 'utf8');
+['GLTFLoader.js','SkeletonUtils.js','pako.min.js','human-woman.js','human-man.js'].forEach(function (k) {
+  assert.ok(html3d.indexOf(k) >= 0, '3d.html loads ' + k);
+});
+var lic = fs.readFileSync(path.join(root, 'ASSETS-LICENSE.md'), 'utf8');
+assert.ok(lic.indexOf('CC0') >= 0 && lic.indexOf('MakeHuman') >= 0, 'model license documented');
+
 console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, Sims-reference people/pets)');
