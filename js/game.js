@@ -1234,7 +1234,13 @@ function makeInterior(v) {
     if (I.hot) amt = 0;
     I.loots.push({ x: x, y: y, kind: kind, label: label, amount: amt, taken: I.hot, hold: hold || 0, holdT: 0 });
   }
-  function npc(x, y, role) { I.npcs.push({ x: x, y: y, angle: Math.PI / 2, role: role, shirt: randPick(SHIRTS), pants: randPick(PANTS), skin: randPick(SKINS), flee: 0, gone: false, walk: 0 }); }
+  var NPC_NAMES = ['Marta', 'Devon', 'Priya', 'Marcus', 'Lena', 'Tomas', 'Aisha', 'Rico', 'June', 'Felix', 'Nora', 'Sam', 'Ivy', 'Omar', 'Rosa', 'Ben'];
+  function npc(x, y, role) {
+    var n = { x: x, y: y, angle: Math.PI / 2, role: role, name: NPC_NAMES[Math.floor(rng() * NPC_NAMES.length)],
+      shirt: randPick(SHIRTS), pants: randPick(PANTS), skin: randPick(SKINS),
+      flee: 0, gone: false, walk: 0, moving: false, talked: false, tx: x, ty: y, wanderT: 1 + rng() * 3 };
+    I.npcs.push(n); return n;
+  }
   if (v.type === 'home') {
     // Furnished residential interior with a clear route to the exit.
     prop('booth', 54, 62, 132, 48, '#657b91');
@@ -1276,6 +1282,28 @@ function makeInterior(v) {
     npc(w * 0.5, 48, 'clerk');
     prop('shelf', w * 0.18, h - 92, w * 0.6, 22, '#9aa3b2');
     npc(w * 0.32, h - 118, 'customer');
+  } else if (v.type === 'apartment' || v.type === 'office' || v.type === 'warehouse' ||
+             v.type === 'clinic' || v.type === 'gym' || v.type === 'garage' ||
+             v.type === 'park' || v.type === 'plaza' || v.type === 'parking') {
+    /* Procedural walk-through interior per building kind (Solo:
+       every building and area, people inside, things to do). */
+    var staffRole = { apartment: 'resident', office: 'manager', warehouse: 'foreman', clinic: 'nurse',
+      gym: 'trainer', garage: 'mechanic', park: 'gardener', plaza: 'vendor', parking: 'attendant' }[v.type];
+    var lootLabel = { apartment: 'Take the rent cash', office: 'Take the petty cash', warehouse: 'Take the cargo cash',
+      clinic: 'Take the till cash', gym: 'Take the till cash', garage: 'Take the till cash',
+      park: 'Take the donation tin', plaza: 'Take the stall cash', parking: 'Take the booth cash' }[v.type];
+    prop('counter', w * 0.2, 62, w * 0.6, 26, '#8a7a62');
+    loot(w * 0.5, 108, 'cash', lootLabel, 40, 160, 0);
+    npc(w * 0.5, 46, staffRole);
+    var propKind = (v.type === 'park' || v.type === 'plaza') ? 'plant' :
+      (v.type === 'warehouse' || v.type === 'garage' || v.type === 'parking') ? 'case' :
+      (v.type === 'gym' || v.type === 'clinic') ? 'booth' : 'table';
+    for (i = 0; i < 4; i++) {
+      prop(propKind, w * (0.12 + (i % 2) * 0.58), 170 + Math.floor(i / 2) * 86, 74, 40, '#8a9aa6', propKind === 'plant');
+    }
+    prop('shelf', w * 0.3, h - 96, w * 0.4, 22, '#9aa3b2');
+    npc(w * 0.26, h * 0.58, 'customer'); npc(w * 0.74, h * 0.58, 'customer');
+    npc(w * 0.5, h * 0.76, v.type === 'apartment' || v.type === 'park' ? 'neighbor' : 'worker');
   } else {
     // bank: a vault, two teller drawers and a lobby
     prop('vault', w / 2 - 56, 36, 112, 92);
@@ -1300,7 +1328,7 @@ function enterVenue(v) {
   S.cam.x = P.x; S.cam.y = P.y;
   input.fire = false;
   sfx('click');
-  toast(v.name + ' — ' + (v.type === 'home' ? 'explore the home and use the doorway to leave.' : (S.inside.hot ? 'the staff are on guard. Nothing to take right now.' : 'rob the register, safe or vault, then leave before the cops come.')), '');
+  toast(v.name + ' — walk around, talk to people (E / USE), or rob the place. Doorway leaves.', '');
 }
 
 function leaveVenue() {
@@ -1323,6 +1351,12 @@ function insideInteraction() {
     d = dist(P.x, P.y, L.x, L.y);
     if (d < 64 && d < bd) { bd = d; res = { act: 'loot', label: L.label, loot: L }; }
   }
+  for (i = 0; i < I.npcs.length; i++) {
+    var n = I.npcs[i];
+    if (n.gone || n.flee > 0) continue;
+    d = dist(P.x, P.y, n.x, n.y);
+    if (d < 58 && d < bd) { bd = d; res = { act: 'npc', label: npcPromptLabel(n), npc: n }; }
+  }
   return res;
 }
 
@@ -1337,6 +1371,68 @@ function takeLoot(L) {
   for (i = 0; i < I.npcs.length; i++) { I.npcs[i].flee = 6 + Math.random() * 2; }
   if (!I.hot) { I.hot = true; save.venueCD = save.venueCD || {}; save.venueCD[I.venue.key] = save.stats.time + 240; }
   sfx('cash'); saveGame();
+}
+
+function npcPromptLabel(n) {
+  var type = S.inside ? S.inside.type : '';
+  var staff = ['clerk', 'barman', 'cook', 'teller', 'manager', 'foreman', 'nurse', 'trainer', 'mechanic', 'vendor', 'attendant', 'gardener'].indexOf(n.role) >= 0;
+  if (!staff) return 'Talk to ' + n.name;
+  var verb = { store: 'Shop with', diner: 'Order food from', bar: 'Order a drink from', pawn: 'Trade with',
+    bank: 'Talk to', clinic: 'Get patched up by', gym: 'Train with', garage: 'Ask about repairs: ',
+    office: 'Ask for work: ', warehouse: 'Ask for work: ', plaza: 'Shop with', parking: 'Talk to', park: 'Talk to' }[type] || 'Talk to';
+  return verb + ' ' + n.name + ' (' + n.role + ')';
+}
+
+var NPC_LINES = [
+  'San Aurelio is home. Every street has a story.',
+  'Careful out there - the gangs watch their corners.',
+  'Work hard, save up, buy a place of your own. That is the dream.',
+  'You look new. The diner on the corner treats people right.',
+  'Drive safe. The cops here do not play around.',
+  'One day this whole city will know my name.'
+];
+
+/* Talk / shop / job / heal / train with a person inside.
+   One paid job or workout per person per visit, so it cannot
+   be farmed by tapping; food and healing cost money. */
+function interactNpc(n) {
+  var P = S.player, type = S.inside.type;
+  if (!n || n.gone) return;
+  n.angle = Math.atan2(P.y - n.y, P.x - n.x);
+  save.stats.talked = (save.stats.talked || 0) + 1;
+  var staff = ['clerk', 'barman', 'cook', 'teller', 'manager', 'foreman', 'nurse', 'trainer', 'mechanic', 'vendor', 'attendant', 'gardener'].indexOf(n.role) >= 0;
+  if (staff && (type === 'store' || type === 'diner' || type === 'bar' || type === 'plaza')) {
+    if (save.money < 15) { toast(n.name + ': "Food is $15, friend."', 'bad'); return; }
+    save.money -= 15; P.hp = Math.min(P.maxhp, P.hp + 30);
+    toast(n.name + ' serves you. -$15, health up.', 'good'); sfx('cash'); saveGame(); return;
+  }
+  if (staff && type === 'clinic') {
+    if (save.money < 50) { toast(n.name + ': "Patch-up is $50."', 'bad'); return; }
+    save.money -= 50; P.hp = P.maxhp;
+    toast(n.name + ' patches you up. -$50, full health.', 'good'); sfx('cash'); saveGame(); return;
+  }
+  if (staff && type === 'gym') {
+    if (n.talked) { toast(n.name + ': "Rest up. Come back tomorrow."', ''); return; }
+    if (save.money < 20) { toast(n.name + ': "Training is $20."', 'bad'); return; }
+    n.talked = true; save.money -= 20; P.armor = Math.min(100, (P.armor || 0) + 15);
+    toast(n.name + ' trains you hard. -$20, armor up.', 'good'); sfx('cash'); saveGame(); return;
+  }
+  if (staff && (type === 'office' || type === 'warehouse' || type === 'garage' || type === 'parking' || type === 'park')) {
+    if (n.talked) { toast(n.name + ': "No more work today. Try another place."', ''); return; }
+    n.talked = true;
+    var pay = 60 + Math.floor(Math.random() * 70);
+    save.money += pay; save.stats.earned += pay; save.stats.jobs = (save.stats.jobs || 0) + 1;
+    toast(n.name + ' gives you a quick job. +$' + pay + '.', 'gold'); sfx('cash'); saveGame(); return;
+  }
+  if (staff && type === 'pawn') {
+    if (n.talked) { toast(n.name + ': "Nothing more to trade today."', ''); return; }
+    n.talked = true;
+    var trade = 35 + Math.floor(Math.random() * 45);
+    save.money += trade; save.stats.earned += trade;
+    toast(n.name + ' buys your spare bits. +$' + trade + '.', 'gold'); sfx('cash'); saveGame(); return;
+  }
+  toast(n.name + ': "' + NPC_LINES[Math.floor(Math.random() * NPC_LINES.length)] + '"', '');
+  sfx('click');
 }
 
 function robPed(p) {
@@ -1373,6 +1469,24 @@ function updateInside(dt) {
       L.holdT += dt;
       if (L.holdT >= L.hold) takeLoot(L);
     } else L.holdT = 0;
+  }
+  // people inside wander, chat and live their day
+  for (i = 0; i < I.npcs.length; i++) {
+    n = I.npcs[i];
+    if (n.gone || n.flee > 0) continue;
+    n.wanderT -= dt;
+    if (n.wanderT <= 0) {
+      n.wanderT = 2.5 + Math.random() * 3.5;
+      n.tx = 60 + Math.random() * (I.w - 120);
+      n.ty = 70 + Math.random() * (I.h - 150);
+    }
+    dx = n.tx - n.x; dy = n.ty - n.y; d = Math.sqrt(dx * dx + dy * dy);
+    n.moving = d > 8;
+    if (n.moving) {
+      n.x += dx / d * 42 * dt; n.y += dy / d * 42 * dt;
+      n.angle = Math.atan2(dy, dx); n.walk = (n.walk || 0) + dt * 8;
+      for (var si = 0; si < I.solids.length; si++) pushOutRect(n, 9, I.solids[si]);
+    }
   }
   // staff and customers run for the door
   for (i = 0; i < I.npcs.length; i++) {
@@ -1519,9 +1633,11 @@ function findInteraction() {
   }
   if (building) {
     var bx = building.doorX, by = building.doorY;
-    return { act: 'venue', label: 'Enter: ' + building.interiorName, venue: {
-      key: S.mapId + ':home:' + building.seed, map: S.mapId, type: 'home',
-      def: { w: 460, h: 340 }, name: building.interiorName,
+    var btype = building.interiorType || 'home';
+    var bdef = (typeof BUILDING_TYPES !== 'undefined' && BUILDING_TYPES[btype]) || { w: 460, h: 340, label: 'building' };
+    return { act: 'venue', label: 'Enter: ' + building.interiorName + ' (' + bdef.label + ')', venue: {
+      key: building.id || (S.mapId + ':bld:' + building.seed), map: S.mapId, type: btype,
+      def: bdef, name: building.interiorName,
       at: [Math.round(bx / S.world.B), Math.round(by / S.world.B)],
       doorX: bx, doorY: by, seed: building.seed
     } };
@@ -1541,6 +1657,25 @@ function findInteraction() {
     if (d < v.r + 46 && d < vd) { vd = d; vb = v; }
   }
   if (vb) return { act: 'enter', label: 'Enter ' + vb.def.name, v: vb };
+  /* Areas too: parks, plazas and parking lots are places you
+     can step into, walk through and meet people in. */
+  var cell = null;
+  for (i = 0; i < S.world.cells.length; i++) {
+    var cc = S.world.cells[i];
+    if ((cc.type === 'p' || cc.type === 'x' || cc.type === 'k') &&
+        P.x >= cc.x && P.x <= cc.x + cc.w && P.y >= cc.y && P.y <= cc.y + cc.h) { cell = cc; break; }
+  }
+  if (cell) {
+    var atype = cell.type === 'p' ? 'park' : (cell.type === 'x' ? 'plaza' : 'parking');
+    var adef = (typeof BUILDING_TYPES !== 'undefined' && BUILDING_TYPES[atype]) || { w: 560, h: 400, label: 'area' };
+    var aname = (typeof buildingNameFor === 'function') ? buildingNameFor(cell.i * 31 + cell.j * 7, atype) : adef.label;
+    return { act: 'venue', label: 'Explore: ' + aname + ' (' + adef.label + ')', venue: {
+      key: S.mapId + ':area:' + cell.i + ',' + cell.j, map: S.mapId, type: atype,
+      def: adef, name: aname,
+      at: [cell.i, cell.j], doorX: cell.x + cell.w / 2, doorY: cell.y + cell.h - 30,
+      seed: cell.i * 1000 + cell.j * 37 + 11
+    } };
+  }
   return null;
 }
 
@@ -1552,6 +1687,7 @@ function doInteract() {
     if (it.loot.hold > 0) { if (it.loot.holdT <= 0) toast('Stay close until it opens.', ''); return; }
     takeLoot(it.loot); return;
   }
+  if (it.act === 'npc') { interactNpc(it.npc); return; }
   if (it.act === 'venue') { enterVenue(it.venue); return; }
   if (it.act === 'rob') { robPed(it.ped); return; }
   if (it.act === 'exit') { exitVehicle(); return; }

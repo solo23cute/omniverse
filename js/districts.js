@@ -1,0 +1,136 @@
+'use strict';
+/* =========================================================
+   Armyverse: No Limits - district & building design
+   (Solo, Dec 24 2026)
+
+   Every building in San Aurelio can be entered. This file is
+   the design table behind that: what each district feels
+   like, which gang claims it, what kinds of buildings fill
+   it, and what people inside can do with you (talk, shop,
+   work, heal, train, repair - or be robbed).
+
+   Original design only. ES5 only, like the rest of the game.
+   Loaded after js/gangs.js, before js/engine.js.
+   ========================================================= */
+
+/* Building / area kinds you can walk into. w/h = interior size.
+   action = what the person inside mainly offers you. */
+var BUILDING_TYPES = {
+  home:      { label: 'home',      w: 460, h: 340, action: 'talk',   names: ['Palm Court Apartment', 'Seabreeze House', 'Cedar Street Home', 'Harbor View Flat', 'Marigold Cottage', 'Saltwind House'] },
+  apartment: { label: 'apartment', w: 500, h: 360, action: 'talk',   names: ['Aurelio Heights', 'The Lantern Rooms', 'Casa Brisa Flats', 'North Pier Apartments', 'Jacaranda Court'] },
+  store:     { label: 'corner store', w: 520, h: 360, action: 'shop', names: ['QuickStop Market', 'Dockside Deli and Grocer', 'Sunset Mini-Mart', 'Palm Row Groceries', 'Corner Basket'] },
+  diner:     { label: 'diner',     w: 520, h: 360, action: 'eat',    names: ['Marlowe\'s Diner', 'Route 9 Grill', 'Blue Tile Diner', 'Harbor Skillet', 'The Salt Spoon'] },
+  bar:       { label: 'bar',       w: 560, h: 380, action: 'drink',  names: ['Anchor Bar', 'The Rusty Buoy', 'Casa Verde Cantina', 'Midnight Lounge', 'The Copper Cup'] },
+  pawn:      { label: 'pawn shop', w: 500, h: 350, action: 'sell',   names: ['Gold Coast Pawn', 'Second Chance Pawn', 'Ledger Loan and Trade', 'Old Town Pawn'] },
+  bank:      { label: 'bank',      w: 620, h: 430, action: 'bank',   names: ['Marlowe Savings Bank', 'Casco Trust', 'San Aurelio Credit Union', 'First Harbor Bank'] },
+  office:    { label: 'office',    w: 540, h: 380, action: 'job',    names: ['Aurelio Shipping Office', 'Harbor Legal', 'Solano Realty', 'City Permits Office', 'Ledger & Co.'] },
+  warehouse: { label: 'warehouse', w: 600, h: 420, action: 'job',    names: ['Pier 9 Storage', 'Aurelio Freight Depot', 'Saltworks Warehouse', 'North Yard Logistics'] },
+  clinic:    { label: 'clinic',    w: 500, h: 360, action: 'heal',   names: ['San Aurelio Clinic', 'Harbor Health', 'Casa Verde Medical', 'Night Nurse Clinic'] },
+  gym:       { label: 'gym',       w: 540, h: 380, action: 'train',  names: ['Iron Pier Gym', 'Aurelio Boxing Club', 'Salt & Sweat Fitness', 'The Yard Gym'] },
+  garage:    { label: 'garage',    w: 560, h: 400, action: 'repair', names: ['Aurelio Auto Works', 'Pier Street Garage', 'Casa Motor', 'Night Shift Customs'] },
+  park:      { label: 'park',      w: 560, h: 400, action: 'talk',   names: ['Jacaranda Park', 'Harbor Green', 'Marigold Square Park', 'Palm Shade Park'] },
+  plaza:     { label: 'plaza',     w: 560, h: 400, action: 'talk',   names: ['Plaza Aurelio', 'Lantern Plaza', 'Market Plaza', 'Fountain Plaza'] },
+  parking:   { label: 'parking lot', w: 560, h: 400, action: 'talk', names: ['North Lot', 'Harbor Parking', 'Market Street Lot', 'Pier Parking'] }
+};
+
+/* The 16 districts. gang = territory holder (see js/gangs.js),
+   null = contested / nobody claims it yet.
+   mix = building kinds that fill the district, weighted by
+   repeating a kind. hooks = mission / life ideas for later. */
+var DISTRICTS = [
+  { id: 'solara', name: 'Port Solara', gang: 'hometown_hoodrats', vibe: 'Coastal starter city: safehouse, first jobs, first car.',
+    life: 'Eat, sleep, shop and learn the ropes.', crime: 'Corner stores and loaner cars.',
+    mix: ['home', 'apartment', 'store', 'diner', 'garage', 'office', 'clinic', 'bar'],
+    hooks: ['First shift delivery', 'Meet the Hometown Hoodrats', 'Buy your first home'] },
+  { id: 'dust', name: 'Dust County', gang: 'd_hoodrats', vibe: 'Desert county roads, truck stops and long drives.',
+    life: 'Diners, motels and repair garages.', crime: 'Truck cargo and stash houses.',
+    mix: ['home', 'diner', 'garage', 'warehouse', 'store', 'bar', 'pawn'],
+    hooks: ['Freezer truck run', 'Desert race', 'D Hoodrats road crew'] },
+  { id: 'frost', name: 'Frostbay', gang: null, vibe: 'Snow harbor: quiet streets, warm diners, cold water.',
+    life: 'Clinic, gym and cozy bars.', crime: 'Harbor office and boat ramp escapes.',
+    mix: ['home', 'apartment', 'diner', 'clinic', 'gym', 'warehouse', 'store'],
+    hooks: ['Harbor payroll', 'Winter boat escape', 'Claim Frostbay for a gang'] },
+  { id: 'neon', name: 'Neon Bay', gang: 'san_hoodrats', vibe: 'Neon nightlife: clubs, arcades and bright signs.',
+    life: 'Bars, diners and late-night stores.', crime: 'Club tills and supercar boosts.',
+    mix: ['apartment', 'bar', 'store', 'diner', 'office', 'pawn', 'gym'],
+    hooks: ['Club night job', 'Supercar delivery', 'San Hoodrats nightlife'] },
+  { id: 'casco_viejo', name: 'Casco Viejo', gang: 'hometown_hoodrats', vibe: 'Old town: family streets, markets and the print shop.',
+    life: 'Family homes, markets and cantinas.', crime: 'Ledger pages and old debts.',
+    mix: ['home', 'home', 'store', 'diner', 'bar', 'pawn', 'office', 'clinic'],
+    hooks: ['Family dinner', 'Print shop favor', 'Hometown block party'] },
+  { id: 'centro', name: 'Centro', gang: null, vibe: 'Downtown plazas, offices and the exchange.',
+    life: 'Offices, banks and plaza crowds.', crime: 'Vaults, data drives and penthouse keys.',
+    mix: ['office', 'office', 'bank', 'apartment', 'store', 'diner', 'gym', 'clinic'],
+    hooks: ['Office ladder to mayor', 'Exchange vault', 'Plaza rally'] },
+  { id: 'los_muelles', name: 'Los Muelles', gang: 'd_hoodrats', vibe: 'Harbor docks: cranes, cargo and warehouses.',
+    life: 'Dock jobs, bars and cheap diners.', crime: 'Bonded cargo and harbor patrol chases.',
+    mix: ['warehouse', 'warehouse', 'bar', 'diner', 'garage', 'office', 'store'],
+    hooks: ['Dock shift', 'Cargo lift', 'D Hoodrats dock crew'] },
+  { id: 'playa_sol', name: 'Playa Sol', gang: 'san_hoodrats', vibe: 'Boardwalk resort: beach, hotels and holiday crowds.',
+    life: 'Beach food, gyms and gift stores.', crime: 'Tourist tills and beach getaways.',
+    mix: ['apartment', 'diner', 'store', 'bar', 'gym', 'clinic', 'home'],
+    hooks: ['Boardwalk job', 'Beach race', 'San Hoodrats resort crew'] },
+  { id: 'colinas_verdes', name: 'Colinas Verdes', gang: null, vibe: 'Green hills: quiet homes, parks and family life.',
+    life: 'Homes, parks, clinic and school-run streets.', crime: 'Quiet house jobs, low heat.',
+    mix: ['home', 'home', 'apartment', 'store', 'clinic', 'gym', 'diner'],
+    hooks: ['Move the family in', 'Neighborhood watch', 'Hill house party'] },
+  { id: 'cantera', name: 'Cantera', gang: 'd_hoodrats', vibe: 'Quarry and yards: trucks, stone and scrap.',
+    life: 'Yard jobs and work garages.', crime: 'Scrap, trucks and quarry cash.',
+    mix: ['warehouse', 'garage', 'warehouse', 'diner', 'store', 'office', 'home'],
+    hooks: ['Quarry shift', 'Scrap run', 'Tow yard war'] },
+  { id: 'sierra_negra', name: 'Sierra Negra', gang: null, vibe: 'Dark hills and forest roads above the city.',
+    life: 'Cabins, hunting diners and clinics.', crime: 'Ridge escapes and hidden stashes.',
+    mix: ['home', 'home', 'diner', 'store', 'clinic', 'garage', 'bar'],
+    hooks: ['Ridge hideout', 'Forest stash', 'Sheriff chase'] },
+  { id: 'ceniza', name: 'Ceniza', gang: 'san_hoodrats', vibe: 'Badlands and salt flats: wide open, few witnesses.',
+    life: 'Truck diners and repair yards.', crime: 'Salt vaults and airboat docks.',
+    mix: ['diner', 'garage', 'warehouse', 'store', 'home', 'bar'],
+    hooks: ['Salt ledger vault', 'Badlands race', 'San Hoodrats flats crew'] },
+  { id: 'marisma', name: 'Marisma', gang: 'hometown_hoodrats', vibe: 'Marsh channels, stilt houses and airboats.',
+    life: 'Fishing homes and marsh markets.', crime: 'Stilt vaults and channel escapes.',
+    mix: ['home', 'home', 'store', 'diner', 'warehouse', 'bar', 'clinic'],
+    hooks: ['Airboat job', 'Marsh family', 'Hometown channel crew'] },
+  { id: 'isla_cepo', name: 'Isla Cepo', gang: null, vibe: 'Prison island: walls, guards and one way out.',
+    life: 'Visiting rooms and guard offices.', crime: 'Breakouts and contraband.',
+    mix: ['office', 'clinic', 'warehouse', 'diner', 'apartment', 'store'],
+    hooks: ['Visit a friend inside', 'Breakout plan', 'Guard shift job'] },
+  { id: 'los_cayos', name: 'Los Cayos', gang: 'san_hoodrats', vibe: 'Island keys: boats, resorts and bright water.',
+    life: 'Island homes, diners and dive stores.', crime: 'Boat cargo and resort tills.',
+    mix: ['home', 'apartment', 'diner', 'store', 'bar', 'garage', 'clinic'],
+    hooks: ['Island delivery', 'Boat race', 'San Hoodrats keys crew'] },
+  { id: 'plataforma_9', name: 'Plataforma 9', gang: null, vibe: 'Offshore platform: work crews, cranes and secrets.',
+    life: 'Crew rooms, canteen and clinic.', crime: 'Platform payroll and smuggled cargo.',
+    mix: ['warehouse', 'office', 'diner', 'clinic', 'apartment', 'gym'],
+    hooks: ['Platform shift', 'Payroll heist', 'Alien signal teaser'] }
+];
+
+function districtForMap(mapId) {
+  var i;
+  for (i = 0; i < DISTRICTS.length; i++) {
+    if (DISTRICTS[i].id === mapId) { return DISTRICTS[i]; }
+  }
+  return null;
+}
+
+/* Deterministic building kind for a building seed in a district,
+   so the same building is the same place every visit. */
+function buildingTypeFor(seed, mapId) {
+  var d = districtForMap(mapId);
+  var mix = d ? d.mix : ['home', 'store', 'diner', 'office'];
+  return mix[Math.abs(seed) % mix.length];
+}
+
+function buildingNameFor(seed, type) {
+  var def = BUILDING_TYPES[type] || BUILDING_TYPES.home;
+  return def.names[Math.abs(Math.floor(seed / 7)) % def.names.length];
+}
+
+function districtGangName(mapId) {
+  var d = districtForMap(mapId);
+  if (!d || !d.gang) { return 'Contested'; }
+  if (typeof gangById === 'function') {
+    var g = gangById(d.gang);
+    if (g) { return g.name; }
+  }
+  return d.gang;
+}

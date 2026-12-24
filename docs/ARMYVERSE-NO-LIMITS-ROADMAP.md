@@ -22,3 +22,13 @@ City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can star
 City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can start with Hometown Hoodrats -> mafia leader.
 
 Gangs in San Aurelio: Hometown Hoodrats (red/black), D Hoodrats (red/blue, Dallas), San Hoodrats (orange/gold, San Antonio).
+
+## Level / world design (Dec 24 2026)
+San Aurelio has 16 districts (12 San Aurelio + Port Solara, Dust County, Frostbay, Neon Bay), each an 8x8-block map with its own look, gang territory, building mix and mission hooks — see `js/districts.js`. Gang territory: Hometown Hoodrats (red/black), D Hoodrats (red/blue), San Hoodrats (orange/gold); Centro, Frostbay, Colinas Verdes, Sierra Negra, Isla Cepo and Plataforma 9 are contested. The minimap and HUD now name the district and its gang.
+
+Every building can be entered and walked through (1,545 buildings across the 16 districts), plus parks, plazas and parking lots as explorable areas. Building kinds: home, apartment, corner store, diner, bar, pawn shop, bank, office, warehouse, clinic, gym, garage. People inside have names, wander, and can be talked to; staff sell food, heal, train, repair-talk, trade, or give quick paid jobs — and every place can still be robbed.
+
+Still missing / next design choices for Solo: needs bars and sleep, relationships/family, home decorating, traffic density per district, territory takeover missions, president/mafia/world-ruler/alien/space arcs, rebirth, and whether the Godot 3D stack or this browser game is the main build.
+
+## Single-player decision (Solo, Dec 24 2026)
+Armyverse is **single-player only**, on mobile and PC. No multiplayer and **no server** — a friend advised multiplayer would need a server, and Solo does not want one. Do not build multiplayer. The old multiplayer draft PRs should be closed / not merged, but only with Solo's okay first.
