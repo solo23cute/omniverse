@@ -84,7 +84,13 @@ var THEMES = {
     beach: '#f2e3b6', water: '#1aa0c0', water2: '#46c6e0', park: '#62b068', park2: '#50a058',
     tree: '#2a8a50', tree2: '#3aa05e', parking: '#6d7076',
     bld: ['#f08a70', '#f5cf73', '#5fc0de', '#f7ecd8', '#e37aa0', '#7ad6a6', '#f7a65e', '#a08ee6'], win: '#fff2bc', darkMin: 0
-  }
+  },
+  alien: { label:'Alien capital', ground:'#241a4a', road:'#120e2e', line:'#5ff2ff', sidewalk:'#3a2a6e', beach:'#2e2060', water:'#0a2a5e', water2:'#7a3aff', park:'#1a4a3a', park2:'#123a2e', tree:'#2affc8', tree2:'#ff5fd2', parking:'#1a1440', bld:['#3a2a8a','#5a2aa8','#2a4a9a','#8a2a7a','#2a7a8a','#6a3aff','#a83a8a','#243a7a'], win:'#5ff2ff', darkMin:0.45 },
+  crystal: { label:'Crystal wastes', ground:'#3a2a5e', road:'#1c1440', line:'#ffb8ff', sidewalk:'#52407e', beach:'#6a5a9a', water:'#2a1a6e', water2:'#b07aff', park:'#2a5a4a', park2:'#1e463a', tree:'#c89aff', tree2:'#5ff2ff', parking:'#241a4a', bld:['#5a3aa8','#7a4ac8','#4a5ab8','#9a4ab8','#3a8ab8','#8a5aff','#b85aa8','#3a3a8a'], win:'#ffb8ff', darkMin:0.4 },
+  nebula: { label:'Nebula port', ground:'#14204a', road:'#0a102e', line:'#ffd23f', sidewalk:'#243a6e', beach:'#1e2e5e', water:'#061a4a', water2:'#2a6aff', park:'#144a44', park2:'#0e3a36', tree:'#3affd2', tree2:'#ffd23f', parking:'#101a3e', bld:['#243a8a','#3a2a9a','#1a5a8a','#6a2a8a','#2a8a7a','#4a3aff','#8a3a6a','#1a2a6a'], win:'#ffd23f', darkMin:0.5 },
+  glow: { label:'Glow forest', ground:'#0e2e2a', road:'#081c1a', line:'#9aff5f', sidewalk:'#1a4a42', beach:'#16403a', water:'#0a3a5e', water2:'#2affc8', park:'#145a3a', park2:'#0e4630', tree:'#2aff8a', tree2:'#ff8ad7', parking:'#0c2a26', bld:['#1a5a4a','#2a7a5a','#145a6a','#5a2a7a','#2a8a6a','#3a6aff','#7a3a8a','#123a4a'], win:'#9aff5f', darkMin:0.45 },
+  past: { label:'San Aurelio 1925', ground:'#a89878', road:'#6a5f4f', line:'#e8d9a8', sidewalk:'#c2b59b', beach:'#cbb98f', water:'#2e6f8f', water2:'#4a93b5', park:'#6e9a58', park2:'#5c864a', tree:'#35683c', tree2:'#457a4b', parking:'#7a6f5f', bld:['#b08a68','#c9b08a','#9a7a5c','#d9c9a8','#8a6f52','#a8835f','#c2a878','#96765f'], win:'#ffe7a6', darkMin:0.12 },
+  future: { label:'San Aurelio 2099', ground:'#1a2438', road:'#0e1422', line:'#5ff2ff', sidewalk:'#2a3a55', beach:'#22304a', water:'#0a2a5e', water2:'#2a9aff', park:'#144a3a', park2:'#0e3a2e', tree:'#2affc8', tree2:'#3a8aff', parking:'#141e30', bld:['#2a3a6a','#3a2a7a','#1a4a7a','#5a2a6a','#1a6a7a','#3a3aff','#6a3a8a','#1a2a55'], win:'#5ff2ff', darkMin:0.4 }
 };
 
 /* rows: 8 x 8, top row first. b=building block, p=park, k=parking, w=water, x=plaza
@@ -314,15 +320,99 @@ var MAPS = [
       'wwwwwwww',
       'wwwwwwww'
     ]
-  }
+  },
+  { id:'xeno_prime', name:'Xeno Prime', theme:'alien', planet:true, safe:[1,1], spray:[7,2], bizAt:[[3,1],[6,3],[2,5],[6,6]], rows:['bbbxbbbb','bpbbbbkb','bbbbbbbb','bkbbxbbb','bbbbbbbb','bbpkbbbb','bbbbbbpb','bbbxbbbb'] },
+  { id:'crystal_wastes', name:'Crystal Wastes', theme:'crystal', planet:true, safe:[1,1], spray:[6,2], bizAt:[[4,1],[6,2],[2,5],[6,6]], rows:['ppbbbppb','pbkbbpbp','bbbbbbbb','bpkbbkpb','ppbbbbpp','bppkpbpb','bbbbbbbb','pbppppbp'] },
+  { id:'nebula_port', name:'Nebula Port', theme:'nebula', planet:true, safe:[1,1], spray:[1,6], bizAt:[[4,1],[5,3],[2,5],[6,5]], rows:['wbbbbbbw','wbbkbbbw','bbbwbbbb','bbbbbbkb','bkwbbbbb','bbbbbbbb','wbbbkbbw','wbbbbbbw'] },
+  { id:'glow_forest', name:'Glow Forest', theme:'glow', planet:true, safe:[1,1], spray:[6,6], bizAt:[[3,1],[6,2],[2,5],[4,6]], rows:['pbbbbbbp','bpbbbbpb','bbpbbpbb','bbbpbbkb','bkbbpbbb','bbpbbbbp','bpbbkbbb','pbbbbbbp'] },
+  { id:'san_aurelio_1925', name:'San Aurelio 1925', theme:'past', era:'past', safe:[1,1], spray:[6,2], bizAt:[[3,1],[5,3],[2,5],[6,6]], rows:['bbbbbbbb','bbpbbkbb','bbbbbbpb','bkbbbbbb','bbbbpbbb','bpbbbbkb','bbbkbbbb','bbbbbbpb'] },
+  { id:'san_aurelio_2099', name:'San Aurelio 2099', theme:'future', era:'future', safe:[1,1], spray:[7,5], bizAt:[[4,1],[6,2],[1,5],[6,6]], rows:['bbbxbbbb','bbbbbkbb','bpbbbbbb','bbbbxbbb','bkbbbbpb','bbbbbbbb','bbpbbkbb','bbbbxbbb'] }
 ];
 
+/* Original Armyverse arsenal. Generic weapon classes inspired by
+   classic open-world games; no copied names, art or assets.
+   cat = weapon-wheel slot. price 0 = starter / not sold. */
+var WEAPON_CATS = [
+  { id: 'melee', name: 'Melee', key: '1' },
+  { id: 'handgun', name: 'Handguns', key: '2' },
+  { id: 'smg', name: 'SMGs', key: '3' },
+  { id: 'shotgun', name: 'Shotguns', key: '4' },
+  { id: 'rifle', name: 'Rifles', key: '5' },
+  { id: 'sniper', name: 'Snipers', key: '6' },
+  { id: 'heavy', name: 'Heavy', key: '7' },
+  { id: 'thrown', name: 'Thrown', key: '8' },
+  { id: 'special', name: 'Special', key: '9' }
+];
 var WEAPONS = [
-  { id: 'fists', name: 'Fists', melee: true, dmg: 16, rate: 0.38, range: 50, ammoMax: 0, color: '#ffffff' },
-  { id: 'pistol', name: 'Pistol', dmg: 16, rate: 0.28, speed: 900, range: 540, spread: 0.035, pellets: 1, auto: false, ammoMax: 96, color: '#ffe27a' },
-  { id: 'smg', name: 'SMG', dmg: 11, rate: 0.095, speed: 950, range: 500, spread: 0.075, pellets: 1, auto: true, ammoMax: 240, color: '#ffd24a' },
-  { id: 'shotgun', name: 'Shotgun', dmg: 9, rate: 0.72, speed: 860, range: 310, spread: 0.17, pellets: 6, auto: false, ammoMax: 48, color: '#ffb04a' },
-  { id: 'rifle', name: 'Rifle', dmg: 34, rate: 0.24, speed: 1200, range: 760, spread: 0.02, pellets: 1, auto: false, ammoMax: 120, color: '#ff8a5a' }
+  { id: 'fists', name: 'Fists', cat: 'melee', melee: true, dmg: 16, rate: 0.38, range: 52, ammoMax: 0, price: 0, knock: 90, color: '#ffffff', desc: 'Punch people. Always ready.' },
+  { id: 'bat', name: 'Baseball Bat', cat: 'melee', melee: true, dmg: 30, rate: 0.55, range: 62, ammoMax: 0, price: 250, knock: 260, color: '#e8c98a', desc: 'Big swing, big knockback.' },
+  { id: 'knife', name: 'Knife', cat: 'melee', melee: true, dmg: 42, rate: 0.32, range: 50, ammoMax: 0, price: 600, knock: 60, color: '#cfd8e3', desc: 'Fast and quiet.' },
+  { id: 'machete', name: 'Machete', cat: 'melee', melee: true, dmg: 55, rate: 0.5, range: 64, ammoMax: 0, price: 1400, knock: 140, color: '#b8e6c8', desc: 'Heavy jungle blade.' },
+  { id: 'stun_baton', name: 'Stun Baton', cat: 'melee', melee: true, dmg: 8, rate: 0.45, range: 56, ammoMax: 0, price: 1800, knock: 80, stun: 3.5, color: '#7ad7ff', desc: 'Drops people without killing them.' },
+  { id: 'pistol', name: 'Pistol', cat: 'handgun', dmg: 16, rate: 0.28, speed: 900, range: 540, spread: 0.035, pellets: 1, auto: false, ammoMax: 96, price: 900, ammoPrice: 2, color: '#ffe27a', desc: 'Reliable starter handgun.' },
+  { id: 'revolver', name: 'Revolver', cat: 'handgun', dmg: 42, rate: 0.62, speed: 1050, range: 620, spread: 0.018, pellets: 1, auto: false, ammoMax: 48, price: 2400, ammoPrice: 5, knock: 120, color: '#ffd9a0', desc: 'Slow, heavy, hits like a truck.' },
+  { id: 'heavy_pistol', name: 'Heavy Pistol', cat: 'handgun', dmg: 28, rate: 0.36, speed: 980, range: 580, spread: 0.025, pellets: 1, auto: false, ammoMax: 72, price: 3200, ammoPrice: 4, color: '#ffb37a', desc: 'Bigger rounds, bigger kick.' },
+  { id: 'machine_pistol', name: 'Machine Pistol', cat: 'handgun', dmg: 12, rate: 0.075, speed: 920, range: 460, spread: 0.09, pellets: 1, auto: true, ammoMax: 200, price: 4200, ammoPrice: 1.5, color: '#fff0a0', desc: 'Full-auto pocket spray.' },
+  { id: 'smg', name: 'SMG', cat: 'smg', dmg: 11, rate: 0.095, speed: 950, range: 500, spread: 0.075, pellets: 1, auto: true, ammoMax: 240, price: 2200, ammoPrice: 1.2, color: '#ffd24a', desc: 'Fast fire for close fights and drive-bys.' },
+  { id: 'compact_smg', name: 'Compact SMG', cat: 'smg', dmg: 14, rate: 0.11, speed: 980, range: 540, spread: 0.055, pellets: 1, auto: true, ammoMax: 220, price: 4600, ammoPrice: 2, color: '#ffe98a', desc: 'Tighter spread, harder hits.' },
+  { id: 'shotgun', name: 'Pump Shotgun', cat: 'shotgun', dmg: 9, rate: 0.72, speed: 860, range: 310, spread: 0.17, pellets: 6, auto: false, ammoMax: 48, price: 3200, ammoPrice: 5, knock: 160, color: '#ffb04a', desc: 'Six pellets up close.' },
+  { id: 'sawn_shotgun', name: 'Sawn-Off Shotgun', cat: 'shotgun', dmg: 11, rate: 0.55, speed: 820, range: 240, spread: 0.24, pellets: 7, auto: false, ammoMax: 40, price: 3800, ammoPrice: 5, knock: 220, color: '#ff9a5a', desc: 'Wide blast, short reach.' },
+  { id: 'combat_shotgun', name: 'Combat Shotgun', cat: 'shotgun', dmg: 10, rate: 0.38, speed: 900, range: 360, spread: 0.13, pellets: 6, auto: false, ammoMax: 72, price: 7600, ammoPrice: 6, knock: 150, color: '#ffc46a', desc: 'Fast pump, military punch.' },
+  { id: 'auto_shotgun', name: 'Auto Shotgun', cat: 'shotgun', dmg: 8, rate: 0.22, speed: 880, range: 330, spread: 0.16, pellets: 5, auto: true, ammoMax: 90, price: 12500, ammoPrice: 7, knock: 120, color: '#ffd98a', desc: 'Hold fire and clear the room.' },
+  { id: 'rifle', name: 'Assault Rifle', cat: 'rifle', dmg: 22, rate: 0.14, speed: 1150, range: 720, spread: 0.04, pellets: 1, auto: true, ammoMax: 240, price: 5200, ammoPrice: 3, color: '#ff8a5a', desc: 'Full-auto all-rounder.' },
+  { id: 'carbine', name: 'Carbine Rifle', cat: 'rifle', dmg: 26, rate: 0.16, speed: 1200, range: 780, spread: 0.022, pellets: 1, auto: true, ammoMax: 220, price: 7800, ammoPrice: 3.5, color: '#ffa07a', desc: 'Accurate at long range.' },
+  { id: 'battle_rifle', name: 'Battle Rifle', cat: 'rifle', dmg: 38, rate: 0.3, speed: 1300, range: 860, spread: 0.015, pellets: 1, auto: false, ammoMax: 140, price: 9800, ammoPrice: 5, pierce: 1, color: '#ffb08a', desc: 'Semi-auto, punches through one target.' },
+  { id: 'marksman', name: 'Marksman Rifle', cat: 'sniper', dmg: 55, rate: 0.7, speed: 1500, range: 1050, spread: 0.006, pellets: 1, auto: false, ammoMax: 60, price: 11000, ammoPrice: 8, pierce: 1, color: '#a0e8ff', desc: 'Fast scoped shots.' },
+  { id: 'sniper', name: 'Sniper Rifle', cat: 'sniper', dmg: 110, rate: 1.25, speed: 1800, range: 1400, spread: 0.002, pellets: 1, auto: false, ammoMax: 36, price: 14500, ammoPrice: 14, pierce: 2, color: '#7ad7ff', desc: 'One shot, very long reach.' },
+  { id: 'lmg', name: 'Light Machine Gun', cat: 'heavy', dmg: 18, rate: 0.085, speed: 1100, range: 680, spread: 0.085, pellets: 1, auto: true, ammoMax: 400, price: 13500, ammoPrice: 2.5, color: '#ffd76a', desc: 'Huge ammo belt, heavy spray.' },
+  { id: 'minigun', name: 'Minigun', cat: 'heavy', dmg: 14, rate: 0.045, speed: 1150, range: 620, spread: 0.11, pellets: 1, auto: true, ammoMax: 600, price: 32000, ammoPrice: 2, color: '#ffe14a', desc: 'A storm of bullets. Very wanted.' },
+  { id: 'grenade_launcher', name: 'Grenade Launcher', cat: 'heavy', dmg: 70, rate: 0.9, speed: 620, range: 560, spread: 0.02, pellets: 1, auto: false, ammoMax: 24, price: 19000, ammoPrice: 45, blast: 95, color: '#ffb04a', desc: 'Lobbed shells that explode.' },
+  { id: 'rpg', name: 'Rocket Launcher', cat: 'heavy', dmg: 120, rate: 1.4, speed: 760, range: 900, spread: 0.008, pellets: 1, auto: false, ammoMax: 16, price: 26000, ammoPrice: 90, blast: 130, color: '#ff7a4a', desc: 'Rockets. Cars fear this.' },
+  { id: 'grenade', name: 'Grenade', cat: 'thrown', thrown: true, dmg: 80, rate: 0.8, speed: 520, range: 380, spread: 0.02, pellets: 1, auto: false, ammoMax: 20, price: 1500, ammoPrice: 35, blast: 105, fuse: 0.75, color: '#a8e68a', desc: 'Throw, wait, boom.' },
+  { id: 'molotov', name: 'Molotov', cat: 'thrown', thrown: true, dmg: 25, rate: 0.8, speed: 500, range: 360, spread: 0.02, pellets: 1, auto: false, ammoMax: 20, price: 1200, ammoPrice: 25, blast: 70, burn: 4, fuse: 0.55, color: '#ff9a3a', desc: 'Leaves a patch of fire.' },
+  { id: 'sticky', name: 'Sticky Bomb', cat: 'thrown', thrown: true, dmg: 95, rate: 0.7, speed: 540, range: 400, spread: 0.015, pellets: 1, auto: false, ammoMax: 16, price: 5200, ammoPrice: 60, blast: 110, fuse: 1.1, color: '#ff6a8a', desc: 'Sticks, then explodes.' },
+  { id: 'flare', name: 'Flare Gun', cat: 'special', dmg: 20, rate: 0.8, speed: 650, range: 700, spread: 0.03, pellets: 1, auto: false, ammoMax: 24, price: 2000, ammoPrice: 12, burn: 3, color: '#ff5a3a', desc: 'Burning signal flare. Lights the night.' },
+  { id: 'stun_gun', name: 'Stun Gun', cat: 'special', dmg: 5, rate: 0.9, speed: 800, range: 320, spread: 0.02, pellets: 1, auto: false, ammoMax: 30, price: 3400, ammoPrice: 10, stun: 4, color: '#7ad7ff', desc: 'Non-lethal takedown.' },
+  { id: 'akimbo_pistols', name: 'Akimbo Pistols', cat: 'handgun', dmg: 14, rate: 0.16, speed: 920, range: 500, spread: 0.07, pellets: 1, auto: false, ammoMax: 160, price: 6800, ammoPrice: 2, akimbo: true, color: '#ffe98a', desc: 'One in each hand, alternating fire.' },
+  { id: 'akimbo_smgs', name: 'Akimbo SMGs', cat: 'smg', dmg: 10, rate: 0.06, speed: 950, range: 470, spread: 0.12, pellets: 1, auto: true, ammoMax: 360, price: 15000, ammoPrice: 1.5, akimbo: true, color: '#ffd24a', desc: 'Double spray, wild spread.' },
+  { id: 'burst_rifle', name: 'Burst Rifle', cat: 'rifle', dmg: 24, rate: 0.42, speed: 1250, range: 820, spread: 0.018, pellets: 1, burst: 3, auto: false, ammoMax: 180, price: 8900, ammoPrice: 3.5, color: '#ffa87a', desc: 'Three-round burst, very accurate.' },
+  { id: 'tactical_rifle', name: 'Tactical Rifle', cat: 'rifle', dmg: 30, rate: 0.22, speed: 1280, range: 880, spread: 0.012, pellets: 1, auto: false, ammoMax: 160, price: 11800, ammoPrice: 4.5, pierce: 1, color: '#b8e6a8', desc: 'Scoped semi-auto precision rifle.' },
+  { id: 'crossbow', name: 'Crossbow', cat: 'special', dmg: 75, rate: 0.9, speed: 900, range: 760, spread: 0.004, pellets: 1, auto: false, ammoMax: 36, price: 8400, ammoPrice: 9, pierce: 1, quiet: true, color: '#d8c8a0', desc: 'Silent bolts, no wanted for the shot.' },
+  { id: 'throwing_knife', name: 'Throwing Knives', cat: 'thrown', thrown: true, dmg: 65, rate: 0.45, speed: 820, range: 430, spread: 0.01, pellets: 1, auto: false, ammoMax: 24, price: 2600, ammoPrice: 18, quiet: true, color: '#cfd8e3', desc: 'Silent thrown blades.' },
+  { id: 'claymore', name: 'Claymore Mine', cat: 'thrown', thrown: true, mine: true, dmg: 95, rate: 0.8, speed: 260, range: 150, spread: 0, pellets: 1, auto: false, ammoMax: 12, price: 4800, ammoPrice: 55, blast: 100, color: '#8aa86a', desc: 'Place it; enemies who walk close set it off.' },
+  { id: 'c4', name: 'Remote Charge', cat: 'thrown', thrown: true, remote: true, dmg: 115, rate: 0.8, speed: 420, range: 330, spread: 0.015, pellets: 1, auto: false, ammoMax: 12, price: 7200, ammoPrice: 70, blast: 125, color: '#ff8a6a', desc: 'Throw it, then fire again to detonate.' },
+  { id: 'flashbang', name: 'Flashbang', cat: 'thrown', thrown: true, dmg: 2, rate: 0.8, speed: 540, range: 380, spread: 0.02, pellets: 1, auto: false, ammoMax: 16, price: 1800, ammoPrice: 30, blast: 150, stun: 5, fuse: 0.6, color: '#ffffff', desc: 'Blinds and stuns everyone nearby.' },
+  { id: 'smoke', name: 'Smoke Grenade', cat: 'thrown', thrown: true, dmg: 0, rate: 0.8, speed: 520, range: 360, spread: 0.02, pellets: 1, auto: false, ammoMax: 16, price: 1600, ammoPrice: 25, blast: 130, smoke: 7, fuse: 0.6, color: '#c8ccd2', desc: 'Smoke cover; police lose sight of you.' },
+  { id: 'arc_cannon', name: 'Arc Cannon', cat: 'special', dmg: 90, rate: 1.1, speed: 1700, range: 1100, spread: 0.004, pellets: 1, auto: false, ammoMax: 24, price: 42000, ammoPrice: 70, pierce: 3, blast: 55, color: '#c89aff', desc: 'Experimental rail-style cannon.' }
+];
+/* Custom shop: tints + upgrades, bought per weapon, saved. */
+var WEAPON_TINTS = [
+  { id: 'stock', name: 'Stock', color: null, price: 0 },
+  { id: 'gold', name: 'Gold', color: '#ffd23f', price: 5000 },
+  { id: 'pink', name: 'Hot Pink', color: '#ff5aa8', price: 1500 },
+  { id: 'ice', name: 'Ice Blue', color: '#7ad7ff', price: 1500 },
+  { id: 'lime', name: 'Lime', color: '#9ae64a', price: 1200 },
+  { id: 'purple', name: 'Royal Purple', color: '#b07aff', price: 2000 },
+  { id: 'redblack', name: 'Red & Black', color: '#e23b3b', price: 2500 },
+  { id: 'rainbow', name: 'Rainbow Tracer', color: '#ff8ad7', price: 6000 }
+];
+var WEAPON_UPGRADES = [
+  { id: 'dmg', name: 'Damage', desc: '+12% damage per level', max: 3, base: 900 },
+  { id: 'rate', name: 'Rapid Fire', desc: 'Fires 10% faster per level', max: 3, base: 800 },
+  { id: 'mag', name: 'Big Ammo', desc: '+25% max ammo per level', max: 3, base: 600 },
+  { id: 'grip', name: 'Steady Grip', desc: '25% less spread per level', max: 3, base: 700 },
+  { id: 'scope', name: 'Scope', desc: '+15% range, tighter spread per level', max: 3, base: 850 },
+  { id: 'suppressor', name: 'Suppressor', desc: 'Quieter: less wanted + peds notice less', max: 1, base: 2200 },
+  { id: 'extmag', name: 'Extended Mag', desc: '+40% max ammo per level', max: 2, base: 750 },
+  { id: 'laser', name: 'Laser Sight', desc: 'Aim assist reaches farther', max: 2, base: 650 }
+];
+/* Single-player streak rewards (original): earn by defeating
+   enemies without dying. Press T / STREAK to use the best ready. */
+var STREAKS = [
+  { id: 'supply', name: 'Supply Drop', need: 3, desc: 'Full ammo for current weapon + $250' },
+  { id: 'armor', name: 'Armor Drop', need: 5, desc: 'Full armor + heal' },
+  { id: 'support', name: 'Street Support', need: 8, desc: 'Blast + stun enemies around you' },
+  { id: 'air', name: 'Air Strike', need: 12, desc: 'Big explosions on nearby enemies' }
 ];
 
 var VEHICLES = {
@@ -332,11 +422,14 @@ var VEHICLES = {
   suv: { name: 'SUV', w: 52, h: 27, accel: 250, max: 300, rev: 120, turn: 2.6, hp: 160, price: 5000, colors: ['#2f3a45', '#6b6f75', '#8a3b2f', '#e6e1d5', '#38576b'] },
   bike: { name: 'Street Bike', w: 30, h: 13, accel: 360, max: 360, rev: 90, turn: 3.7, hp: 55, price: 1800, colors: ['#e23b3b', '#222831', '#f2f2f2', '#2e8df2', '#f2c21b'] },
   truck: { name: 'Box Truck', w: 66, h: 28, accel: 210, max: 250, rev: 100, turn: 2.15, hp: 240, price: 7000, colors: ['#e8e8e8', '#c98f2a', '#3b6ea5', '#7a4a2f'] },
+  hover: { name: 'Hover Car', w: 50, h: 26, accel: 420, max: 520, rev: 170, turn: 3.2, hp: 140, price: 45000, hover: true, colors: ['#5ff2ff','#b07aff','#ff5fd2','#2affc8','#ffd23f','#f2f2f2'] },
+  classic: { name: 'Classic 1925', w: 50, h: 25, accel: 220, max: 240, rev: 90, turn: 2.4, hp: 110, price: 4000, colors: ['#2a2a2a','#5a3a2a','#3a4a3a','#6a2a2a'] },
   police: { name: 'Police Cruiser', w: 48, h: 24, accel: 360, max: 410, rev: 140, turn: 2.95, hp: 150, price: 0, colors: ['#f2f2f2'], cop: true }
 };
 
-var GUN_SHOP = [ { id: 'smg', price: 2200 }, { id: 'shotgun', price: 3200 }, { id: 'rifle', price: 5200 } ];
-var AMMO_PRICE = { pistol: 2, smg: 1.2, shotgun: 5, rifle: 3 };
+var GUN_SHOP = WEAPONS.filter(function (w) { return w.price > 0; }).map(function (w) { return { id: w.id, price: w.price }; });
+var AMMO_PRICE = {};
+WEAPONS.forEach(function (w) { if (w.ammoPrice) AMMO_PRICE[w.id] = w.ammoPrice; });
 var ARMOR_PRICE = 300;
 
 /* 18 business fronts: the offline version of the online business ladder (manifest F059) */
@@ -587,4 +680,80 @@ var VENUES = [
   { id: 'diner', code: 'D', color: '#ffd23f', label: 'diner', w: 520, h: 360, names: ['Marlowe\'s Diner', 'Route 9 Grill', 'Blue Tile Diner', 'Harbor Skillet'] },
   { id: 'pawn', code: 'L', color: '#b58cff', label: 'pawn shop', w: 500, h: 350, names: ['Gold Coast Pawn', 'Second Chance Pawn', 'Ledger Loan and Trade', 'Old Town Pawn'] },
   { id: 'bank', code: '$', color: '#7cc0ff', label: 'bank', w: 620, h: 430, names: ['Marlowe Savings Bank', 'Casco Trust', 'San Aurelio Credit Union', 'First Harbor Bank'] }
+];
+
+/* Character creator (original): woman / man, human / alien /
+   creature, everything customizable, saved with the profile. */
+var CHARACTER_OPTIONS = {
+  gender: [['woman', 'Woman'], ['man', 'Man']],
+  species: [['human', 'Human'], ['alien', 'Alien'], ['creature', 'Creature']],
+  body: [['slim', 'Slim'], ['average', 'Average'], ['athletic', 'Athletic'], ['curvy', 'Curvy'], ['big', 'Big & Strong'], ['small', 'Small']],
+  hairStyle: [['dreads', 'Dreadlocks'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['curly', 'Curly / Afro'], ['braids', 'Braids'], ['mohawk', 'Mohawk'], ['short', 'Short'], ['buzz', 'Buzz Cut'], ['bald', 'Bald'], ['spikes', 'Spikes']],
+  face: [['friendly', 'Friendly'], ['cool', 'Cool'], ['serious', 'Serious'], ['happy', 'Happy'], ['tough', 'Tough'], ['mysterious', 'Mysterious']],
+  eyes: [['round', 'Round'], ['almond', 'Almond'], ['big', 'Big'], ['narrow', 'Narrow'], ['alien', 'Alien'], ['glow', 'Glowing']],
+  top: [['hoodie', 'Hoodie'], ['tee', 'T-Shirt'], ['jacket', 'Jacket'], ['dress', 'Dress'], ['suit', 'Suit'], ['tank', 'Tank Top'], ['sweater', 'Sweater'], ['armor', 'Street Armor']],
+  bottom: [['pants', 'Pants'], ['jeans', 'Jeans'], ['shorts', 'Shorts'], ['skirt', 'Skirt'], ['leggings', 'Leggings'], ['cargo', 'Cargo Pants']],
+  accessory: [['none', 'None'], ['glasses', 'Glasses'], ['shades', 'Sunglasses'], ['cap', 'Cap'], ['hat', 'Hat'], ['chain', 'Gold Chain'], ['earrings', 'Earrings'], ['mask', 'Mask'], ['headphones', 'Headphones']],
+  trait: [['none', 'None'], ['antenna', 'Antennae'], ['horns', 'Horns'], ['ears', 'Long Ears'], ['tail', 'Tail'], ['wings', 'Wings'], ['fins', 'Fins'], ['spots', 'Spots']]
+};
+var CHARACTER_COLORS = {
+  skin: ['#f0c9a0', '#e0b48a', '#c98f6a', '#8d5a3c', '#6f4a30', '#4a2f22', '#7ad7a0', '#4ac98a', '#7ab8ff', '#b07aff', '#ff8ad7', '#c8ccd2'],
+  hair: ['#241c17', '#000000', '#5a3a22', '#a86a32', '#e8c98a', '#c92f2f', '#e23b8a', '#2e8df2', '#7a3aff', '#1fd18a', '#f2f2f2', '#ff8a3a'],
+  eyes: ['#3a2a1a', '#5a3a22', '#2e6b3a', '#2e8df2', '#7ad7ff', '#b07aff', '#e23b3b', '#ffd23f'],
+  top: ['#2e7fd6', '#111111', '#e23b3b', '#ff5aa8', '#7a3aff', '#1fd18a', '#ffd23f', '#f2f2f2', '#e07a3a', '#3ab8b0'],
+  bottom: ['#2b2f3a', '#3a5a8a', '#111111', '#e23b3b', '#f2f2f2', '#5a3a6a', '#3a6b4a', '#c98a5a'],
+  shoes: ['#ffffff', '#111111', '#e23b3b', '#2e8df2', '#ffd23f', '#ff5aa8'],
+  accessory: ['#ffd23f', '#111111', '#e23b3b', '#2e8df2', '#f2f2f2', '#ff5aa8']
+};
+function defaultCharacter() {
+  return {
+    name: 'Solo', gender: 'woman', species: 'human', body: 'average',
+    skin: '#c98f6a', hairStyle: 'dreads', hairColor: '#241c17',
+    face: 'friendly', eyes: 'round', eyeColor: '#3a2a1a',
+    top: 'hoodie', topColor: '#2e7fd6', bottom: 'pants', bottomColor: '#2b2f3a',
+    shoes: '#ffffff', accessory: 'glasses', accessoryColor: '#111111', trait: 'none'
+  };
+}
+
+/* Pets (original): adopt, name, color, feed, play, follow, home. */
+var PET_TYPES = [
+  { id: 'dog', icon: '🐶', name: 'Dog', price: 800, speed: 185, size: 11, desc: 'Loyal best friend. Follows everywhere.' },
+  { id: 'cat', icon: '🐱', name: 'Cat', price: 650, speed: 175, size: 9, desc: 'Independent, naps, still follows you.' },
+  { id: 'bird', icon: '🦜', name: 'Parrot', price: 900, speed: 230, size: 8, fly: true, desc: 'Flies beside you.' },
+  { id: 'rabbit', icon: '🐰', name: 'Rabbit', price: 500, speed: 200, size: 8, hop: true, desc: 'Hops along happily.' },
+  { id: 'fox', icon: '🦊', name: 'Fox', price: 1500, speed: 205, size: 10, desc: 'Clever orange shadow.' },
+  { id: 'turtle', icon: '🐢', name: 'Turtle', price: 700, speed: 120, size: 10, desc: 'Slow, steady, adorable.' },
+  { id: 'frog', icon: '🐸', name: 'Frog', price: 450, speed: 170, size: 8, hop: true, desc: 'Boing. Boing. Boing.' },
+  { id: 'bear_cub', icon: '🐻', name: 'Bear Cub', price: 3500, speed: 180, size: 13, desc: 'A cuddly little cub. Tough, but cuddles.' },
+  { id: 'alien_blob', icon: '👾', name: 'Alien Blob', price: 4000, speed: 190, size: 10, alien: true, desc: 'Squishy friend from the stars.' },
+  { id: 'alien_dragon', icon: '🐉', name: 'Alien Dragon', price: 9000, speed: 250, size: 12, fly: true, alien: true, desc: 'Tiny dragon, big wings.' },
+  { id: 'star_creature', icon: '⭐', name: 'Star Creature', price: 6500, speed: 215, size: 10, alien: true, desc: 'Glows softly at night.' },
+  { id: 'robot_pet', icon: '🤖', name: 'Robot Pet', price: 7500, speed: 195, size: 10, alien: true, desc: 'Beeps, boops, follows.' }
+];
+var PET_COLORS = ['#c98a5a', '#8a5a3a', '#f2f2f2', '#222831', '#e8a020', '#ff8ad7', '#7ad7ff', '#7ad7a0', '#b07aff', '#e23b3b', '#ffd23f', '#3ab8b0'];
+var PET_ACCESSORIES = [['none', 'None'], ['collar', 'Collar'], ['bow', 'Bow'], ['hat', 'Tiny Hat'], ['glasses', 'Glasses'], ['cape', 'Cape'], ['crown', 'Crown']];
+function petType(id) { for (var i = 0; i < PET_TYPES.length; i++) if (PET_TYPES[i].id === id) return PET_TYPES[i]; return PET_TYPES[0]; }
+
+/* Eras & portals (Solo): past / present / future / alien. */
+var ERAS = [
+  { id:'past', name:'1925 Past', map:'san_aurelio_1925', desc:'Old San Aurelio: classic cars, family streets.' },
+  { id:'present', name:'Today', map:'centro', desc:'San Aurelio today.' },
+  { id:'future', name:'2099 Future', map:'san_aurelio_2099', desc:'Hover cars and glowing towers.' },
+  { id:'alien', name:'Alien Planet', map:'xeno_prime', desc:'Xeno Prime and glowing districts beyond Earth.' }
+];
+var PORTALS = {
+  centro:{ to:'xeno_prime', label:'Portal to Xeno Prime (alien planet)' },
+  plataforma_9:{ to:'san_aurelio_1925', label:'Time machine to 1925' },
+  san_aurelio_1925:{ to:'san_aurelio_2099', label:'Time portal to 2099' },
+  san_aurelio_2099:{ to:'centro', label:'Portal back to today' },
+  xeno_prime:{ to:'centro', label:'Portal back to Earth (Centro)' },
+  crystal_wastes:{ to:'nebula_port', label:'Portal to Nebula Port' },
+  nebula_port:{ to:'glow_forest', label:'Portal to Glow Forest' },
+  glow_forest:{ to:'crystal_wastes', label:'Portal to Crystal Wastes' }
+};
+var ERA_MISSIONS = [
+  { era:'past', name:'1925: First Wheels', desc:'Drive a Classic 1925 car in old San Aurelio.' },
+  { era:'future', name:'2099: Sky Commute', desc:'Fly a hover car over future San Aurelio.' },
+  { era:'alien', name:'Xeno Prime Arrival', desc:'Step through the portal and meet the aliens.' },
+  { era:'present', name:'Home Again', desc:'Return to today and keep your life going.' }
 ];

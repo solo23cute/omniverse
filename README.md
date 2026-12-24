@@ -35,3 +35,14 @@ Target: Android 4.4 (WebView / Chrome 30+) up to Android 16. The code uses ES5 s
 ## Status
 
 Real-device testing (Galaxy Tab 3, Tab A, A14, A17, A9, Tab S8), touch controls, PWA install and Tab 3 performance have not been checked on hardware yet.
+
+## Armyverse additions (Dec 24, 2026)
+
+- **Cars are drivable** (enter with USE/E, drive, exit), including traffic, police, parked and garage cars. You can walk around, hit people (fists/melee) and shoot people, inside buildings too; people flee, get stunned, or fight back via wanted/police.
+- **40 original weapons** in 9 wheel slots (hold Tab, keys 1-9, Q/R cycle, GUNS touch button): melee, handguns incl. akimbo, SMGs, shotguns, assault/carbine/battle/burst/tactical rifles, marksman/sniper, LMG/minigun/grenade & rocket launchers, grenades/molotov/sticky/throwing knives/claymore/remote charge/flashbang/smoke, flare/stun/crossbow/arc cannon. Custom tints/camos, attachments/upgrades (damage, rapid fire, big/extended mag, grip, scope, suppressor, laser), ammo refills in Gear and pawn shops, single-player streak rewards (T / STREAK).
+- **Character Creator** tab: woman/man, human/alien/creature, body type, skin incl. alien colors, hair/dreadlocks, face, eyes, clothes, accessories, traits (antennae, horns, ears, tail, wings, fins, spots), name, random, live preview, saved.
+- **Pets** tab: dog, cat, parrot, rabbit, fox, turtle, frog, bear cub, alien blob/dragon, star creature, robot pet. Adopt, follow, feed, play, level up, colors, accessories, call/send home, saved.
+- **Alien planet**: Xeno Prime, Crystal Wastes, Nebula Port, Glow Forest — glowing buildings, alien sky with ringed planet, alien plants/locals, hover traffic, minimap. Pink **O** portal in Centro goes there; portals link the alien districts and back to Earth.
+- **Hover cars** drive on roads AND fly: press **H** or HOVER to take off/land, altitude in HUD, fly over buildings, land before exiting. Buy in Garage; traffic flies on the alien planet and in 2099.
+- **Time travel**: Plataforma 9 time machine to **San Aurelio 1925** (classic cars), portal to **2099** (hover cars, glowing towers), portal home to today. Era missions listed in Pets tab; character, money, pets and progress carry through every era (rebirth tie-in).
+- Tests: `node tests/gangs.test.js`, `node tests/districts.test.js`, `node tests/weapons-creator-pets-world.test.js`.

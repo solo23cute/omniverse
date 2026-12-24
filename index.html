@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -49,21 +49,25 @@
       <button id="btnUse" class="tbtn use">USE</button>
       <button id="btnBrake" class="tbtn small">BRAKE</button>
       <button id="btnFire" class="tbtn fire">FIRE</button>
+      <button id="btnWheel" class="tbtn small wheel">GUNS</button>
+      <button id="btnStreak" class="tbtn small streak">STREAK</button>
+      <button id="btnHover" class="tbtn small hover">HOVER</button>
     </div>
   </div>
+  <div id="weaponWheel" class="hidden"></div>
 
   <!-- Title -->
   <div id="title">
     <div id="titleBox">
       <div id="logo">OMNIVERSE</div>
-      <div id="tag">Two sagas. Sixteen districts. Endless jobs.</div>
+      <div id="tag">San Aurelio, 1925, 2099 and an alien planet. Hover cars, pets, portals.</div>
       <p class="note">An original open-world sandbox built from scratch. It is inspired by classic crime-action games, but it shares no code, art, names, characters or maps with any commercial title. The San Aurelio manifest is built in: open the Codex tab in the menu to see the plan and what is built.</p>
       <div class="tbtns">
         <button id="btnContinue" class="btn primary big">Continue</button>
         <button id="btnNew" class="btn big">New Game</button>
       </div>
       <div id="oldNote" class="hidden">Your browser is too old to show the game controls. Install Chrome or another modern browser from the Play Store, then open this page again.</div>
-      <div id="titleHelp">Move: WASD / arrows or left stick &middot; Fire: F or FIRE &middot; Use: E or USE &middot; Run / Brake: Shift or Space / RUN, BRAKE &middot; Weapons: keys 1-5 &middot; Esc: menu</div>
+      <div id="titleHelp">Move: WASD / arrows or left stick &middot; Fire: F or FIRE &middot; Use: E or USE &middot; Run / Brake: Shift or Space / RUN, BRAKE &middot; Weapons: hold Tab for wheel, keys 1-9 slots, Q/R or mouse wheel cycle, T streak &middot; Esc: menu</div>
     </div>
   </div>
 
@@ -80,12 +84,12 @@
   </div>
 </div>
 
-<script src="js/data.js?v=9"></script>
+<script src="js/data.js?v=11"></script>
 <script src="js/gangs.js?v=1"></script>
-<script src="js/districts.js?v=1"></script>
+<script src="js/districts.js?v=2"></script>
 <script src="js/manifest.js?v=8"></script>
-<script src="js/engine.js?v=10"></script>
-<script src="js/game.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
+<script src="js/engine.js?v=12"></script>
+<script src="js/game.js?v=12"></script>
+<script src="js/ui.js?v=12"></script>
 </body>
 </html>

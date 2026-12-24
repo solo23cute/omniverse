@@ -101,7 +101,13 @@ var DISTRICTS = [
   { id: 'plataforma_9', name: 'Plataforma 9', gang: null, vibe: 'Offshore platform: work crews, cranes and secrets.',
     life: 'Crew rooms, canteen and clinic.', crime: 'Platform payroll and smuggled cargo.',
     mix: ['warehouse', 'office', 'diner', 'clinic', 'apartment', 'gym'],
-    hooks: ['Platform shift', 'Payroll heist', 'Alien signal teaser'] }
+    hooks: ['Platform shift', 'Payroll heist', 'Alien signal teaser'] },
+  { id:'xeno_prime', name:'Xeno Prime', gang:null, planet:true, vibe:'Alien capital: glowing towers, portal plaza, hover traffic.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
+  { id:'crystal_wastes', name:'Crystal Wastes', gang:null, planet:true, vibe:'Crystal fields and glowing alien plants.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
+  { id:'nebula_port', name:'Nebula Port', gang:null, planet:true, vibe:'Space port on a purple sea.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
+  { id:'glow_forest', name:'Glow Forest', gang:null, planet:true, vibe:'Bioluminescent forest city.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
+  { id:'san_aurelio_1925', name:'San Aurelio 1925', gang:null, era:'past', vibe:'A century ago: classic cars, family streets.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] },
+  { id:'san_aurelio_2099', name:'San Aurelio 2099', gang:null, era:'future', vibe:'Future city: hover cars, glowing towers.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] }
 ];
 
 function districtForMap(mapId) {
@@ -120,7 +126,10 @@ function buildingTypeFor(seed, mapId) {
   return mix[Math.abs(seed) % mix.length];
 }
 
-function buildingNameFor(seed, type) {
+var ALIEN_NAMES = ['Xeno Prime Tower','Nebula Nest','Crystal Dome Home','Glowshroom Market','Starlight Diner','Portal Plaza Suites','Void Clinic','Orbit Gym','Hover Garage','Comet Cantina'];
+function buildingNameFor(seed, type, mapId) {
+  var dd = mapId ? districtForMap(mapId) : null;
+  if (dd && dd.planet) return ALIEN_NAMES[Math.abs(Math.floor(seed/7)) % ALIEN_NAMES.length];
   var def = BUILDING_TYPES[type] || BUILDING_TYPES.home;
   return def.names[Math.abs(Math.floor(seed / 7)) % def.names.length];
 }

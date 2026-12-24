@@ -40,7 +40,7 @@ if (!window.requestAnimationFrame) {
   } catch (e) { /* ignore */ }
 })();
 
-var TABS = [['story', 'Story'], ['jobs', 'Jobs'], ['empire', 'Empire'], ['garage', 'Garage'], ['gear', 'Gear'], ['map', 'Maps'], ['editor', 'Editor'], ['codex', 'Codex'], ['settings', 'Settings']];
+var TABS = [['story', 'Story'], ['jobs', 'Jobs'], ['empire', 'Empire'], ['garage', 'Garage'], ['gear', 'Gear'], ['creator', 'Creator'], ['pets', 'Pets'], ['map', 'Maps'], ['editor', 'Editor'], ['codex', 'Codex'], ['settings', 'Settings']];
 /* San Aurelio manifest features that this game implements (Built) or partly implements */
 var FEATURE_STATUS = {
   F001: 'Partly', F006: 'Partly', F008: 'Partly', F012: 'Partly', F026: 'Built', F038: 'Partly', F043: 'Partly', F046: 'Built',
@@ -83,6 +83,10 @@ function loadSave() {
     for (k in d.settings) if (!o.settings || o.settings[k] === undefined) { o.settings = o.settings || {}; o.settings[k] = d.settings[k]; }
     for (k in d.weapons) if (!o.weapons || o.weapons[k] === undefined) { o.weapons = o.weapons || {}; o.weapons[k] = d.weapons[k]; }
     if (!o.outfit) o.outfit = d.outfit;
+    o.character = normalizeCharacter(o.character);
+    if (!o.pets || !o.pets.owned) o.pets = { owned: [], active: null };
+    if (!o.era) o.era = 'present'; if (!o.rebirths) o.rebirths = 0;
+    if (!o.weapons.custom) o.weapons.custom = {};
     if (!o.stats) o.stats = d.stats;
     if (!o.customMaps) o.customMaps = [];
     if (!o.garage) o.garage = {};
@@ -243,10 +247,13 @@ function bindInput() {
       if (screen === 'play' && !e.repeat) { if (menuOpen) closeMenu(); else openMenu(); }
       e.preventDefault(); return;
     }
+    if (c === 'Tab') { if (screen === 'play' && !menuOpen) showWeaponWheel(true); e.preventDefault(); return; }
     if (screen === 'play' && !menuOpen && !e.repeat) {
-      if (/^Digit[1-5]$/.test(c)) { switchWeapon(WEAPONS[parseInt(c.charAt(5), 10) - 1].id); e.preventDefault(); return; }
+      if (/^Digit[1-9]$/.test(c)) { switchWeaponCat(WEAPON_CATS[parseInt(c.charAt(5), 10) - 1].id); e.preventDefault(); return; }
       if (c === 'KeyQ') { cycleWeapon(1); e.preventDefault(); return; }
       if (c === 'KeyR') { cycleWeapon(-1); e.preventDefault(); return; }
+      if (c === 'KeyT') { useStreak(); e.preventDefault(); return; }
+      if (c === 'KeyH') { toggleHover(); e.preventDefault(); return; }
     }
   });
   document.addEventListener('keyup', function (e) {
@@ -255,7 +262,11 @@ function bindInput() {
     if (c === 'ShiftLeft' || c === 'ShiftRight') input.sprint = false;
     if (c === 'Space') { input.brake = false; input.sprint = false; }
     if (c === 'KeyF' || c === 'KeyJ') input.fire = false;
+    if (c === 'Tab') showWeaponWheel(false);
   });
+  document.addEventListener('wheel', function (e) {
+    if (screen === 'play' && !menuOpen) { cycleWeapon(e.deltaY > 0 ? 1 : -1); e.preventDefault(); }
+  }, { passive: false });
   window.addEventListener('blur', clearInputs);
 
   // mouse fire on the game canvas (desktop)
@@ -274,6 +285,9 @@ function bindInput() {
   addBtn(el.btnUse, function () { if (screen === 'play' && !menuOpen) doInteract(); }, null);
   addBtn(el.btnSprint, function () { input.sprint = true; }, function () { input.sprint = false; });
   addBtn(el.btnBrake, function () { input.brake = true; }, function () { input.brake = false; });
+  if (el.btnWheel) addBtn(el.btnWheel, function () { showWeaponWheel(!wheelOpen); }, null);
+  if (el.btnStreak) addBtn(el.btnStreak, function () { if (screen === 'play' && !menuOpen) useStreak(); }, null);
+  if (el.btnHover) addBtn(el.btnHover, function () { if (screen === 'play' && !menuOpen) toggleHover(); }, null);
 
   // joystick
   if (window.PointerEvent) {
@@ -332,8 +346,9 @@ function startGame(profile) {
   el.title.classList.add('hidden');
   el.menu.classList.add('hidden');
   el.hud.classList.remove('hidden');
+  syncCharacter();
   loadMap(save.map);
-  S.player.weapon = save.weapons.weapon;
+  S.player.weapon = save.weapons.weapon; syncCharacter();
   applyTouchSetting();
   applyQualityToCanvas();
   document.body.classList.remove('in-car');
@@ -389,7 +404,12 @@ function updateHUD() {
     el.stars.innerHTML = html;
   }
   var wd = weaponDef(P.weapon);
-  setTxt(el.weaponTxt, wd.name + (P.weapon === 'fists' ? '' : '  ·  ' + (save.weapons.ammo[P.weapon] || 0) + ' rounds'));
+  var _sr = streakReady();
+  setTxt(el.weaponTxt, wd.name + (weaponTint(P.weapon).id !== 'stock' ? ' (' + weaponTint(P.weapon).name + ')' : '') +
+    (wd.melee ? '' : '  ·  ' + (save.weapons.ammo[P.weapon] || 0) + ' rounds') +
+    '  ·  Streak ' + (S.streak || 0) + (_sr ? ' — T: ' + _sr.name : '') +
+    (P.veh && P.veh.def.hover ? '  ·  ' + ((P.veh.alt || 0) > 12 ? 'FLYING alt ' + Math.round(P.veh.alt) : 'Hover car: H / HOVER to fly') : '') +
+    (S.pet ? '  ·  Pet: ' + S.pet.pet.name : ''));
   setTxt(el.clock, S.clock);
   setTxt(el.district, S.world.name + ((typeof districtGangName === 'function') ? ' - ' + districtGangName(S.mapId) : ''));
   setTxt(el.weather, WEATHER_LABEL[S.weather] || '');
@@ -599,34 +619,91 @@ function swatchHtml(key, list) {
   return h;
 }
 
-function tabGear() {
-  var h = '', i, W, id, owned, ammo, wd, cost, missing;
-  h += '<div class="m-h">Weapons · ' + fmtMoney(save.money) + '</div>';
-  for (i = 0; i < WEAPONS.length; i++) {
-    wd = WEAPONS[i]; id = wd.id;
-    owned = save.weapons.owned.indexOf(id) >= 0;
-    if (id === 'fists') {
-      h += '<div class="m-row"><div class="m-main"><div class="m-title">Fists<span class="m-pill blue">Always ready</span></div><div class="m-sub">Melee · 16 damage</div></div><div class="m-acts">' + (save.weapons.weapon === 'fists' ? '<span class="m-pill green">Equipped</span>' : '<button class="btn small" data-act="equip" data-gun="fists">Equip</button>') + '</div></div>';
-      continue;
-    }
-    ammo = save.weapons.ammo[id] || 0;
-    if (owned) {
-      missing = wd.ammoMax - ammo; cost = Math.ceil(missing * (AMMO_PRICE[id] || 1));
-      h += '<div class="m-row"><div class="m-main"><div class="m-title">' + esc(wd.name) + '<span class="m-pill blue">' + ammo + ' / ' + wd.ammoMax + '</span></div><div class="m-sub">Damage ' + wd.dmg + ' · ' + (wd.auto ? 'automatic' : 'semi-auto') + '</div></div><div class="m-acts">' +
-        (save.weapons.weapon === id ? '<span class="m-pill green">Equipped</span>' : '<button class="btn small" data-act="equip" data-gun="' + id + '">Equip</button>') +
-        (missing > 0 ? '<button class="btn small" data-act="refill" data-gun="' + id + '"' + (save.money < cost ? ' disabled' : '') + '>Refill ' + fmtMoney(cost) + '</button>' : '') + '</div></div>';
-    } else {
-      for (var k = 0; k < GUN_SHOP.length; k++) {
-        if (GUN_SHOP[k].id === id) {
-          cost = GUN_SHOP[k].price;
-          h += '<div class="m-row"><div class="m-main"><div class="m-title">' + esc(wd.name) + '<span class="m-pill gold">' + fmtMoney(cost) + '</span></div><div class="m-sub">Damage ' + wd.dmg + ' · ' + wd.ammoMax + ' rounds included</div></div><div class="m-acts"><button class="btn small primary" data-act="buygun" data-gun="' + id + '"' + (save.money < cost ? ' disabled' : '') + '>Buy</button></div></div>';
-        }
-      }
+var wheelOpen = false;
+function showWeaponWheel(on) {
+  wheelOpen = !!on;
+  if (!el.weaponWheel) return;
+  if (!on) { el.weaponWheel.classList.add('hidden'); return; }
+  var h = '<h3>Weapon Wheel — tap a weapon</h3><div>Keys 1-9 pick a slot · Q/R cycle · T uses streak</div>', i, j;
+  for (i = 0; i < WEAPON_CATS.length; i++) {
+    var cat = WEAPON_CATS[i], list = weaponsInCat(cat.id), any = false;
+    for (j = 0; j < list.length; j++) if (save.weapons.owned.indexOf(list[j].id) >= 0) any = true;
+    if (!any) continue;
+    h += '<div class="ww-cat">' + cat.key + ' · ' + cat.name + '</div>';
+    for (j = 0; j < list.length; j++) {
+      var w = list[j];
+      if (save.weapons.owned.indexOf(w.id) < 0) continue;
+      h += '<button data-wheel="' + w.id + '"' + (save.weapons.weapon === w.id ? ' class="on"' : '') + '>' +
+        esc(w.name) + (w.melee ? '' : ' · ' + (save.weapons.ammo[w.id] || 0)) + '</button>';
     }
   }
+  el.weaponWheel.innerHTML = h;
+  el.weaponWheel.classList.remove('hidden');
+  var btns = el.weaponWheel.querySelectorAll('button');
+  for (i = 0; i < btns.length; i++) (function (b) {
+    b.addEventListener('click', function () { switchWeapon(b.getAttribute('data-wheel')); showWeaponWheel(false); saveGame(); });
+  })(btns[i]);
+}
+function tabGear() {
+  var h = '', i, j, id, owned, ammo, wd, cost, missing, cur = weaponStats(save.weapons.weapon), cust = weaponCustom(save.weapons.weapon);
+  h += '<div class="m-h">Weapons (' + WEAPONS.length + ') · ' + fmtMoney(save.money) + '</div>';
+  h += '<div class="m-note">Hold Tab or tap GUNS for the weapon wheel. Keys 1-9 = slots. Pawn shops refill your current weapon for $60.</div>';
+  for (i = 0; i < WEAPON_CATS.length; i++) {
+    var cat = WEAPON_CATS[i], list = weaponsInCat(cat.id);
+    h += '<div class="m-h">' + cat.key + ' · ' + cat.name + '</div>';
+    for (j = 0; j < list.length; j++) {
+      wd = weaponStats(list[j].id); id = wd.id;
+      owned = save.weapons.owned.indexOf(id) >= 0;
+      ammo = save.weapons.ammo[id] || 0;
+      h += '<div class="m-row"><div class="m-main"><div class="m-title">' + esc(wd.name) +
+        (owned && !wd.melee ? '<span class="m-pill blue">' + ammo + ' / ' + wd.ammoMax + '</span>' : '') +
+        (!owned && wd.price ? '<span class="m-pill gold">' + fmtMoney(wd.price) + '</span>' : '') +
+        '</div><div class="m-sub">' + esc(wd.desc || '') + ' Damage ' + wd.dmg +
+        (wd.melee ? ' · melee' : wd.auto ? ' · automatic' : wd.burst ? ' · burst' : ' · semi-auto') +
+        (wd.blast ? ' · explodes' : '') + (wd.stun ? ' · stuns' : '') + (wd.quiet ? ' · quiet' : '') +
+        '</div></div><div class="m-acts">';
+      if (owned) {
+        h += (save.weapons.weapon === id ? '<span class="m-pill green">Equipped</span>' :
+          '<button class="btn small" data-act="equip" data-gun="' + id + '">Equip</button>');
+        if (!wd.melee && ammo < wd.ammoMax) {
+          missing = wd.ammoMax - ammo; cost = Math.ceil(missing * (AMMO_PRICE[id] || 1));
+          h += '<button class="btn small" data-act="refill" data-gun="' + id + '"' + (save.money < cost ? ' disabled' : '') + '>Refill ' + fmtMoney(cost) + '</button>';
+        }
+      } else if (wd.price) {
+        h += '<button class="btn small primary" data-act="buygun" data-gun="' + id + '"' + (save.money < wd.price ? ' disabled' : '') + '>Buy</button>';
+      }
+      h += '</div></div>';
+    }
+  }
+  /* Custom shop for equipped weapon: camos/tints + attachments */
+  h += '<div class="m-h">Custom shop — ' + esc(cur.name) + '</div>';
+  h += '<div class="m-note">Camo / tint (tracer color):</div><div>';
+  for (i = 0; i < WEAPON_TINTS.length; i++) {
+    var t = WEAPON_TINTS[i], on = cust.tint === t.id;
+    h += '<button class="btn small' + (on ? ' good' : '') + '" data-act="tint" data-val="' + t.id + '"' +
+      (!on && save.money < t.price ? ' disabled' : '') + '>' + esc(t.name) + (on ? ' ✓' : t.price ? ' ' + fmtMoney(t.price) : '') + '</button> ';
+  }
+  h += '</div><div class="m-note">Attachments & upgrades:</div>';
+  for (i = 0; i < WEAPON_UPGRADES.length; i++) {
+    var u = WEAPON_UPGRADES[i], lvl = cust.up[u.id] || 0;
+    cost = Math.round(u.base * (lvl + 1) * (1 + (cur.price || 1000) / 20000));
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">' + esc(u.name) +
+      '<span class="m-pill blue">Lv ' + lvl + '/' + u.max + '</span></div><div class="m-sub">' + esc(u.desc) +
+      '</div></div><div class="m-acts">' +
+      (lvl >= u.max ? '<span class="m-pill green">Max</span>' :
+        '<button class="btn small primary" data-act="upgrade" data-val="' + u.id + '"' + (save.money < cost ? ' disabled' : '') + '>Buy ' + fmtMoney(cost) + '</button>') +
+      '</div></div>';
+  }
+  h += '<div class="m-h">Streak rewards · ' + (S.streak || 0) + ' defeats</div>';
+  for (i = 0; i < STREAKS.length; i++) {
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">' + esc(STREAKS[i].name) +
+      '<span class="m-pill ' + ((S.streak || 0) >= STREAKS[i].need ? 'green' : 'blue') + '">' + STREAKS[i].need + ' defeats</span></div>' +
+      '<div class="m-sub">' + esc(STREAKS[i].desc) + '</div></div></div>';
+  }
+  h += '<div class="m-note">Press T or tap STREAK to use the best ready reward.</div>';
   h += '<div class="m-h">Body armor</div>';
   h += '<div class="m-row"><div class="m-main"><div class="m-title">Armor<span class="m-pill blue">' + Math.floor(S.player.armor) + ' / 100</span></div><div class="m-sub">Absorbs part of every hit. +50 armor.</div></div><div class="m-acts"><button class="btn small primary" data-act="armor"' + (save.money < ARMOR_PRICE || S.player.armor >= 100 ? ' disabled' : '') + '>Buy ' + fmtMoney(ARMOR_PRICE) + '</button></div></div>';
-  h += '<div class="m-note">Keys: 1-5 pick a weapon · Q / R cycle weapons · F or J fires · E uses.</div>';
+  h += '<div class="m-note">Keys: Tab weapon wheel · 1-9 slots · Q / R cycle · F or J fires · T streak · E uses.</div>';
   return h;
 }
 
@@ -772,7 +849,7 @@ function tabSettings() {
     '<button class="btn small good" data-act="save">Save now</button>' +
     '<button class="btn small ' + (resetArmed ? 'danger' : '') + '" data-act="reset">' + (resetArmed ? 'Tap again to erase' : 'Erase progress') + '</button></div></div>';
   h += '<div class="m-h">How to play</div><div class="m-note">' +
-    'Keyboard: WASD or arrows move · F or J fires · E uses (enter car, start mission, collect) · Shift runs · Space is handbrake in a car, run on foot · keys 1-5 pick weapons · Q / R cycle weapons · Esc opens this menu.<br>' +
+    'Keyboard: WASD or arrows move · F or J fires · E uses (enter car, start mission, collect) · Shift runs · Space is handbrake in a car, run on foot · Tab wheel, keys 1-9 slots, T streak · Q / R cycle weapons · H hover fly/land in a hover car · Pink O portal = time/space travel · Esc opens this menu.<br>' +
     'Touch: left stick moves · FIRE shoots · USE does actions · RUN sprints on foot · BRAKE is the handbrake in a car. When you hold FIRE near an enemy, shots aim at them for you.<br>' +
     'Stars are your wanted level (up to seven): police chase you, and you lose them by staying away until the stars fade. Seven stars is the highest alert: a full manhunt. A respray at the purple P marker clears them for $200. The green S marker is your safehouse: it heals you and saves the game. Letter markers are your businesses.<br>' +
     'The cyan letter marker starts the next OMNIVERSE mission. The amber letter marker starts the next Salt Ledger chapter. Jobs and heists are on the Jobs tab and can be replayed forever. The Codex tab shows the San Aurelio manifest and what is built.<br>' +
@@ -781,6 +858,76 @@ function tabSettings() {
   return h;
 }
 
+
+function choiceRow(label, key, opts) {
+  var h = '<div class="m-row"><div class="m-main"><div class="m-title">' + label + '</div><div>';
+  for (var i = 0; i < opts.length; i++) {
+    var on = save.character[key] === opts[i][0];
+    h += '<button class="btn small' + (on ? ' good' : '') + '" data-act="char" data-key="' + key + '" data-val="' + opts[i][0] + '" style="margin:0 6px 6px 0">' + opts[i][1] + '</button>';
+  }
+  return h + '</div></div></div>';
+}
+function colorRow(label, key, list) {
+  var h = '<div class="m-row"><div class="m-main"><div class="m-title">' + label + '</div><div>';
+  for (var i = 0; i < list.length; i++) {
+    var on = save.character[key] === list[i];
+    h += '<button data-act="charcolor" data-key="' + key + '" data-val="' + list[i] + '" style="width:30px;height:30px;margin:0 6px 6px 0;border-radius:8px;background:' + list[i] + ';border:2px solid ' + (on ? '#ffd23f' : 'rgba(255,255,255,.25)') + ';cursor:pointer;padding:0"></button>';
+  }
+  return h + '</div></div></div>';
+}
+function tabCreator() {
+  var c = save.character, h = '<div class="m-h">Character Creator</div>';
+  h += '<div class="m-note">Woman or man, human, alien or creature. Everything saves and shows in game.</div>';
+  h += '<div style="text-align:center"><canvas id="charPrev" width="220" height="300" style="background:#141a26;border-radius:14px"></canvas></div>';
+  h += '<div class="m-row"><div class="m-main"><div class="m-title">Name</div><input id="charName" value="' + esc(c.name) + '" maxlength="18" style="font-size:18px;padding:8px;border-radius:8px;width:90%"></div>' +
+    '<div class="m-acts"><button class="btn small good" data-act="charname">Save name</button><button class="btn small" data-act="charrandom">Random</button></div></div>';
+  h += choiceRow('Who are you?', 'gender', CHARACTER_OPTIONS.gender);
+  h += choiceRow('Species', 'species', CHARACTER_OPTIONS.species);
+  h += choiceRow('Body type', 'body', CHARACTER_OPTIONS.body);
+  h += choiceRow('Hair', 'hairStyle', CHARACTER_OPTIONS.hairStyle);
+  h += choiceRow('Face', 'face', CHARACTER_OPTIONS.face);
+  h += choiceRow('Eyes', 'eyes', CHARACTER_OPTIONS.eyes);
+  h += choiceRow('Top', 'top', CHARACTER_OPTIONS.top);
+  h += choiceRow('Bottoms', 'bottom', CHARACTER_OPTIONS.bottom);
+  h += choiceRow('Accessory', 'accessory', CHARACTER_OPTIONS.accessory);
+  h += choiceRow('Alien / creature trait', 'trait', CHARACTER_OPTIONS.trait);
+  h += colorRow('Skin (human + alien colors)', 'skin', CHARACTER_COLORS.skin);
+  h += colorRow('Hair color', 'hairColor', CHARACTER_COLORS.hair);
+  h += colorRow('Eye color', 'eyeColor', CHARACTER_COLORS.eyes);
+  h += colorRow('Top color', 'topColor', CHARACTER_COLORS.top);
+  h += colorRow('Bottom color', 'bottomColor', CHARACTER_COLORS.bottom);
+  h += colorRow('Shoes', 'shoes', CHARACTER_COLORS.shoes);
+  h += colorRow('Accessory color', 'accessoryColor', CHARACTER_COLORS.accessory);
+  return h;
+}
+function tabPets() {
+  var ps = normalizePets(), h = '<div class="m-h">Pets</div>';
+  h += '<div class="m-note">Adopt a pet. It follows you everywhere, even through portals. Feed and play to level up. Home: your safehouse.</div>';
+  var i, p, t;
+  for (i = 0; i < ps.owned.length; i++) {
+    p = ps.owned[i]; t = petType(p.type);
+    h += '<div class="m-card"><div class="m-ic">' + (t ? t.icon : '?') + '</div><div class="m-main"><div class="m-title">' + esc(p.name) +
+      '<span class="m-pill blue">Lv ' + p.level + '</span>' + (ps.active === p.uid ? '<span class="m-pill green">With you</span>' : '') +
+      '</div><div class="m-sub">' + (t ? t.name : p.type) + ' · Hunger ' + Math.round(p.hunger) + ' · Happy ' + Math.round(p.happy) + ' · Home: ' + esc(p.home || 'Safehouse') + '</div><div>';
+    for (var ci = 0; ci < PET_COLORS.length; ci++) h += '<button data-act="petcolor" data-id="' + p.uid + '" data-val="' + PET_COLORS[ci] + '" style="width:24px;height:24px;margin:0 4px 4px 0;border-radius:7px;background:' + PET_COLORS[ci] + ';border:2px solid ' + (p.color === PET_COLORS[ci] ? '#ffd23f' : 'rgba(255,255,255,.25)') + ';cursor:pointer;padding:0"></button>';
+    h += '</div><div>';
+    for (var ai = 0; ai < PET_ACCESSORIES.length; ai++) h += '<button class="btn small' + (p.accessory === PET_ACCESSORIES[ai][0] ? ' good' : '') + '" data-act="petacc" data-id="' + p.uid + '" data-val="' + PET_ACCESSORIES[ai][0] + '" style="margin:0 4px 4px 0">' + PET_ACCESSORIES[ai][1] + '</button>';
+    h += '</div></div><div class="m-acts">' +
+      '<button class="btn small good" data-act="petactive" data-id="' + p.uid + '">Call</button>' +
+      '<button class="btn small" data-act="petfeed" data-id="' + p.uid + '">Feed $10</button>' +
+      '<button class="btn small" data-act="petplay" data-id="' + p.uid + '">Play</button>' +
+      '<button class="btn small" data-act="pethome" data-id="' + p.uid + '">Send home</button></div></div>';
+  }
+  h += '<div class="m-h">Adopt</div>';
+  for (i = 0; i < PET_TYPES.length; i++) {
+    t = PET_TYPES[i];
+    h += '<div class="m-row"><div class="m-main"><div class="m-title">' + t.icon + ' ' + t.name + '<span class="m-pill gold">' + fmtMoney(t.price) + '</span></div><div class="m-sub">' + t.desc + '</div></div>' +
+      '<div class="m-acts"><button class="btn small primary" data-act="adoptpet" data-val="' + t.id + '"' + (save.money < t.price ? ' disabled' : '') + '>Adopt</button></div></div>';
+  }
+  h += '<div class="m-h">Time &amp; space</div><div class="m-note">Era: <b>' + esc(save.era || 'present') + '</b> · Rebirths: ' + (save.rebirths || 0) + '. Portals: Centro to alien planet, Plataforma 9 time machine to 1925, then 2099, then home. Rebirth: your life, money, pets and character carry through every era.</div>';
+  for (i = 0; i < ERA_MISSIONS.length; i++) h += '<div class="m-row"><div class="m-main"><div class="m-title">' + ERA_MISSIONS[i].name + '</div><div class="m-sub">' + ERA_MISSIONS[i].desc + '</div></div></div>';
+  return h;
+}
 function renderMenu(tab) {
   var h = '';
   if (tab === 'story') h = tabStory();
@@ -788,6 +935,8 @@ function renderMenu(tab) {
   else if (tab === 'empire') h = tabEmpire();
   else if (tab === 'garage') h = tabGarage();
   else if (tab === 'gear') h = tabGear();
+  else if (tab === 'creator') h = tabCreator();
+  else if (tab === 'pets') h = tabPets();
   else if (tab === 'map') h = tabMap();
   else if (tab === 'editor') h = tabEditor();
   else if (tab === 'codex') h = tabCodex();
@@ -795,6 +944,7 @@ function renderMenu(tab) {
   el.menuBody.innerHTML = h;
   el.menuBody.scrollTop = 0;
   if (tab === 'editor') bindEditor();
+  if (tab === 'creator') { var cp = $('charPrev'); if (cp && typeof drawCharacterPreview === 'function') drawCharacterPreview(cp, save.character); }
 }
 
 function handleMenuAction(act, t) {
@@ -826,6 +976,24 @@ function handleMenuAction(act, t) {
     renderMenu(menuTab); return;
   }
   if (act === 'armor') { buyArmor(); renderMenu('gear'); return; }
+  if (act === 'char' || act === 'charcolor') { save.character[t.getAttribute('data-key')] = t.getAttribute('data-val'); syncCharacter(); saveGame(); renderMenu('creator'); return; }
+  if (act === 'charname') { var cn = $('charName'); if (cn && cn.value.trim()) save.character.name = cn.value.trim().slice(0, 18); syncCharacter(); saveGame(); toast('Name saved: ' + save.character.name, 'good'); renderMenu('creator'); return; }
+  if (act === 'charrandom') { save.character = randomCharacter(); syncCharacter(); saveGame(); renderMenu('creator'); return; }
+  if (act === 'adoptpet') { adoptPet(t.getAttribute('data-val')); renderMenu('pets'); return; }
+  if (act === 'petfeed') { normalizePets().active = t.getAttribute('data-id'); spawnPetEntity(); feedPet(); renderMenu('pets'); return; }
+  if (act === 'petplay') { normalizePets().active = t.getAttribute('data-id'); spawnPetEntity(); playPet(); renderMenu('pets'); return; }
+  if (act === 'petactive' || act === 'pethome' || act === 'petcolor' || act === 'petacc') {
+    var ps2 = normalizePets();
+    for (k = 0; k < ps2.owned.length; k++) if (ps2.owned[k].uid === t.getAttribute('data-id')) {
+      if (act === 'petactive') { ps2.active = ps2.owned[k].uid; spawnPetEntity(); toast(ps2.owned[k].name + ' is with you.', 'good'); }
+      if (act === 'pethome') { if (ps2.active === ps2.owned[k].uid) ps2.active = null; S.pet = null; toast(ps2.owned[k].name + ' went home to the safehouse.', 'good'); }
+      if (act === 'petcolor') ps2.owned[k].color = t.getAttribute('data-val');
+      if (act === 'petacc') ps2.owned[k].accessory = t.getAttribute('data-val');
+    }
+    saveGame(); renderMenu('pets'); return;
+  }
+  if (act === 'tint') { buyTint(t.getAttribute('data-val')); renderMenu('gear'); return; }
+  if (act === 'upgrade') { buyUpgrade(t.getAttribute('data-val')); renderMenu('gear'); return; }
   if (act === 'save') { saveGame(); toast('Game saved.', 'good'); sfx('cash'); return; }
   if (act === 'reset') {
     if (!resetArmed) { resetArmed = true; renderMenu('settings'); setTimeout(function () { if (resetArmed) { resetArmed = false; if (menuOpen && menuTab === 'settings') renderMenu('settings'); } }, 3500); return; }
@@ -952,19 +1120,39 @@ function buyGun(id) {
   if (save.money < price) { toast('Not enough money.', 'bad'); return; }
   save.money -= price;
   save.weapons.owned.push(id);
-  save.weapons.ammo[id] = wd.ammoMax;
+  save.weapons.ammo[id] = weaponAmmoMax(id);
   save.weapons.weapon = id; S.player.weapon = id;
-  toast('Bought the ' + wd.name + ' with ' + wd.ammoMax + ' rounds. Equipped.', 'good');
+  toast('Bought the ' + wd.name + (wd.melee ? '. Equipped.' : ' with ' + weaponAmmoMax(id) + ' rounds. Equipped.'), 'good');
   sfx('cash'); saveGame();
 }
 function refillAmmo(id) {
-  var wd = weaponDef(id), ammo = save.weapons.ammo[id] || 0, missing = wd.ammoMax - ammo;
+  var wd = weaponStats(id), ammo = save.weapons.ammo[id] || 0, missing = wd.ammoMax - ammo;
   if (missing <= 0) { toast('Ammo is already full.', ''); return; }
   var cost = Math.ceil(missing * (AMMO_PRICE[id] || 1));
   if (save.money < cost) { toast('Not enough money.', 'bad'); return; }
-  save.money -= cost; save.weapons.ammo[id] = wd.ammoMax;
+  save.money -= cost; save.weapons.ammo[id] = weaponAmmoMax(id);
   toast('Refilled the ' + wd.name + ' for ' + fmtMoney(cost) + '.', 'good');
   sfx('cash'); saveGame();
+}
+function buyTint(tintId) {
+  var id = save.weapons.weapon, t = null, i;
+  for (i = 0; i < WEAPON_TINTS.length; i++) if (WEAPON_TINTS[i].id === tintId) t = WEAPON_TINTS[i];
+  if (!t) return;
+  var cust = weaponCustom(id);
+  if (cust.tint === tintId) return;
+  if (save.money < t.price) { toast('Not enough money for ' + t.name + '.', 'bad'); return; }
+  save.money -= t.price; cust.tint = tintId;
+  toast(weaponDef(id).name + ' camo: ' + t.name + '.', 'good'); sfx('cash'); saveGame();
+}
+function buyUpgrade(upId) {
+  var id = save.weapons.weapon, u = null, i, cust = weaponCustom(id), lvl = cust.up[upId] || 0;
+  for (i = 0; i < WEAPON_UPGRADES.length; i++) if (WEAPON_UPGRADES[i].id === upId) u = WEAPON_UPGRADES[i];
+  if (!u || lvl >= u.max) return;
+  var cost = Math.round(u.base * (lvl + 1) * (1 + (weaponDef(id).price || 1000) / 20000));
+  if (save.money < cost) { toast('Not enough money.', 'bad'); return; }
+  save.money -= cost; cust.up[upId] = lvl + 1;
+  if (upId === 'mag' || upId === 'extmag') save.weapons.ammo[id] = weaponAmmoMax(id);
+  toast(weaponDef(id).name + ' ' + u.name + ' level ' + (lvl + 1) + '.', 'good'); sfx('cash'); saveGame();
 }
 function buyArmor() {
   var P = S.player;
@@ -1037,6 +1225,7 @@ function boot() {
   el.hud = $('hud'); el.toasts = $('toasts'); el.prompt = $('prompt'); el.btnPause = $('btnPause');
   el.touch = $('touch'); el.joyZone = $('joyZone'); el.joyBase = $('joyBase'); el.joyKnob = $('joyKnob');
   el.btnFire = $('btnFire'); el.btnUse = $('btnUse'); el.btnSprint = $('btnSprint'); el.btnBrake = $('btnBrake');
+  el.btnWheel = $('btnWheel'); el.btnStreak = $('btnStreak'); el.btnHover = $('btnHover'); el.weaponWheel = $('weaponWheel');
   el.title = $('title'); el.btnContinue = $('btnContinue'); el.btnNew = $('btnNew');
   el.menu = $('menu'); el.menuTabs = $('menuTabs'); el.menuBody = $('menuBody'); el.menuResume = $('menuResume');
 
