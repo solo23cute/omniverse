@@ -29,6 +29,164 @@ function ipos(at) {
   return { x: ix * W.B, y: iy * W.B };
 }
 function weaponDef(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i]; return WEAPONS[0]; }
+function weaponCustom(id) {
+  if (!save.weapons.custom) save.weapons.custom = {};
+  if (!save.weapons.custom[id]) save.weapons.custom[id] = { tint: 'stock', up: {} };
+  if (!save.weapons.custom[id].up) save.weapons.custom[id].up = {};
+  return save.weapons.custom[id];
+}
+function weaponTint(id) {
+  var c = (save && save.weapons.custom && save.weapons.custom[id]) ? save.weapons.custom[id].tint : 'stock';
+  for (var i = 0; i < WEAPON_TINTS.length; i++) if (WEAPON_TINTS[i].id === c) return WEAPON_TINTS[i];
+  return WEAPON_TINTS[0];
+}
+/* Effective stats with custom upgrades/attachments + tint/camo. */
+function weaponStats(id) {
+  var w = weaponDef(id), c = weaponCustom(id), up = c.up, out = {}, k;
+  for (k in w) out[k] = w[k];
+  out.dmg = Math.round(w.dmg * (1 + 0.12 * (up.dmg || 0)));
+  out.rate = w.rate * Math.pow(0.9, up.rate || 0);
+  out.ammoMax = Math.round((w.ammoMax || 0) * (1 + 0.25 * (up.mag || 0)) * (1 + 0.4 * (up.extmag || 0)));
+  if (out.spread) out.spread = w.spread * Math.pow(0.75, up.grip || 0) * Math.pow(0.8, up.scope || 0);
+  if (out.range) out.range = Math.round(w.range * (1 + 0.15 * (up.scope || 0)));
+  if (up.suppressor) out.quiet = true;
+  var t = weaponTint(id);
+  if (t.color) out.color = t.color;
+  out.tintName = t.name;
+  return out;
+}
+function weaponAmmoMax(id) { return weaponStats(id).ammoMax; }
+function weaponsInCat(cat) { return WEAPONS.filter(function (w) { return w.cat === cat; }); }
+function switchWeaponCat(cat) {
+  var list = weaponsInCat(cat), i, owned = save.weapons.owned;
+  var cur = owned.indexOf(save.weapons.weapon) >= 0 && weaponDef(save.weapons.weapon).cat === cat;
+  var start = 0;
+  if (cur) { for (i = 0; i < list.length; i++) if (list[i].id === save.weapons.weapon) start = i + 1; }
+  for (i = 0; i < list.length; i++) {
+    var w = list[(start + i) % list.length];
+    if (w.id === 'fists' || (owned.indexOf(w.id) >= 0 && (save.weapons.ammo[w.id] || 0) > 0)) { switchWeapon(w.id); return w.id; }
+  }
+  toast('No ' + cat + ' weapon with ammo. Buy one in Gear.', 'bad');
+  return null;
+}
+/* Streak rewards: count defeats since death; T uses best ready. */
+function streakReady() {
+  var n = (S && S.streak) || 0, best = null, i;
+  for (i = 0; i < STREAKS.length; i++) if (n >= STREAKS[i].need) best = STREAKS[i];
+  return best;
+}
+function useStreak() {
+  var P = S.player, r = streakReady(), i, e;
+  if (!r) { toast('Streak: ' + ((S && S.streak) || 0) + ' defeats. Next reward at ' + STREAKS[0].need + '.', ''); return false; }
+  S.streak = 0;
+  if (r.id === 'supply') {
+    var id = P.weapon === 'fists' ? 'pistol' : P.weapon;
+    save.weapons.ammo[id] = weaponAmmoMax(id); save.money += 250; save.stats.earned += 250;
+    toast('Supply Drop: full ' + weaponDef(id).name + ' ammo + $250.', 'gold');
+  } else if (r.id === 'armor') {
+    P.armor = 100; P.hp = P.maxhp; toast('Armor Drop: full armor and health.', 'gold');
+  } else if (r.id === 'support') {
+    toast('Street Support!', 'gold');
+    for (i = S.enemies.length - 1; i >= 0; i--) { e = S.enemies[i]; if (!e.dead && dist(e.x, e.y, P.x, P.y) < 420) { e.stunT = 4; e.hp -= 45; e.hitT = 0.2; if (e.hp <= 0) killEnemy(e, true); } }
+    burst(P.x, P.y, '#ffd23f', 24, 260, 4);
+  } else {
+    toast('Air Strike!', 'gold'); S.cam.shake = Math.max(S.cam.shake, 10);
+    var targets = S.enemies.filter(function (x) { return !x.dead && dist(x.x, x.y, P.x, P.y) < 900; }).slice(0, 5);
+    if (!targets.length) explodeAt(P.x + Math.cos(P.angle) * 320, P.y + Math.sin(P.angle) * 320, 150, 110, 'p');
+    targets.forEach(function (x) { explodeAt(x.x, x.y, 140, 110, 'p'); });
+  }
+  sfx('win'); saveGame(); return true;
+}
+function normalizeCharacter(c) {
+  var d = defaultCharacter(), out = {}, k;
+  c = c || {};
+  for (k in d) out[k] = (c[k] === undefined || c[k] === null || c[k] === '') ? d[k] : c[k];
+  return out;
+}
+function syncCharacter() {
+  save.character = normalizeCharacter(save.character);
+  var c = save.character;
+  save.outfit = { shirt: c.topColor, pants: c.bottomColor, skin: c.skin };
+  if (S && S.player) { S.player.look = c; S.player.outfit = save.outfit; }
+  return c;
+}
+function randomCharacter() {
+  var c = defaultCharacter(), k, list;
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  for (k in CHARACTER_OPTIONS) c[k] = pick(CHARACTER_OPTIONS[k])[0];
+  c.skin = pick(CHARACTER_COLORS.skin); c.hairColor = pick(CHARACTER_COLORS.hair);
+  c.eyeColor = pick(CHARACTER_COLORS.eyes); c.topColor = pick(CHARACTER_COLORS.top);
+  c.bottomColor = pick(CHARACTER_COLORS.bottom); c.shoes = pick(CHARACTER_COLORS.shoes);
+  c.accessoryColor = pick(CHARACTER_COLORS.accessory);
+  if (c.species === 'human' && Math.random() < 0.7) c.trait = 'none';
+  if (c.species !== 'human' && c.trait === 'none') c.trait = pick(['antenna', 'horns', 'ears', 'tail', 'wings', 'fins', 'spots']);
+  return c;
+}
+function normalizePets() {
+  if (!save.pets || !save.pets.owned) save.pets = { owned: [], active: null };
+  return save.pets;
+}
+function activePet() {
+  var ps = normalizePets(), i;
+  for (i = 0; i < ps.owned.length; i++) if (ps.owned[i].uid === ps.active) return ps.owned[i];
+  return null;
+}
+function adoptPet(typeId, name) {
+  var t = petType(typeId), ps = normalizePets();
+  if (save.money < t.price) { toast('Not enough money to adopt a ' + t.name + '.', 'bad'); return null; }
+  save.money -= t.price;
+  var pet = { uid: 'pet' + Date.now() + Math.floor(Math.random() * 9999), type: t.id,
+    name: name || t.name, color: PET_COLORS[ps.owned.length % PET_COLORS.length],
+    accent: '#ffd23f', accessory: 'collar', hunger: 80, happy: 80, level: 1, xp: 0, home: false };
+  ps.owned.push(pet); ps.active = pet.uid;
+  spawnPetEntity();
+  toast('Adopted ' + pet.name + ' the ' + t.name + '! Feed and play in the Pets tab.', 'good');
+  sfx('win'); saveGame(); return pet;
+}
+function spawnPetEntity() {
+  if (!S) return;
+  var pet = activePet();
+  if (!pet || pet.home) { S.pet = null; return; }
+  var P = S.player;
+  S.pet = { x: P.x - 34, y: P.y + 20, angle: 0, walk: 0, moving: false, uid: pet.uid };
+}
+function feedPet() {
+  var pet = activePet();
+  if (!pet) { toast('No pet with you. Adopt one in the Pets tab.', 'bad'); return; }
+  if (save.money < 10) { toast('Pet food is $10.', 'bad'); return; }
+  save.money -= 10; pet.hunger = Math.min(100, pet.hunger + 35); pet.happy = Math.min(100, pet.happy + 8);
+  pet.xp += 4; if (pet.xp >= pet.level * 30) { pet.level++; pet.xp = 0; toast(pet.name + ' leveled up to ' + pet.level + '!', 'gold'); }
+  toast('Fed ' + pet.name + '. Hunger ' + Math.round(pet.hunger) + '%.', 'good'); sfx('cash'); saveGame();
+}
+function playPet() {
+  var pet = activePet();
+  if (!pet) { toast('No pet with you.', 'bad'); return; }
+  pet.happy = Math.min(100, pet.happy + 25); pet.hunger = Math.max(0, pet.hunger - 5); pet.xp += 6;
+  if (pet.xp >= pet.level * 30) { pet.level++; pet.xp = 0; toast(pet.name + ' leveled up to ' + pet.level + '!', 'gold'); }
+  else toast('Played with ' + pet.name + '. Happy ' + Math.round(pet.happy) + '%!', 'good');
+  if (S.pet) burst(S.pet.x, S.pet.y, '#ff8ad7', 10, 110, 3);
+  sfx('pickup'); saveGame();
+}
+function updatePet(dt) {
+  var pet = activePet();
+  if (!pet || pet.home) { S.pet = null; return; }
+  if (!S.pet || S.pet.uid !== pet.uid) spawnPetEntity();
+  if (!S.pet) return;
+  pet.hunger = Math.max(0, pet.hunger - dt * 0.12);
+  pet.happy = Math.max(0, pet.happy - dt * 0.06);
+  var P = S.player, e = S.pet, t = petType(pet.type);
+  var tx = P.x - Math.cos(P.angle) * 38, ty = P.y - Math.sin(P.angle) * 38;
+  var d = dist(e.x, e.y, tx, ty);
+  if (d > 700 || (P.veh && d > 260)) { e.x = tx; e.y = ty; return; }
+  e.moving = d > 14;
+  if (e.moving) {
+    var spd = Math.min(t.speed + (P.veh ? 260 : 0) + pet.level * 4, 120 + d * 1.6);
+    e.x += (tx - e.x) / d * spd * dt; e.y += (ty - e.y) / d * spd * dt;
+    e.angle = Math.atan2(ty - e.y, tx - e.x);
+    e.walk = (e.walk || 0) + dt * (t.hop ? 16 : 12);
+    if (!t.fly && !S.inside) resolveCircle(e, 8, S.world);
+  }
+}
 function normCustom(m) {
   return {
     id: m.id, name: m.name || 'Custom map', theme: THEMES[m.theme] ? m.theme : 'solara',
@@ -65,7 +223,7 @@ function makeVehicle(type, x, y, angle) {
     type: type, def: D, x: x, y: y, angle: angle || 0, vx: 0, vy: 0, spd: 0,
     r: Math.max(D.w, D.h) * 0.42, hp: D.hp, maxhp: D.hp,
     color: D.cop ? '#eef1f5' : C, ai: null, parked: true, dead: false, deadT: 0,
-    mission: false, cop: !!D.cop, crash: 0, fireT: 0, deployed: false, stuckT: 0, unstuck: 0
+    mission: false, cop: !!D.cop, crash: 0, fireT: 0, deployed: false, stuckT: 0, unstuck: 0, alt: 0, hoverMode: false
   };
 }
 
@@ -121,9 +279,12 @@ function spawnTrafficCar(minD, maxD) {
     dp = dist(x, y, P.x, P.y);
     if (dp < minD || dp > maxD) continue;
     if (!spotFree(x, y, 30)) continue;
-    var type = randPick(['sedan', 'sedan', 'sedan', 'sedan', 'suv', 'suv', 'muscle', 'sports', 'bike', 'truck']);
+    var def2 = W.def || {};
+    var type = (def2.planet || def2.era === 'future') ? randPick(['hover','hover','hover','sports','suv'])
+      : def2.era === 'past' ? randPick(['classic','classic','classic','sedan'])
+      : randPick(['sedan', 'sedan', 'sedan', 'sedan', 'suv', 'suv', 'muscle', 'sports', 'bike', 'truck']);
     var v = makeVehicle(type, x, y, Math.atan2(dy, dx));
-    v.parked = false;
+    v.parked = false; if (type === 'hover') { v.hoverMode = true; v.alt = 70; }
     v.ai = { traffic: true, from: [ix, iy], to: [jx, jy], t: 0, len: B, dx: dx, dy: dy, angle: Math.atan2(dy, dx), lane: lane, base: 64 + Math.random() * 56, cur: 40 };
     v.hp = v.maxhp = 90;
     S.vehicles.push(v);
@@ -187,7 +348,10 @@ function spawnFreeCar(minD, maxD) {
     else { ix = clamp(ix, 0, n); x = ix * B + (Math.random() < 0.5 ? 25 : -25); y = clamp(y, 80, W.size - 80); }
     if (dist(x, y, P.x, P.y) < 200) continue;
     if (!spotFree(x, y, 30)) continue;
-    var type = randPick(['sedan', 'sedan', 'suv', 'muscle', 'sports', 'bike', 'truck']);
+    var def3 = W.def || {};
+    var type = (def3.planet || def3.era === 'future') ? randPick(['hover','hover','sports'])
+      : def3.era === 'past' ? 'classic'
+      : randPick(['sedan', 'sedan', 'suv', 'muscle', 'sports', 'bike', 'truck']);
     var v = makeVehicle(type, x, y, horiz ? (Math.random() < 0.5 ? 0 : Math.PI) : (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2));
     S.vehicles.push(v);
     return v;
@@ -250,7 +414,7 @@ function killPlayer(reason) {
 }
 function doPlayerDeath(reason) {
   var P = S.player, i, v;
-  S.inside = null;
+  S.inside = null; S.streak = 0;
   save.stats.deaths++;
   var lost = Math.floor(save.money * 0.05);
   save.money -= lost;
@@ -285,6 +449,7 @@ function enterVehicle(v) {
 function exitVehicle() {
   var P = S.player, v = P.veh;
   if (!v) return;
+  if ((v.alt || 0) > 12) { toast('Land first (H / HOVER) before getting out.', 'bad'); return; }
   P.veh = null;
   var side = v.angle + Math.PI / 2;
   P.x = v.x + Math.cos(side) * (v.r + 16);
@@ -295,12 +460,37 @@ function exitVehicle() {
   if (v.parked) { v.vx = 0; v.vy = 0; v.spd = 0; }
 }
 
+function toggleHover() {
+  var P = S.player, v = P.veh;
+  if (!v) { toast('Get in a hover car first. Buy one in Garage, or find one on the alien planet / 2099.', 'bad'); return; }
+  if (!v.def.hover) { toast('This car cannot fly. Hover cars can drive on roads AND fly.', 'bad'); return; }
+  v.hoverMode = !v.hoverMode;
+  toast(v.hoverMode ? 'Hover mode ON: flying! Press H again to land.' : 'Landing... back to road driving.', 'good');
+  sfx('click');
+}
+function eraForMap(mapId) {
+  var def = getMapDef(mapId);
+  if (!def) return 'present';
+  if (def.planet) return 'alien';
+  return def.era || 'present';
+}
+function usePortal(portal) {
+  if (S.mission) { toast('Finish your mission before using the portal.', 'bad'); return; }
+  var dest = getMapDef(portal.to);
+  save.era = eraForMap(portal.to);
+  save.rebirths = save.rebirths || 0;
+  if (travelTo(portal.to)) {
+    burst(S.player.x, S.player.y, '#ff5fd2', 30, 260, 5);
+    toast('Through the portal: ' + (dest ? dest.name : portal.to) + '!', 'good');
+    saveGame();
+  }
+}
 function switchWeapon(id) {
   var w = weaponDef(id);
   if (id !== 'fists' && save.weapons.owned.indexOf(id) < 0) { toast('You do not own the ' + w.name + '.', 'bad'); return; }
   save.weapons.weapon = id;
   S.player.weapon = id;
-  toast(w.name + (id === 'fists' ? '' : '  ·  ' + (save.weapons.ammo[id] || 0) + ' rounds'), '');
+  toast(w.name + (weaponTint(id).id !== 'stock' ? ' (' + weaponTint(id).name + ')' : '') + (w.melee ? '' : '  ·  ' + (save.weapons.ammo[id] || 0) + ' rounds'), '');
 }
 
 function cycleWeapon(dir) {
@@ -339,7 +529,7 @@ function updatePlayerOnFoot(dt) {
 }
 
 function updateAim() {
-  var P = S.player, i, e, best = null, bd = 480 * 480;
+  var P = S.player, i, e, best = null, laser = (weaponCustom(P.weapon).up.laser || 0), bd = (480 + laser * 140) * (480 + laser * 140);
   if (S.inside) { S.aimTarget = null; return; }
   for (i = 0; i < S.enemies.length; i++) {
     e = S.enemies[i];
@@ -350,63 +540,139 @@ function updateAim() {
   S.aimTarget = best;
 }
 
+function damagePed(p, dmg, knock, ang, stun) {
+  if (!p || p.dead) return;
+  if (p.hp === undefined) p.hp = 40;
+  p.hp -= dmg; p.hitT = 0.18;
+  if (knock) { p.x += Math.cos(ang) * knock * 0.12; p.y += Math.sin(ang) * knock * 0.12; }
+  if (stun) { p.stunT = Math.max(p.stunT || 0, stun); p.fleeT = 0; }
+  else { p.fleeT = 5; p.fx = S.player.x; p.fy = S.player.y; }
+  if (p.hp <= 0) killPed(p, false);
+  else addWanted(stun ? 0.25 : 0.5);
+}
+function damageEnemy(e, dmg, knock, ang, stun) {
+  if (!e || e.dead) return;
+  e.hp -= dmg; e.hitT = 0.16;
+  if (knock) { e.x += Math.cos(ang) * knock * 0.08; e.y += Math.sin(ang) * knock * 0.08; resolveCircle(e, 10, S.world); }
+  if (stun) e.stunT = Math.max(e.stunT || 0, stun);
+  burst(e.x, e.y, stun ? '#7ad7ff' : '#ff6a5a', 3, 90, 2.5);
+  if (e.hp <= 0) killEnemy(e, true);
+}
+function explodeAt(x, y, radius, dmg, team, burn, smoke, stun) {
+  var P = S.player, i, o, d, f;
+  burst(x, y, smoke ? '#c8ccd2' : '#ffb04a', 26, 300, 5);
+  burst(x, y, smoke ? '#9aa0a8' : '#ff6a3a', 16, 200, 4);
+  S.cam.shake = Math.max(S.cam.shake, 7);
+  sfx('shotgun');
+  if (burn) { S.fires = S.fires || []; S.fires.push({ x: x, y: y, r: radius * 0.8, life: burn }); }
+  if (smoke) { S.smokes = S.smokes || []; S.smokes.push({ x: x, y: y, r: radius, life: smoke }); if (dist(x, y, P.x, P.y) < radius + 160) { S.wanted = Math.max(0, S.wanted - 0.7); toast('Smoke cover: police lose sight of you.', 'good'); } }
+  for (i = S.enemies.length - 1; i >= 0; i--) {
+    o = S.enemies[i]; if (o.dead) continue;
+    d = dist(o.x, o.y, x, y);
+    if (d < radius + 14) { f = 1 - d / (radius + 40); damageEnemy(o, Math.max(stun ? 2 : 8, dmg * f), 180 * f, Math.atan2(o.y - y, o.x - x), stun); }
+  }
+  for (i = S.peds.length - 1; i >= 0; i--) {
+    o = S.peds[i]; if (o.dead) continue;
+    d = dist(o.x, o.y, x, y);
+    if (d < radius + 11) { f = 1 - d / (radius + 40); damagePed(o, Math.max(stun ? 2 : 8, dmg * f), 180 * f, Math.atan2(o.y - y, o.x - x), stun); }
+  }
+  for (i = 0; i < S.vehicles.length; i++) {
+    o = S.vehicles[i]; if (o.dead || o.mission) continue;
+    d = dist(o.x, o.y, x, y);
+    if (d < radius + o.r) { o.hp -= dmg * (1 - d / (radius + o.r + 40)); if (o.hp <= 0) { o.pCause = team === 'p'; explodeVehicle(o); } }
+  }
+  d = dist(P.x, P.y, x, y);
+  if (d < radius && !smoke) hurtPlayer(Math.max(4, dmg * 0.35 * (1 - d / radius)));
+  if (team === 'p' && !smoke) { addWanted(stun ? 0.4 : 1.2); alertPeds(x, y, 520); }
+}
 function tryFire(dt) {
   var P = S.player;
   P.fireCd -= dt;
   if (!input.fire || P.fireCd > 0) return;
-  if (S.inside) return;
-  var id = P.weapon, W = weaponDef(id), wi = WEAPONS.indexOf(W);
-  if (wi > 1 && (save.weapons.ammo[id] || 0) <= 0) {
-    var owned = save.weapons.owned, found = null, k;
-    for (k = owned.length - 1; k >= 1; k--) if ((save.weapons.ammo[owned[k]] || 0) > 0) { found = owned[k]; break; }
-    switchWeapon(found || 'fists');
-    P.fireCd = 0.35;
+  var id = P.weapon, W = weaponStats(id);
+  /* Remote charge: fire again to detonate placed charges. */
+  if (W.remote && S.charges && S.charges.length) {
+    P.fireCd = 0.45;
+    var ch = S.charges.splice(0, S.charges.length);
+    ch.forEach(function (c) { explodeAt(c.x, c.y, c.blast, c.dmg, 'p'); });
     return;
   }
-  var tgt = S.aimTarget;
+  if (!W.melee && (save.weapons.ammo[id] || 0) <= 0) {
+    var owned = save.weapons.owned, found = null, k;
+    for (k = owned.length - 1; k >= 0; k--) if (weaponDef(owned[k]).melee || (save.weapons.ammo[owned[k]] || 0) > 0) { found = owned[k]; break; }
+    if (found && found !== id) { switchWeapon(found); P.fireCd = 0.35; return; }
+    P.fireCd = 0.5;
+    if (S.time - TOAST_T.t > 2.5) { TOAST_T.t = S.time; toast('No ammo for the ' + W.name + '. Open Gear to buy rounds.', 'bad'); }
+    return;
+  }
+  P.aimT = 0.7;
+  if (S.inside) { fireInside(W); return; }
+  var tgt = S.aimTarget, ang;
+  if (tgt && !tgt.dead) { ang = Math.atan2(tgt.y - P.y, tgt.x - P.x); if (!P.veh) P.angle = ang; }
+  else ang = P.angle;
   if (W.melee) {
     P.fireCd = W.rate;
     if (P.veh) return;
-    var best = null, bd = W.range + 22, i;
-    for (i = 0; i < S.enemies.length; i++) {
-      var e = S.enemies[i];
-      if (e.dead) continue;
-      var d = dist(P.x, P.y, e.x, e.y);
-      if (d < bd) { bd = d; best = e; }
-    }
-    if (best) {
-      P.angle = Math.atan2(best.y - P.y, best.x - P.x);
-      best.hp -= W.dmg; best.hitT = 0.15;
-      burst(best.x, best.y, '#ffd9a0', 3, 90, 3);
+    var best = null, bestPed = null, bd = W.range + 24, i, e, d;
+    for (i = 0; i < S.enemies.length; i++) { e = S.enemies[i]; if (!e.dead && (d = dist(P.x, P.y, e.x, e.y)) < bd) { bd = d; best = e; } }
+    for (i = 0; i < S.peds.length; i++) { e = S.peds[i]; if (!e.dead && (d = dist(P.x, P.y, e.x, e.y)) < bd) { bd = d; bestPed = e; best = null; } }
+    var hit = best || bestPed;
+    if (hit) {
+      P.angle = Math.atan2(hit.y - P.y, hit.x - P.x);
+      if (best) damageEnemy(best, W.dmg, W.knock, P.angle, W.stun);
+      else damagePed(bestPed, W.dmg, W.knock, P.angle, W.stun);
       sfx('hit');
-      if (best.hp <= 0) killEnemy(best, true);
-    }
+    } else sfx('click');
     return;
   }
-  var ammo = save.weapons.ammo[id] || 0;
-  if (ammo <= 0) {
-    P.fireCd = 0.5;
-    if (S.time - TOAST_T.t > 2.5) { TOAST_T.t = S.time; toast('No ammo for the ' + W.name + '. Open the menu (Gear) to buy rounds.', 'bad'); }
-    return;
-  }
-  save.weapons.ammo[id] = ammo - 1;
+  save.weapons.ammo[id]--;
   P.fireCd = W.rate;
-  var ang;
-  if (tgt && !tgt.dead) {
-    ang = Math.atan2(tgt.y - P.y, tgt.x - P.x);
-    if (!P.veh) P.angle = ang;
-  } else ang = P.angle;
-  var mx = P.x + Math.cos(ang) * 20, my = P.y + Math.sin(ang) * 20;
-  for (var p = 0; p < W.pellets; p++) {
-    fireBullet(mx, my, ang + (Math.random() - 0.5) * W.spread * 2, W.speed * (0.94 + Math.random() * 0.12), W.dmg, 'p', W.color, W.range * 1.05);
+  var shots = W.burst || 1, side = W.akimbo ? ((P.akimboSide = !(P.akimboSide)) ? 1 : -1) : 0;
+  for (var bIdx = 0; bIdx < shots; bIdx++) {
+    var bang = ang + (W.burst ? (bIdx - 1) * 0.012 : 0);
+    var mx = P.x + Math.cos(bang) * 20 - Math.sin(bang) * side * 9;
+    var my = P.y + Math.sin(bang) * 20 + Math.cos(bang) * side * 9;
+    for (var p = 0; p < W.pellets; p++) {
+      fireBullet(mx, my, bang + (Math.random() - 0.5) * W.spread * 2,
+        W.speed * (0.94 + Math.random() * 0.12), W.dmg, 'p', W.color, W.range * 1.05, W);
+    }
   }
-  S.cam.shake = Math.max(S.cam.shake, id === 'shotgun' ? 5 : 2);
-  alertPeds(P.x, P.y, 340);
-  sfx(id === 'shotgun' ? 'shotgun' : 'shot');
+  S.cam.shake = Math.max(S.cam.shake, W.blast ? 6 : (W.cat === 'shotgun' ? 5 : 2));
+  if (!W.quiet) { alertPeds(P.x, P.y, W.cat === 'heavy' ? 620 : 340); if (W.blast || W.cat === 'heavy') addWanted(0.35); }
+  sfx(W.cat === 'shotgun' || W.blast ? 'shotgun' : 'shot');
 }
-
-function fireBullet(x, y, ang, speed, dmg, team, color, range) {
-  S.bullets.push({ x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, life: range / speed, dmg: dmg, team: team, color: color });
+/* Hit / shoot people inside buildings too. */
+function fireInside(W) {
+  var P = S.player, I = S.inside, i, n, best = null, bd = W.melee ? W.range + 26 : 520, d;
+  P.fireCd = W.rate;
+  for (i = 0; i < I.npcs.length; i++) {
+    n = I.npcs[i]; if (n.gone) continue;
+    d = dist(P.x, P.y, n.x, n.y);
+    if (d < bd) { bd = d; best = n; }
+  }
+  if (!W.melee) save.weapons.ammo[W.id]--;
+  if (!best) { sfx('click'); return; }
+  P.angle = Math.atan2(best.y - P.y, best.x - P.x);
+  if (best.hp === undefined) best.hp = 50;
+  best.hp -= W.dmg;
+  burst(best.x, best.y, W.stun ? '#7ad7ff' : '#ff6a5a', 4, 90, 3);
+  addWanted(W.stun ? 0.4 : 1);
+  for (i = 0; i < I.npcs.length; i++) if (!I.npcs[i].gone) I.npcs[i].flee = 6 + Math.random() * 2;
+  if (best.hp <= 0) { best.gone = true; save.stats.kills++; S.streak = (S.streak || 0) + 1; toast(best.name + ' is down. People saw you!', 'bad'); }
+  else toast(best.name + (W.stun ? ' is stunned!' : ' runs for the door!'), 'bad');
+  if (W.blast) { S.cam.shake = Math.max(S.cam.shake, 6); }
+  sfx(W.melee ? 'hit' : 'shot');
+  saveGame();
+}
+function fireBullet(x, y, ang, speed, dmg, team, color, range, W) {
+  W = W || {};
+  S.bullets.push({
+    x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+    life: W.fuse || (range / speed), dmg: dmg, team: team, color: color,
+    blast: W.blast || 0, burn: W.burn || 0, smoke: W.smoke || 0, stun: W.stun || 0,
+    knock: W.knock || 0, pierce: W.pierce || 0, thrown: !!W.thrown,
+    mine: !!W.mine, remote: !!W.remote, wid: W.id || ''
+  });
 }
 
 /* ---------------- wanted level and police ---------------- */
@@ -552,7 +818,10 @@ function spawnPed(minD, maxD) {
     if (x < 40 || y < 40 || x > W.size - 40 || y > W.size - 40) continue;
     if (Math.random() < 0.5) { k = clamp(Math.round(y / W.B), 0, W.n); y = k * W.B + (Math.random() < 0.5 ? off : -off); }
     else { k = clamp(Math.round(x / W.B), 0, W.n); x = k * W.B + (Math.random() < 0.5 ? off : -off); }
-    var p = { x: x, y: y, angle: Math.random() * TAU, shirt: randPick(SHIRTS), pants: randPick(PANTS), skin: randPick(SKINS), speed: 40 + Math.random() * 20, dead: false, deadT: 0, tx: x, ty: y, fleeT: 0, fx: 0, fy: 0, cash: 15 + Math.floor(Math.random() * 80), robbed: false, walk: 0, moving: false };
+    var alienLocal = W.def && W.def.planet;
+    var p = { x: x, y: y, angle: Math.random() * TAU, shirt: randPick(SHIRTS), pants: randPick(PANTS),
+      skin: alienLocal ? randPick(['#7ae68a','#6ac2e0','#b07aff','#ff8ad7','#9aa5b1']) : randPick(SKINS),
+      look: alienLocal ? { species:'alien', body:'average', hairStyle:'spikes', hairColor:'#2affc8', eyes:'alien', eyeColor:'#5ff2ff', trait:randPick(['antenna','ears','spots','fins']), accessory:'none', shoes:'#222831' } : null, speed: 40 + Math.random() * 20, dead: false, deadT: 0, tx: x, ty: y, fleeT: 0, fx: 0, fy: 0, cash: 15 + Math.floor(Math.random() * 80), robbed: false, walk: 0, moving: false, hp: 40, stunT: 0, hitT: 0 };
     var tx = p.x, ty = p.y;
     resolveCircle(p, 8, W);
     if (dist(p.x, p.y, tx, ty) > 2) continue;
@@ -592,6 +861,8 @@ function updatePeds(dt) {
     p = S.peds[i];
     if (p.dead) { p.deadT += dt; if (p.deadT > 0.7) S.peds.splice(i, 1); continue; }
     if (dist2(p.x, p.y, P.x, P.y) > 2000 * 2000) { S.peds.splice(i, 1); continue; }
+    p.hitT = Math.max(0, (p.hitT || 0) - dt);
+    if (p.stunT > 0) { p.stunT -= dt; p.moving = false; continue; }
     if (p.fleeT > 0) {
       p.fleeT -= dt;
       dx = p.x - p.fx; dy = p.y - p.fy; d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -620,7 +891,7 @@ function spawnEnemy(x, y, kind, gun) {
   var hp = kind === 'cop' ? 70 : (gun2 === 'rifle' ? 85 : (gun2 === 'smg' ? 70 : 55));
   var e = {
     x: x, y: y, angle: 0, hp: hp, maxhp: hp, gun: gun2, kind: kind,
-    cd: 0.7 + Math.random() * 0.9, dead: false, deadT: 0, hitT: 0,
+    cd: 0.7 + Math.random() * 0.9, dead: false, deadT: 0, hitT: 0, stunT: 0,
     shirt: kind === 'cop' ? '#2f4a7d' : (kind === 'boss' ? '#5a1f1f' : '#8a2f2f'),
     pants: kind === 'cop' ? '#1c2436' : '#262a33', skin: randPick(SKINS),
     spd: kind === 'cop' ? 118 : 104, wt: Math.random() * 10
@@ -649,6 +920,7 @@ function updateEnemy(e, dt) {
   var P = S.player, W = S.world;
   if (e.dead) { e.deadT += dt; return; }
   e.hitT = Math.max(0, e.hitT - dt);
+  if (e.stunT > 0) { e.stunT -= dt; e.cd = Math.max(e.cd, 0.4); return; }
   var tx = P.x, ty = P.y, d = dist(e.x, e.y, tx, ty);
   var want = e.kind === 'cop' ? 150 : 185, mvx, mvy, ml, sw = Math.sin(S.time * 1.3 + e.wt);
   if (d > 0.01) {
@@ -672,7 +944,8 @@ function killEnemy(e, byPlayer) {
   e.dead = true; e.deadT = 0; e.hp = 0;
   burst(e.x, e.y, e.kind === 'cop' ? '#6fa8ff' : '#ff7a5a', 5, 130, 4);
   if (!byPlayer) return;
-  save.stats.kills++;
+  save.stats.kills++; S.streak = (S.streak || 0) + 1;
+  var _sr = streakReady(); if (_sr && S.streak === _sr.need) toast('Streak ready: ' + _sr.name + ' — press T.', 'gold');
   if (e.kind === 'cop') { save.stats.copKills++; addWanted(1.5); }
   else addWanted(0.7);
   if (e.kind === 'cop') dropPickup(e.x, e.y, (Math.random() < 0.5 ? 'cash' : 'ammo'), e.kind === 'cop' ? 25 : 0);
@@ -687,28 +960,59 @@ function dropPickup(x, y, type, value) {
 
 function updateBullets(dt) {
   var P = S.player, i, j, b, o;
+  /* fire patches + smoke + placed mines/charges */
+  S.fires = S.fires || []; S.smokes = S.smokes || []; S.mines = S.mines || []; S.charges = S.charges || [];
+  for (i = S.fires.length - 1; i >= 0; i--) {
+    var f = S.fires[i]; f.life -= dt;
+    if (Math.random() < 0.5) burst(f.x + (Math.random() - 0.5) * f.r, f.y + (Math.random() - 0.5) * f.r, '#ff8a3a', 1, 40, 4);
+    for (j = S.enemies.length - 1; j >= 0; j--) { o = S.enemies[j]; if (!o.dead && dist(o.x, o.y, f.x, f.y) < f.r) damageEnemy(o, 14 * dt * 4, 0, 0); }
+    for (j = S.peds.length - 1; j >= 0; j--) { o = S.peds[j]; if (!o.dead && dist(o.x, o.y, f.x, f.y) < f.r) damagePed(o, 12 * dt * 4, 0, 0); }
+    if (dist(P.x, P.y, f.x, f.y) < f.r) hurtPlayer(10 * dt * 3);
+    if (f.life <= 0) S.fires.splice(i, 1);
+  }
+  for (i = S.smokes.length - 1; i >= 0; i--) {
+    var sm = S.smokes[i]; sm.life -= dt;
+    if (Math.random() < 0.4) burst(sm.x + (Math.random() - 0.5) * sm.r, sm.y + (Math.random() - 0.5) * sm.r, '#c8ccd2', 1, 25, 7);
+    if (sm.life <= 0) S.smokes.splice(i, 1);
+  }
+  for (i = S.mines.length - 1; i >= 0; i--) {
+    var mn = S.mines[i], boom = false;
+    for (j = 0; j < S.enemies.length; j++) if (!S.enemies[j].dead && dist(S.enemies[j].x, S.enemies[j].y, mn.x, mn.y) < 78) boom = true;
+    if (boom) { S.mines.splice(i, 1); explodeAt(mn.x, mn.y, mn.blast, mn.dmg, 'p'); }
+  }
   for (i = S.bullets.length - 1; i >= 0; i--) {
     b = S.bullets[i];
+    if (b.thrown) { b.vx *= Math.pow(0.25, dt); b.vy *= Math.pow(0.25, dt); }
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (b.life <= 0) { S.bullets.splice(i, 1); continue; }
+    if (b.life <= 0) {
+      if (b.mine) S.mines.push({ x: b.x, y: b.y, blast: b.blast, dmg: b.dmg });
+      else if (b.remote) { S.charges.push({ x: b.x, y: b.y, blast: b.blast, dmg: b.dmg }); toast('Charge placed. Fire again to detonate.', ''); }
+      else if (b.blast || b.burn || b.smoke || b.stun) explodeAt(b.x, b.y, b.blast || 90, b.dmg, b.team, b.burn, b.smoke, b.stun);
+      S.bullets.splice(i, 1); continue;
+    }
     if (b.x < 0 || b.y < 0 || b.x > S.world.size || b.y > S.world.size) { S.bullets.splice(i, 1); continue; }
-    var hit = false;
+    var hit = false, ang = Math.atan2(b.vy, b.vx);
     if (b.team === 'p') {
       for (j = 0; j < S.enemies.length; j++) {
         o = S.enemies[j];
         if (o.dead) continue;
         if (dist2(o.x, o.y, b.x, b.y) < 14 * 14) {
-          o.hp -= b.dmg; o.hitT = 0.15;
-          burst(b.x, b.y, '#ff6a5a', 2, 80, 2.5);
-          if (o.hp <= 0) killEnemy(o, true);
-          hit = true; break;
+          if (b.blast || b.smoke) explodeAt(b.x, b.y, b.blast || 90, b.dmg, 'p', b.burn, b.smoke, b.stun);
+          else damageEnemy(o, b.dmg, b.knock, ang, b.stun);
+          hit = b.pierce > 0 ? false : true;
+          if (b.pierce > 0) b.pierce--;
+          break;
         }
       }
-      if (!hit) {
+      if (!hit && b.pierce === 0) {
         for (j = 0; j < S.peds.length; j++) {
           o = S.peds[j];
           if (o.dead) continue;
-          if (dist2(o.x, o.y, b.x, b.y) < 11 * 11) { killPed(o, false); hit = true; break; }
+          if (dist2(o.x, o.y, b.x, b.y) < 11 * 11) {
+            if (b.blast || b.smoke) explodeAt(b.x, b.y, b.blast || 90, b.dmg, 'p', b.burn, b.smoke, b.stun);
+            else damagePed(o, b.dmg, b.knock, ang, b.stun);
+            hit = true; break;
+          }
         }
       }
       if (!hit) {
@@ -716,9 +1020,12 @@ function updateBullets(dt) {
           o = S.vehicles[j];
           if (o.dead || o.mission || o === P.veh) continue;
           if (dist2(o.x, o.y, b.x, b.y) < o.r * o.r) {
-            o.hp -= b.dmg * (o.cop ? 1 : 0.8);
-            burst(b.x, b.y, '#ffd27a', 2, 70, 2);
-            if (o.hp <= 0) { o.pCause = true; explodeVehicle(o); }
+            if (b.blast) explodeAt(b.x, b.y, b.blast, b.dmg, 'p', b.burn);
+            else {
+              o.hp -= b.dmg * (o.cop ? 1 : 0.8);
+              burst(b.x, b.y, '#ffd27a', 2, 70, 2);
+              if (o.hp <= 0) { o.pCause = true; explodeVehicle(o); }
+            }
             hit = true; break;
           }
         }
@@ -750,7 +1057,7 @@ function updatePickups(dt) {
       else if (p.type === 'health') { P.hp = Math.min(P.maxhp, P.hp + 30); toast('+30 health', 'good'); }
       else {
         var wid = P.weapon === 'fists' ? 'pistol' : P.weapon, wd = weaponDef(wid);
-        save.weapons.ammo[wid] = Math.min(wd.ammoMax, (save.weapons.ammo[wid] || 0) + Math.ceil(wd.ammoMax * 0.2));
+        save.weapons.ammo[wid] = Math.min(weaponAmmoMax(wid), (save.weapons.ammo[wid] || 0) + Math.ceil(weaponAmmoMax(wid) * 0.2));
         toast('+ ammo (' + wd.name + ')', 'good');
       }
       sfx(p.type === 'cash' ? 'cash' : 'pickup');
@@ -795,10 +1102,12 @@ function updateVehicles(dt) {
       if (Math.abs(joy.y) > 0.2) thr -= joy.y;
       if (Math.abs(joy.x) > 0.2) steer += joy.x;
       thr = clamp(thr, -1, 1); steer = clamp(steer, -1, 1);
+      if (v.def.hover) { var targetAlt = v.hoverMode ? 90 : 0;
+        v.alt = (v.alt || 0) + clamp(targetAlt - (v.alt || 0), -55 * dt, 55 * dt); }
       driveVehicle(v, dt, thr, steer, input.brake, W);
       P.x = v.x; P.y = v.y; P.angle = v.angle;
       save.stats.dist += Math.abs(v.spd) * dt * 0.05;
-      if (Math.abs(v.spd) > 110) {
+      if (Math.abs(v.spd) > 110 && (v.alt || 0) < 30) {
         for (j = 0; j < S.peds.length; j++) {
           var pd = S.peds[j];
           if (!pd.dead && dist2(pd.x, pd.y, v.x, v.y) < (v.r + 6) * (v.r + 6)) killPed(pd, true);
@@ -1167,6 +1476,9 @@ function rebuildMarkers() {
     var vlist = venuesFor(def);
     for (i = 0; i < vlist.length; i++) mk.push({ kind: 'venue', x: vlist[i].at[0] * W.B, y: vlist[i].at[1] * W.B, label: vlist[i].code, r: 48, color: vlist[i].color, venue: vlist[i] });
   }
+  if (!S.inside && typeof PORTALS !== 'undefined' && PORTALS[S.mapId]) {
+    mk.push({ kind: 'portal', x: 4 * W.B, y: 4 * W.B, label: 'O', r: 56, color: '#ff5fd2', portal: PORTALS[S.mapId] });
+  }
   S.markers = mk;
   void P;
 }
@@ -1427,9 +1739,16 @@ function interactNpc(n) {
   if (staff && type === 'pawn') {
     if (n.talked) { toast(n.name + ': "Nothing more to trade today."', ''); return; }
     n.talked = true;
-    var trade = 35 + Math.floor(Math.random() * 45);
-    save.money += trade; save.stats.earned += trade;
-    toast(n.name + ' buys your spare bits. +$' + trade + '.', 'gold'); sfx('cash'); saveGame(); return;
+    var wid2 = P.weapon, wd2 = weaponStats(wid2);
+    if (!wd2.melee && (save.weapons.ammo[wid2] || 0) < wd2.ammoMax && save.money >= 60) {
+      save.money -= 60; save.weapons.ammo[wid2] = wd2.ammoMax;
+      toast(n.name + ' refills your ' + wd2.name + ' for $60 pawn price.', 'gold');
+    } else {
+      var trade = 35 + Math.floor(Math.random() * 45);
+      save.money += trade; save.stats.earned += trade;
+      toast(n.name + ' buys your spare bits. +$' + trade + '. (Pawn refills ammo for $60.)', 'gold');
+    }
+    sfx('cash'); saveGame(); return;
   }
   toast(n.name + ': "' + NPC_LINES[Math.floor(Math.random() * NPC_LINES.length)] + '"', '');
   sfx('click');
@@ -1525,9 +1844,8 @@ function applyEnding(e) {
   if (e.allGuns) {
     for (i = 0; i < WEAPONS.length; i++) {
       var w = WEAPONS[i];
-      if (w.id === 'fists') continue;
       if (save.weapons.owned.indexOf(w.id) < 0) save.weapons.owned.push(w.id);
-      save.weapons.ammo[w.id] = w.ammoMax;
+      if (!w.melee) save.weapons.ammo[w.id] = weaponAmmoMax(w.id);
     }
   }
   if (e.income) save.incomeMul = Math.max(save.incomeMul || 1, 1 + e.income);
@@ -1601,11 +1919,12 @@ function findInteraction() {
   for (i = 0; i < S.markers.length; i++) {
     m = S.markers[i]; d = dist(P.x, P.y, m.x, m.y);
     if (d > 84) continue;
-    var pri = m.kind === 'contact' ? 0 : (m.kind === 'venue' ? 1 : (m.kind === 'biz' ? 2 : (m.kind === 'spray' && S.wanted > 0 ? 3 : (m.kind === 'safe' ? 4 : 9))));
+    var pri = m.kind === 'portal' ? 0 : m.kind === 'contact' ? 0 : (m.kind === 'venue' ? 1 : (m.kind === 'biz' ? 2 : (m.kind === 'spray' && S.wanted > 0 ? 3 : (m.kind === 'safe' ? 4 : 9))));
     if (pri < bestPri) { bestPri = pri; bestM = m; }
   }
   if (bestM) {
     m = bestM;
+    if (m.kind === 'portal') return { act: 'portal', label: m.portal.label, portal: m.portal };
     if (m.kind === 'contact') return { act: 'mission', label: 'Start mission: ' + m.def.name, def: m.def };
     if (m.kind === 'venue') return { act: 'venue', label: 'Enter: ' + m.venue.name, venue: m.venue };
     if (m.kind === 'safe') return { act: 'safe', label: 'Rest and save' };
@@ -1702,6 +2021,7 @@ function doInteract() {
     return;
   }
   if (it.act === 'biz') { collectBiz(it.entry); return; }
+  if (it.act === 'portal') { usePortal(it.portal); return; }
 }
 
 /* ---------------- spawning upkeep ---------------- */
@@ -1792,7 +2112,9 @@ function newProfile() {
   return {
     ver: 1, started: true, money: 500, story: 0, salt: 0, saltEnding: null, sagaEnding: null, ghost: 0, incomeMul: 1, map: 'solara',
     outfit: { shirt: '#2e7fd6', pants: '#2b2f3a', skin: '#c98f6a' },
-    weapons: { owned: ['fists', 'pistol'], ammo: { pistol: 48 }, weapon: 'pistol' },
+    character: defaultCharacter(),
+    pets: { owned: [], active: null },
+    weapons: { owned: ['fists', 'pistol'], ammo: { pistol: 48 }, weapon: 'pistol', custom: {} },
     garage: { solara: ['sedan', 'sports'] },
     biz: [],
     venueCD: {},
@@ -1822,9 +2144,9 @@ function loadMap(mapId) {
     player: {
       x: sp[0] * B + 72, y: sp[1] * B + 22, angle: 0, hp: 100, maxhp: 100, armor: 0,
       veh: null, weapon: save.weapons.weapon, fireCd: 0, walk: 0, aimT: 0, moving: false,
-      outfit: { shirt: save.outfit.shirt, pants: save.outfit.pants, skin: save.outfit.skin }
+      outfit: { shirt: save.outfit.shirt, pants: save.outfit.pants, skin: save.outfit.skin }, look: normalizeCharacter(save.character)
     },
-    vehicles: [], peds: [], enemies: [], bullets: [], pickups: [], particles: [], markers: [],
+    vehicles: [], peds: [], enemies: [], bullets: [], pickups: [], particles: [], markers: [], fires: [], smokes: [], mines: [], charges: [], streak: 0, pet: null,
     cam: { x: sp[0] * B, y: sp[1] * B, shake: 0 },
     wanted: 0, heat: 0, mission: null, aimTarget: null,
     copSpawnT: 2, trafficT: 0, pedT: 0, carT: 0, healthT: 5, footCopT: 3, sirenT: 1,
@@ -1836,6 +2158,8 @@ function loadMap(mapId) {
   rollWeather(def);
   spawnWorldExtras();
   rebuildMarkers();
+  if (typeof spawnPetEntity === 'function') spawnPetEntity();
+  save.era = eraForMap(mapId);
   if (S.world.themeId === 'neon') S.time = 120; // start Neon Bay in the evening
 }
 
@@ -1864,6 +2188,7 @@ function updateGame(dt) {
   // inside a building: walk, rob, leave (the street keeps running without you)
   if (S.inside) {
     updateInside(dt);
+    updatePet(dt);
     updateWanted(dt);
     S.saveT += dt;
     if (S.saveT > 10) { S.saveT = 0; saveGame(); }
@@ -1879,6 +2204,7 @@ function updateGame(dt) {
   if (!P.veh) updatePlayerOnFoot(dt);
   if (P.veh) P.veh.brake = input.brake;
   updateVehicles(dt);
+  updatePet(dt);
   updatePeds(dt);
   for (i = 0; i < S.enemies.length; i++) updateEnemy(S.enemies[i], dt);
   for (i = S.enemies.length - 1; i >= 0; i--) {

@@ -264,3 +264,16 @@ textarea.inp { resize: vertical; min-height: 70px; font-size: 12px; font-family:
   .btn.big { padding: 11px 30px; font-size: 17px; }
   #titleHelp { margin-top: 6px; font-size: 11px; }
 }
+
+.tbtn.wheel { left: 0; top: 0; background: rgba(58,120,214,.5); }
+.tbtn.streak { left: 0; bottom: 0; background: rgba(214,160,58,.5); font-size: 10px; }
+#weaponWheel { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 40;
+  background: rgba(10,14,22,.92); border: 2px solid rgba(255,210,63,.7); border-radius: 18px;
+  padding: 14px; max-width: 92vw; max-height: 86vh; overflow: auto; color: #fff; }
+#weaponWheel h3 { margin: 0 0 8px; font-size: 18px; }
+#weaponWheel .ww-cat { margin: 10px 0 4px; font-weight: 700; color: #ffd23f; }
+#weaponWheel button { margin: 3px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.1); color: #fff; font-size: 15px; cursor: pointer; }
+#weaponWheel button.on { background: #ffd23f; color: #111; font-weight: 700; }
+
+.tbtn.hover{left:-64px;bottom:60px;background:rgba(20,140,170,.55);font-size:10px}

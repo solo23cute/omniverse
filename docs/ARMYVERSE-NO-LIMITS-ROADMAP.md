@@ -32,3 +32,11 @@ Still missing / next design choices for Solo: needs bars and sleep, relationship
 
 ## Single-player decision (Solo, Dec 24 2026)
 Armyverse is **single-player only**, on mobile and PC. No multiplayer and **no server** — a friend advised multiplayer would need a server, and Solo does not want one. Do not build multiplayer. The old multiplayer draft PRs should be closed / not merged, but only with Solo's okay first.
+
+## Built Dec 24, 2026 (weapons / creator / pets / alien / hover / time)
+- 40-weapon original arsenal, wheel, tints, attachments, streaks; hit/shoot inside and outside.
+- Character creator (woman/man, human/alien/creature) + pets incl. alien pets.
+- Alien planet districts (Xeno Prime, Crystal Wastes, Nebula Port, Glow Forest) with portals.
+- Hover cars: road driving + flight toggle (H/HOVER), altitude, landing, hover traffic.
+- Eras: 1925 past, today, 2099 future, alien planet; time machine/portals; era missions; rebirth carry-over.
+- Single-player only, no server (Solo's decision). Next: life basics depth, careers/power, endings, phone playtest.
