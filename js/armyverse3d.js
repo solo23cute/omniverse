@@ -28,7 +28,14 @@
    (MakeHuman CC0 via Ara 3D Gen, embedded GLB, walk/run/idle clips,
    skin/hair/outfit tint variation) — see ASSETS-LICENSE.md. Procedural
    people remain only as an error fallback. Honest scope: real human
-   models, still not AAA/GTA6 photorealism. Classic 2D game untouched. */
+   models, still not AAA/GTA6 photorealism. Classic 2D game untouched.
+   Feet/collision/workout/animals pass: chunky visible sneakers on the
+   real models, full-body creator framing, ground-height + AABB building
+   collision, car push-out, foot-grounding clamp in walk/run, gym workout
+   system (push-ups/sit-ups/weights) with saved fitness + abs definition,
+   and REAL rigged animal models (Quaternius CC0 + CC-BY cat/bear/hawk,
+   embedded GLB) as bonded pet + ambient wildlife — 22 species, pet
+   selection/collection, performance-capped. See ASSETS-LICENSE.md. */
 (function(){
 var $=function(id){return document.getElementById(id)};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
@@ -49,7 +56,7 @@ var BEINGS=['Human','Alien','Werewolf','Vampire','Hybrid','Witch','Fairy','Ghost
 var HAIRS=['Long','Ponytail','Dreadlocks','Curly','Afro','Bun','Short','Spikes','Mohawk','Bald'];
 var OUTFITS=['Hoodie & pants','Tee & jeans','Dress','Suit','Sporty','Work uniform','Hero suit','Era clothes'];
 var ACCS=['None','Glasses','Sunglasses','Cap','Hat','Chain','Earrings','Backpack'];
-var look={name:'Solo',gender:'Woman',skin:SKINS[4],body:'Curvy',being:'Human',hair:'Dreadlocks',hairCol:'#17110d',eyes:'#3a2413',outfit:'Hoodie & pants',top:'#e23b3b',bottom:'#222831',shoes:'#f5f5f5',acc:'Glasses'};
+var look={name:'Solo',gender:'Woman',skin:SKINS[4],body:'Curvy',being:'Human',hair:'Dreadlocks',hairCol:'#17110d',eyes:'#3a2413',outfit:'Hoodie & pants',top:'#e23b3b',bottom:'#222831',shoes:'#e23b3b',acc:'Glasses',fitness:35,pet:'shiba'};
 try{var saved=JSON.parse(localStorage.getItem('armyverse3d-look')||'null');if(saved)look=Object.assign(look,saved)}catch(e){}
 
 /* ---------- realistic jobs: duties, pay, promotion ---------- */
@@ -912,7 +919,7 @@ function attachHumanModel(g,L){
    if(n.indexOf('skin')>=0)return tintMat(m,skin,0.82);
    if(n.indexOf('hair')>=0||n.indexOf('eyebrow')>=0)return tintMat(m,L.hair==='Bald'?'#000000':L.hairCol,0.9);
    if(n.indexOf('outfit')>=0)return tintMat(m,top,0.78);
-   if(n.indexOf('shoe')>=0)return tintMat(m,L.shoes,0.85);
+   if(n.indexOf('shoe')>=0){var sm=tintMat(m,L.shoes,1);sm.transparent=true;sm.opacity=0;sm.depthWrite=false;return sm} // base shoe hidden; chunky sneaker replaces it
    return m.clone();
   });
   o.material=Array.isArray(o.material)?out:out[0];
@@ -920,8 +927,11 @@ function attachHumanModel(g,L){
  });
  var bodyW={Slim:0.90,Average:1.0,Curvy:1.14,Muscular:1.16,Big:1.34}[L.body]||1.0;
  var heightScale=(key==='man'?0.99:1.06)*(L.being==='Alien'?1.05:1);
+ var fit=clamp(L.fitness===undefined?35:L.fitness,0,100);
+ bodyW*=1+(fit-35)*0.0016; // muscle bulk grows with fitness
  model.scale.set(bodyW,heightScale,bodyW);
- model.position.y=0.03;
+ model.position.y=0; // soles rest exactly on the ground (no float/sink)
+ g.userData.baseScale={x:bodyW,y:heightScale,z:bodyW};g.userData.fitness=fit;g.userData.fitness0=fit;
  g.add(model);
  g.userData.model=model;
  var mixer=new THREE.AnimationMixer(model);
@@ -929,7 +939,78 @@ function attachHumanModel(g,L){
  (src.animations||[]).forEach(function(c){clips[c.name.toLowerCase()]=c});
  g.userData.mixer=mixer;g.userData.clips=clips;g.userData.clipName=null;
  setPersonClip(g,'idle',1);
+ addSneakers(g,L);addAbsPanel(g,L);storeBones(g);
  addBeingTraits(g,L);
+}
+
+/* Chunky visible sneakers bolted to the foot bones: white sole + toe cap,
+   shoe-colour upper, laces. The base models' own shoes are small/dark and
+   read as "no feet" in screenshots, so these make feet unmissable and give
+   a clear sole line for ground contact. Foot-bone local axes (both models):
+   +Y toward the toes, +Z up, X sideways. */
+function addSneakers(g,L){
+ var model=g.userData.model;if(!model)return;
+ var soleM=new THREE.MeshStandardMaterial({color:0xf7f7f7,roughness:0.55});
+ var upperM=new THREE.MeshStandardMaterial({color:new THREE.Color(L.shoes||'#e23b3b'),roughness:0.6});
+ var laceM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});
+ ['LeftFoot','RightFoot'].forEach(function(boneName){
+  var bone=model.getObjectByName(boneName);if(!bone)return;
+  var shoe=new THREE.Group();bone.add(shoe);
+  var sole=box(0.13,0.32,0.04,0xf7f7f7,0,0.05,-0.064,shoe);sole.material=soleM;
+  var upper=ellipsoid(0.066,L.shoes||'#e23b3b',0,0.055,-0.005,shoe,1.0,2.5,0.95);upper.material=upperM;
+  var toe=ellipsoid(0.06,0xf7f7f7,0,0.175,-0.025,shoe,1.05,1.2,0.8);toe.material=soleM;
+  var heel=box(0.115,0.07,0.10,L.shoes||'#e23b3b',0,-0.085,-0.012,shoe);heel.material=upperM;
+  for(var i=0;i<3;i++){var lace=box(0.075,0.022,0.014,0xffffff,0,0.03+i*0.05,0.048-i*0.008,shoe);lace.material=laceM}
+  shoe.traverse(function(o){if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+ });
+}
+/* Abs definition panel on the stomach: skin-tone canvas with six-pack
+   shading whose opacity grows with fitness. Tasteful athletic look. */
+function absTexture(skin){
+ return canvasTex(128,160,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  g.fillStyle=skin;
+  g.beginPath();g.ellipse(w/2,h/2,w*0.46,h*0.48,0,0,7);g.fill();
+  g.strokeStyle='rgba(60,30,18,0.85)';g.lineWidth=5;g.lineCap='round';
+  g.beginPath();g.moveTo(w/2,14);g.lineTo(w/2,h-14);g.stroke();
+  [0.30,0.52,0.74].forEach(function(f){
+   g.beginPath();g.moveTo(w*0.16,h*f);g.quadraticCurveTo(w/2,h*f+10,w*0.84,h*f);g.stroke()});
+  g.strokeStyle='rgba(60,30,18,0.55)';g.lineWidth=4;
+  g.beginPath();g.moveTo(w*0.14,16);g.quadraticCurveTo(w*0.06,h/2,w*0.16,h-16);g.stroke();
+  g.beginPath();g.moveTo(w*0.86,16);g.quadraticCurveTo(w*0.94,h/2,w*0.84,h-16);g.stroke();
+  g.fillStyle='rgba(255,255,255,0.20)';
+  [0.20,0.42,0.64].forEach(function(f){[-1,1].forEach(function(sd){
+   g.beginPath();g.ellipse(w/2+sd*w*0.19,h*f,w*0.13,h*0.075,0,0,7);g.fill()})});
+ },1,1);
+}
+function addAbsPanel(g,L){
+ var model=g.userData.model;if(!model)return;
+ var spine=model.getObjectByName('Spine1')||model.getObjectByName('Spine');if(!spine)return;
+ var skin=L.being==='Ghost'?'#dfeeff':L.being==='Alien'?'#7fd8a8':L.being==='Robot'?'#b9c4ce':L.being==='Vampire'?'#f2e2da':L.skin;
+ var fit=clamp(L.fitness===undefined?35:L.fitness,0,100);
+ var m=new THREE.Mesh(new THREE.PlaneGeometry(0.21,0.27),
+  new THREE.MeshStandardMaterial({map:absTexture(skin),transparent:true,
+   opacity:clamp((fit-20)/85,0,1),roughness:0.75,polygonOffset:true,polygonOffsetFactor:-2}));
+ m.position.set(0,0.01,0.166);m.rotation.x=-0.06;m.frustumCulled=false;
+ spine.add(m);g.userData.absPanel=m;
+}
+function applyFitness(g,fit){
+ fit=clamp(fit,0,100);g.userData.fitness=fit;
+ if(g.userData.absPanel)g.userData.absPanel.material.opacity=clamp((fit-20)/85,0,1);
+ if(g.userData.model&&g.userData.baseScale){
+  var f0=g.userData.fitness0===undefined?fit:g.userData.fitness0;
+  var sx=g.userData.baseScale.x*(1+(fit-35)*0.0016)/(1+(f0-35)*0.0016);
+  g.userData.model.scale.x=sx;g.userData.model.scale.z=sx;
+ }
+}
+function storeBones(g){
+ var model=g.userData.model;if(!model)return;
+ g.userData.bones={
+  footL:model.getObjectByName('LeftFoot'),footR:model.getObjectByName('RightFoot'),
+  toeL:model.getObjectByName('LeftToeBase'),toeR:model.getObjectByName('RightToeBase'),
+  handL:model.getObjectByName('LeftHand'),handR:model.getObjectByName('RightHand'),
+  foreL:model.getObjectByName('LeftForeArm'),foreR:model.getObjectByName('RightForeArm')};
+ g.userData.groundLift=0;
 }
 function setPersonClip(g,name,rate){
  var u=g.userData;if(!u.mixer||u.clipName===name)return;
@@ -995,6 +1076,7 @@ function animatePerson(p,t,speed){
   setPersonClip(p,clip);
   if(p.userData.action)p.userData.action.timeScale=clip==='walk'?clamp(speed/1.7,0.6,1.7):clip==='run'?clamp(speed/5.5,0.7,1.5):1;
   p.userData.mixer.update(dt);
+  groundClampFeet(p,dt);
   if(pt.wingL&&pt.wingR){var flap=Math.sin(t*6.5+p.userData.phase)*0.30;
    pt.wingL.rotation.z=0.55+flap;pt.wingR.rotation.z=-0.55-flap}
   return;
@@ -1015,11 +1097,34 @@ function animatePerson(p,t,speed){
   pt.wingL.rotation.z=flap;pt.wingR.rotation.z=-flap}
 }
 
+
+/* Foot/ground collision: after the walk/run/idle clip poses the legs, check
+   the lowest toe/ankle against the group's ground plane and lift the model
+   just enough that soles never sink or clip through the floor. Lift only —
+   airborne run frames are never pulled down. Smoothed + capped. */
+var _fv=new THREE.Vector3();
+function groundClampFeet(p,dt){
+ var b=p.userData.bones,model=p.userData.model;
+ if(!b||!model||!b.toeL)return;
+ var lowest=1e9;
+ [[b.toeL,0.058],[b.toeR,0.058],[b.footL,0.088],[b.footR,0.088]].forEach(function(pair){
+  if(!pair[0])return;
+  pair[0].getWorldPosition(_fv);
+  lowest=Math.min(lowest,_fv.y-pair[1]);
+ });
+ if(lowest>1e8)return;
+ var sink=p.position.y-lowest; // >0 means a sole is under the floor
+ var target=sink>0.004?Math.min(0.14,sink):0;
+ var cur=p.userData.groundLift||0;
+ cur+=(target-cur)*Math.min(1,dt*16);
+ p.userData.groundLift=cur;
+ model.position.y=cur;
+}
 var NPC_NAMES=['Rico','Devon','Maya','Jada','Marcus','Priya','Kenji','Sofia','Omar','Lena','Diego','Aisha','Tom','Nina','Carlos','Mei','Jamal','Rosa','Ivy','Hassan','Grace','Leo','Zara','Sam'];
 function randomLook(r,era){
  var L={gender:pick(GENDERS),skin:pick(SKINS.slice(0,8)),body:pick(BODIES),being:'Human',
   hair:pick(HAIRS),hairCol:pick(HAIR_COLS.slice(0,10)),eyes:pick(EYE_COLS),outfit:pick(OUTFITS.slice(0,6)),
-  top:pick(CLOTH),bottom:pick(CLOTH),shoes:pick(CLOTH),acc:pick(ACCS)};
+  top:pick(CLOTH),bottom:pick(CLOTH),shoes:pick(CLOTH),acc:pick(ACCS),fitness:Math.round(rand(8,78))};
  if(era==='alien'||era==='future2500'){L.being=pick(['Alien','Human','Robot','Human']);if(L.being==='Alien')L.skin=pick(['#8ad7a8','#8ad7ff','#c9a7ff'])}
  if(['gods_war','goddess_war','myth','continuum'].indexOf(era)>=0)L.being=pick(['Angel','Fairy','Dragonkin','Human','Witch']);
  if(Math.random()<0.10)L.being=pick(['Werewolf','Vampire','Hybrid','Witch','Fairy']);
@@ -1208,7 +1313,135 @@ function animateAnimal(a,t,speed){
  u.head.rotation.y=Math.sin(t*0.7+u.phase)*0.14;
  u.head.rotation.x=speed>0.2?Math.sin(ph*2)*0.04:Math.sin(t*1.3+u.phase)*0.03;
 }
-function makePet(){return makeAnimal('dog','#8a5a33','#f2e4d2')}
+
+/* ---------- REAL animal models (rigged GLB, license-safe) ----------
+   Quaternius Ultimate Animated Animals + dinosaurs (CC0 1.0), cat by
+   Poly by Google (CC-BY 3.0, static), bear by madtrollstudio (CC-BY 3.0,
+   static), hawk by Sherkiz (CC-BY 3.0, rigged Fly). Embedded gzip+base64
+   in js/models/animals-a.js + animals-b.js, clips pruned to
+   idle/walk/gallop/run/eat/fly, decoded lazily per species and cached.
+   No bot-looking procedural animals are presented as realistic; the old
+   procedural makeAnimal remains only as a load-error fallback.
+   Species with no license-safe rigged model found (rabbit, pig, sheep,
+   perched songbird) are honestly not included. See ASSETS-LICENSE.md. */
+var ANIMAL_SPECIES=[
+ {id:'shiba',name:'Shiba Inu dog',h:0.78,speed:2.6,habitat:'city'},
+ {id:'husky',name:'Husky dog',h:0.86,speed:2.8,habitat:'city'},
+ {id:'cat',name:'Cat',h:0.44,speed:1.8,habitat:'city',static:true,yawOff:-Math.PI/2},
+ {id:'rat',name:'Rat',h:0.30,speed:1.6,habitat:'city'},
+ {id:'fox',name:'Fox',h:0.64,speed:2.6,habitat:'wild'},
+ {id:'wolf',name:'Wolf',h:0.96,speed:3.0,habitat:'wild'},
+ {id:'deer',name:'Deer',h:1.48,speed:2.8,habitat:'wild'},
+ {id:'stag',name:'Stag',h:1.92,speed:2.8,habitat:'wild'},
+ {id:'bear',name:'Bear',h:1.28,speed:2.0,habitat:'wild',static:true,yawOff:-Math.PI/2},
+ {id:'horse',name:'Horse',h:1.86,speed:3.4,habitat:'farm'},
+ {id:'whitehorse',name:'White horse',h:1.86,speed:3.4,habitat:'farm'},
+ {id:'donkey',name:'Donkey',h:1.38,speed:2.2,habitat:'farm'},
+ {id:'alpaca',name:'Alpaca',h:1.72,speed:2.4,habitat:'farm'},
+ {id:'cow',name:'Cow',h:1.56,speed:1.8,habitat:'farm'},
+ {id:'bull',name:'Bull',h:1.66,speed:2.2,habitat:'farm'},
+ {id:'hawk',name:'Hawk',h:0.58,speed:6.5,habitat:'fly',fly:true,yawOff:Math.PI},
+ {id:'trex',name:'T-Rex',h:3.4,speed:2.6,habitat:'dino'},
+ {id:'raptor',name:'Velociraptor',h:1.7,speed:3.6,habitat:'dino'},
+ {id:'triceratops',name:'Triceratops',h:2.4,speed:1.9,habitat:'dino'},
+ {id:'stegosaurus',name:'Stegosaurus',h:2.6,speed:1.7,habitat:'dino'},
+ {id:'apatosaurus',name:'Apatosaurus',h:4.2,speed:1.5,habitat:'dino'},
+ {id:'parasaurolophus',name:'Parasaurolophus',h:2.8,speed:2.2,habitat:'dino'}
+];
+function speciesById(id){return ANIMAL_SPECIES.filter(function(a){return a.id===id})[0]||ANIMAL_SPECIES[0]}
+var animalModels={},animalWaiters={};
+function loadAnimalModel(id,cb){
+ if(animalModels[id]){cb(animalModels[id]);return}
+ if(animalWaiters[id]){animalWaiters[id].push(cb);return}
+ animalWaiters[id]=[cb];
+ var done=function(gltf){animalModels[id]=gltf||{error:true};
+  var w=animalWaiters[id]||[];delete animalWaiters[id];
+  w.forEach(function(fn){fn(animalModels[id])})};
+ if(!window.ARMY_ANIMAL_MODELS||!window.ARMY_ANIMAL_MODELS[id]||!THREE.GLTFLoader){done(null);return}
+ try{
+  new THREE.GLTFLoader().parse(decodeModel(window.ARMY_ANIMAL_MODELS[id]),'',done,function(){done(null)});
+ }catch(e){done(null)}
+}
+/* Build a real-animal instance: wrapper group (position/heading/ground),
+   inner model normalised to species height, feet at y=0, centred. */
+function makeRealAnimal(id,opts){
+ opts=opts||{};
+ var sp=speciesById(id);
+ var g=new THREE.Group();
+ g.userData={species:sp.id,speciesName:sp.name,sp:sp,phase:rand(0,6.28),clipName:null,lastT:0,ready:false};
+ loadAnimalModel(sp.id,function(gltf){
+  if(!gltf||gltf.error){ // honest fallback only if the real model fails
+   var fb=makeAnimal(sp.id==='cat'?'cat':'dog','#8a5a33','#f2e4d2');g.add(fb);
+   g.userData.fallback=fb;g.userData.ready=true;return;
+  }
+  var inner=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(gltf.scene):gltf.scene.clone(true);
+  inner.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false}});
+  var box3=new THREE.Box3().setFromObject(inner);
+  var size=box3.getSize(new THREE.Vector3());
+  var sc=sp.h/Math.max(size.y,0.001);
+  inner.scale.setScalar(sc);
+  var box2=new THREE.Box3().setFromObject(inner);
+  inner.position.x=-(box2.min.x+box2.max.x)/2;
+  inner.position.z=-(box2.min.z+box2.max.z)/2;
+  inner.position.y=-box2.min.y;
+  var holder=new THREE.Group();holder.add(inner);
+  holder.rotation.y=sp.yawOff||0;
+  g.add(holder);
+  g.userData.inner=holder;g.userData.ready=true;
+  if(gltf.animations&&gltf.animations.length){
+   var mixer=new THREE.AnimationMixer(inner);
+   var clips={};
+   gltf.animations.forEach(function(c){clips[c.name.toLowerCase()]=c});
+   g.userData.mixer=mixer;g.userData.clips=clips;
+   setAnimalClip(g,sp.fly?'fly':'idle');
+  }
+  if(opts.bonded)addBondedTraits(g,sp);
+ });
+ return g;
+}
+function addBondedTraits(g,sp){
+ // bonded-creature traits on the realistic base: red collar + gold tag + name
+ var collar=new THREE.Mesh(new THREE.TorusGeometry(Math.max(0.13,sp.h*0.17),0.022,8,22),mat(0xc9183a));
+ collar.position.set(0,sp.h*0.78,sp.h*0.30);collar.rotation.x=1.15;collar.castShadow=true;g.add(collar);
+ var tag=ellipsoid(0.035,'#ffd23f',0,sp.h*0.60,sp.h*0.42,g,1,1.15,0.4);
+ tag.material=mat(0xffd23f,{metalness:0.7,roughness:0.25});
+ var label=textSprite('🐾 '+sp.name,'#ffd9ec',0.26);label.position.y=sp.h+0.20;g.add(label);
+}
+function animalClipFor(g,want){
+ var clips=g.userData.clips||{};var names=Object.keys(clips);
+ var pats={idle:/idle/,walk:/walk/,run:/(gallop|run)/,eat:/eating/,fly:/fly/};
+ var pat=pats[want]||/idle/;
+ var hit=names.filter(function(n){return pat.test(n)}).sort(function(a,b){return a.length-b.length})[0];
+ return hit?clips[hit]:null;
+}
+function setAnimalClip(g,want){
+ var u=g.userData;if(!u.mixer||u.clipName===want)return;
+ var clip=animalClipFor(g,want)||animalClipFor(g,'idle')||animalClipFor(g,'fly');
+ if(!clip)return;
+ if(u.action)u.action.fadeOut(0.2);
+ u.action=u.mixer.clipAction(clip);u.action.reset().fadeIn(0.2).play();
+ u.clipName=want;
+}
+function animateRealAnimal(a,t,speed){
+ var u=a.userData;if(!u)return;
+ if(u.fallback){animateAnimal(u.fallback,t,speed);return}
+ if(u.mixer){
+  var dt=Math.min(0.05,Math.max(0,t-(u.lastT||t)));u.lastT=t;
+  var sp=u.sp;
+  var want=sp.fly?'fly':speed>sp.speed*1.45?'run':speed>0.25?'walk':(u.grazing?'eat':'idle');
+  setAnimalClip(a,want);
+  if(u.action)u.action.timeScale=want==='walk'?clamp(speed/Math.max(0.6,sp.speed*0.55),0.6,1.8):
+   want==='run'?clamp(speed/Math.max(1,sp.speed*1.7),0.7,1.6):1;
+  u.mixer.update(dt);
+ }else if(u.inner){
+  // static real models (cat/bear): gentle breathing + trot bob, no fake rig
+  var bob=speed>0.25?Math.abs(Math.sin(t*7+u.phase))*0.045:Math.sin(t*1.8+u.phase)*0.008;
+  u.inner.position.y=bob;
+  u.inner.rotation.x=speed>0.25?Math.sin(t*7+u.phase)*0.05:0;
+ }
+}
+function makePet(){return makeRealAnimal(look.pet||'shiba',{bonded:true})}
+
 
 /* ---------- world ---------- */
 var world=null,district=null,theme=null;
@@ -1221,6 +1454,49 @@ function clearWorld(){
  buildings=[];npcs=[];cars=[];props=[];dinos=[];colliders=[];animals=[];portal=null;interior=null;trafficLights=[];
 }
 function addCollider(x,z,r){colliders.push({x:x,z:z,r:r})}
+function addBoxCollider(x,z,hw,hd){colliders.push({x:x,z:z,hw:hw,hd:hd,box:true})}
+/* Ground-height map matching the built surfaces, so feet rest ON roads,
+   sidewalks, plaza and building pads instead of sinking through them. */
+var ROAD_XS=[-72,-36,0,36,72];
+function groundHeightAt(x,z){
+ if(Math.hypot(x+6,z-10.5)<3.1)return 0.24; // Bear Den Gym mat top (on plaza)
+ if(Math.hypot(x,z)<13)return 0.14; // plaza disc top
+ for(var i=0;i<buildings.length;i++){var b=buildings[i];
+  if(Math.abs(x-b.x)<b.w/2+2.5&&Math.abs(z-b.z)<b.d/2+2.5)return 0.04} // building pad
+ for(var j=0;j<ROAD_XS.length;j++){var rx=ROAD_XS[j];
+  if(Math.abs(Math.abs(x-rx)-7.1)<1.6||Math.abs(Math.abs(z-rx)-7.1)<1.6)return 0.04} // sidewalk top
+ for(var k=0;k<ROAD_XS.length;k++){var r2=ROAD_XS[k];
+  if(Math.abs(x-r2)<5.5||Math.abs(z-r2)<5.5)return 0.06} // road top
+ return 0;
+}
+/* Shared collision resolver: circle props + AABB buildings. Pushes a
+   position (with body radius) out of every collider; returns true if it
+   had to push (used for car crash detection). */
+function resolveCollisions(pos,radius){
+ var pushed=false;
+ for(var i=0;i<colliders.length;i++){var c=colliders[i];
+  if(c.box){
+   var dx=pos.x-c.x,dz=pos.z-c.z;
+   var px=c.hw+radius-Math.abs(dx),pz=c.hd+radius-Math.abs(dz);
+   if(px>0&&pz>0){pushed=true;
+    if(px<pz)pos.x=c.x+(dx>=0?1:-1)*(c.hw+radius);
+    else pos.z=c.z+(dz>=0?1:-1)*(c.hd+radius)}
+  }else{
+   var dx2=pos.x-c.x,dz2=pos.z-c.z,d=Math.hypot(dx2,dz2),min=c.r+radius;
+   if(d<min){pushed=true;
+    if(d<0.01){pos.x=c.x+min}
+    else{pos.x=c.x+dx2/d*min;pos.z=c.z+dz2/d*min}}
+  }
+ }
+ return pushed;
+}
+function collidesAt(x,z,radius){
+ for(var i=0;i<colliders.length;i++){var c=colliders[i];
+  if(c.box){if(Math.abs(x-c.x)<c.hw+radius&&Math.abs(z-c.z)<c.hd+radius)return true}
+  else if(Math.hypot(x-c.x,z-c.z)<c.r+radius)return true}
+ return false;
+}
+
 function buildWorld(d){
  clearWorld();district=d;theme=themeFor(d);
  var r=rng(hash(d.id));var era=d.era||(d.planet?'alien':'present');
@@ -1385,7 +1661,7 @@ function buildWorld(d){
      new THREE.MeshBasicMaterial({map:signTexture(name,theme.night?'#141033':'#fff7e8',theme.night?'#5ff2ff':'#7a2a3a')}));
    sign.position.set(bx,4.7,doorZ+0.1);world.add(sign);
    buildings.push({x:bx,z:bz,w:w,d:dep,h:tall,type:type,name:name,doorX:bx,doorZ:doorZ+1.2,owned:false,price:400+idx*90,mesh:b});
-   addCollider(bx,bz,Math.max(w,dep)*0.62);
+   addBoxCollider(bx,bz,w/2,dep/2); // true building footprint, no corner clipping
  });
  // trees, lamps, era props
  for(var i=0;i<70;i++){
@@ -1419,9 +1695,11 @@ function buildWorld(d){
  streetProp('stall',-13,11,2.4,theme,era,d);
  streetProp('bench',9,13.5,Math.PI,theme,era,d);
  streetProp('bench',-9,-13.5,0,theme,era,d);
- if(theme.dino){for(var di=0;di<6;di++){var dn=makeDino(rand(0.8,1.5),pick([0x4e9e4a,0x6eb86a,0x3e8d5a,0x8ab86a]));
+ buildGym(theme);
+ if(theme.dino){var dinoIds=['apatosaurus','triceratops','stegosaurus','parasaurolophus','trex','raptor'];
+  for(var di=0;di<dinoIds.length;di++){var dn=makeRealAnimal(dinoIds[di]);
    dn.position.set(rand(-80,80),0,rand(-80,80));dn.rotation.y=rand(0,6.28);world.add(dn);
-   dinos.push({g:dn,angle:dn.rotation.y,speed:rand(0.7,1.6),phase:rand(0,6)})}}
+   dinos.push({g:dn,angle:dn.rotation.y,speed:speciesById(dinoIds[di]).speed*0.55,phase:rand(0,6)})}}
  if(era==='sun_kingdom'){var big=cone(20,26,0xe8c87a,-86,13,-86,world,4);big.rotation.y=Math.PI/4}
  // people
  var eraKey=era;
@@ -1438,14 +1716,23 @@ function buildWorld(d){
    if(npcs[ni].gang){var gc={hometown_hoodrats:'#c9183a',d_hoodrats:'#2a4ad8',san_hoodrats:'#ff8a1a'}[npcs[ni].gang];
      box(0.34,0.10,0.34,gc,0,1.52,0,person)}
  }
- // ambient realistic animals: dogs and cats wandering the sidewalks
- if(!theme.dino)for(var ai=0;ai<9;ai++){
-   var species=ai%3===2?'cat':'dog';
-   var coat=pick(['#8a5a33','#3a2e26','#c9a87a','#e8e2d8','#6e6e72','#b87a3f','#2a2a2e']);
-   var an=makeAnimal(species,coat,pick(['#f2e4d2','#ffffff','#d8cbb8']));
-   var ax=pick(roadXs)+pick([-7.4,7.4]),az=rand(-90,90);if(ai%2){var at=ax;ax=az;az=at}
-   an.position.set(ax,0,az);an.rotation.y=rand(0,6.28);world.add(an);
-   animals.push({g:an,angle:an.rotation.y,speed:species==='cat'?0.9:1.4,t:rand(1,4)});
+ // ambient REAL animals by habitat (performance cap: 8 + 1 hawk)
+ if(!theme.dino){
+   var pool=theme.ancient?['deer','fox','horse','donkey','wolf','stag','bear','alpaca']:
+     era==='wild_west'?['horse','cow','bull','donkey','deer','fox','wolf','alpaca']:
+     ['shiba','husky','cat','shiba','cat','rat','husky','fox'];
+   for(var ai=0;ai<8;ai++){
+     var sid=pool[ai%pool.length];
+     var an=makeRealAnimal(sid);
+     var ax,pz2;
+     if(speciesById(sid).habitat==='city'){ax=pick(roadXs)+pick([-7.4,7.4]);pz2=rand(-90,90);if(ai%2){var at=ax;ax=pz2;pz2=at}}
+     else{ax=rand(-95,95);pz2=rand(-95,95);
+       if(roadXs.some(function(x){return Math.abs(ax-x)<9||Math.abs(pz2-x)<9})){ax+=18;pz2+=18}}
+     an.position.set(ax,groundHeightAt(ax,pz2),pz2);an.rotation.y=rand(0,6.28);world.add(an);
+     animals.push({g:an,angle:an.rotation.y,speed:speciesById(sid).speed*0.5,t:rand(1,4),species:sid});
+   }
+   var hawk=makeRealAnimal('hawk');hawk.position.set(24,15,-10);world.add(hawk);
+   animals.push({g:hawk,angle:0,speed:6.5,t:99,species:'hawk',fly:true,cx:0,cz:0,r:26,h:15});
  }
  // cars: parked, traffic, job vehicles, police (no cars in ancient eras)
  if(!theme.ancient){
@@ -1471,6 +1758,36 @@ function buildWorld(d){
  $('vibe').textContent=d.vibe;
  $('districtSel').value=d.id;
 }
+
+/* Bear Den Gym: outdoor workout spot by the plaza — mat, bench, dumbbell
+   rack, barbell, sign. Press T here (or anywhere) to work out. */
+var gymSpot={x:-6,z:10.5};
+function buildGym(theme){
+ var g=new THREE.Group();g.position.set(gymSpot.x,0.14,gymSpot.z);g.rotation.y=0.2;world.add(g);
+ var matMesh=box(5.2,0.10,4.2,0x232a3a,0,0.05,0,g);matMesh.castShadow=false;
+ box(5.2,0.11,0.28,0xc9183a,0,0.055,2.0,g).castShadow=false;
+ box(5.2,0.11,0.28,0xc9183a,0,0.055,-2.0,g).castShadow=false;
+ // bench
+ box(1.9,0.14,0.55,0x8a2a3a,-1.4,0.55,-1.2,g);
+ box(0.12,0.5,0.5,0x39434e,-2.1,0.28,-1.2,g);box(0.12,0.5,0.5,0x39434e,-0.7,0.28,-1.2,g);
+ // dumbbell rack with graded dumbbells
+ box(2.4,0.12,0.6,0x39434e,1.5,0.62,-1.5,g);box(2.4,0.12,0.6,0x39434e,1.5,0.22,-1.5,g);
+ [-1,1].forEach(function(sd){box(0.12,0.72,0.55,0x2a3038,1.5+sd*1.1,0.36,-1.5,g)});
+ for(var i=0;i<4;i++){var dx=0.75+i*0.5,dr=0.13+i*0.035;
+  var bar=cyl(0.03,0.03,0.42,0xb8bec6,dx,0.78,-1.5,g,8);bar.rotation.x=Math.PI/2;
+  [-1,1].forEach(function(sd){var plate=cyl(dr,dr,0.09,0x1c2028,dx,0.78,-1.5+sd*0.17,g,14);plate.rotation.x=Math.PI/2})}
+ // barbell on the mat
+ var bb=cyl(0.035,0.035,2.3,0xb8bec6,0.6,0.34,1.35,g,9);bb.rotation.z=Math.PI/2;
+ [-1,1].forEach(function(sd){[0.30,0.24].forEach(function(pr,pi){
+  var pl=cyl(pr,pr,0.10,pi?0xc9183a:0x1c2028,0.6+sd*(0.95+pi*0.11),0.34,1.35,g,18);pl.rotation.z=Math.PI/2})});
+ // sign
+ cyl(0.06,0.06,2.6,0x39434e,-2.3,1.3,1.8,g,8);
+ var sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.85),
+  new THREE.MeshBasicMaterial({map:signTexture('💪 BEAR DEN GYM','#141033','#ffd9ec'),side:THREE.DoubleSide}));
+ sign.position.set(-2.3,2.75,1.8);sign.rotation.y=0.5;g.add(sign);
+ var tip=textSprite('Press T to work out','#ffffff',0.6);tip.position.set(0,1.7,0);g.add(tip);
+ addCollider(gymSpot.x+1.5,gymSpot.z-1.5,0.9);
+}
 function buildInteriorShell(){
  interior=new THREE.Group();interior.position.set(0,-60,0);world.add(interior);
  var floor=box(26,0.2,20,0xc9a87a,0,-0.1,0,interior);floor.castShadow=false;
@@ -1491,9 +1808,9 @@ function buildInteriorShell(){
 var player=null,pet=null;
 var S={mode:'creator',districtId:'centro',money:500,hp:100,wanted:0,hero:0,takeover:0,businesses:0,properties:0,
   yaw:0.6,pitch:0.34,camDist:9,velY:0,onGround:true,transformed:false,flying:false,swimming:false,
-  inCar:null,inside:null,mission:null,clock:10*60,ability:'Super Speed',punchT:0,robCd:0};
-try{var gs=JSON.parse(localStorage.getItem('armyverse3d-state')||'null');if(gs)Object.assign(S,gs,{mode:'creator',inCar:null,inside:null,mission:null})}catch(e){}
-function saveState(){try{localStorage.setItem('armyverse3d-state',JSON.stringify({money:S.money,hero:S.hero,takeover:S.takeover,businesses:S.businesses,properties:S.properties,districtId:S.districtId}));
+  inCar:null,inside:null,mission:null,clock:10*60,ability:'Super Speed',punchT:0,robCd:0,workout:null,pets:['shiba']};
+try{var gs=JSON.parse(localStorage.getItem('armyverse3d-state')||'null');if(gs)Object.assign(S,gs,{mode:'creator',inCar:null,inside:null,mission:null,workout:null})}catch(e){}
+function saveState(){try{localStorage.setItem('armyverse3d-state',JSON.stringify({money:S.money,hero:S.hero,takeover:S.takeover,businesses:S.businesses,properties:S.properties,districtId:S.districtId,pets:S.pets}));
  localStorage.setItem('armyverse3d-jobs',JSON.stringify(jobState))}catch(e){}}
 function rebuildPlayer(){
  var pos=player?player.position.clone():new THREE.Vector3(4,0,8);
@@ -1501,7 +1818,17 @@ function rebuildPlayer(){
  if(player)scene.remove(player);
  player=makePerson(look);player.position.copy(pos);player.rotation.y=rot;scene.add(player);
  var label=textSprite(look.name||'Solo','#ffd23f',0.7);label.position.y=2.05;player.add(label);
- if(!pet){pet=makePet();scene.add(pet);pet.position.set(2,0,10)}
+ if(!pet||pet.userData.species!==(look.pet||'shiba')){
+   var pp=pet?pet.position.clone():new THREE.Vector3(2,0,10);
+   if(pet)scene.remove(pet);
+   pet=makePet();pet.position.copy(pp);scene.add(pet);
+ }
+}
+function setPetSpecies(id,announce){
+ look.pet=id;
+ if(S.pets.indexOf(id)<0)S.pets.push(id);
+ rebuildPlayer();refreshCreator();saveState();
+ if(announce)toast('🐾 Bonded pet: '+speciesById(id).name+'! Collection '+S.pets.length+'/'+ANIMAL_SPECIES.length+' species. Press P to switch pet.');
 }
 var toastTimer=null;
 function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.remove('hidden');
@@ -1595,6 +1922,9 @@ function currentPrompt(){
  if(S.inCar)return'E — get out'+(S.inCar.g.userData.hover?' · H — hover / land':'')+' · G — garage customize (near garage)';
  var npc=nearest(npcs,3.2,function(n){return n.g.position});
  if(npc)return'E — talk to '+npc.name+' · F — punch';
+ var an=nearest(animals.filter(function(a){return !a.fly}),3.6,function(a){return a.g.position});
+ if(an)return'E — bond with the '+speciesById(an.species).name+' (make it your pet)';
+ if(nearGym())return'T — work out at Bear Den Gym (push-ups / sit-ups / weights)';
  var b=nearest(buildings,4.2,function(x){return{x:x.doorX,z:x.doorZ}});
  if(b)return'E — enter '+b.name+' · B — buy '+(b.type==='home'||b.type==='apartment'?'property':'business')+' ($'+b.price+')';
  var car=nearest(cars,4.4,function(c){return c.g.position});
@@ -1609,6 +1939,8 @@ function doInteract(){
  var npc=nearest(npcs,3.4,function(n){return n.g.position});
  if(npc){npc.g.rotation.y=Math.atan2(player.position.x-npc.g.position.x,player.position.z-npc.g.position.z);
    toast(npc.name+': “'+pick(talkLines)+'”');S.hero+=0.2;return}
+ var an=nearest(animals.filter(function(a){return !a.fly}),3.8,function(a){return a.g.position});
+ if(an){setPetSpecies(an.species,true);S.hero+=1;return}
  var b=nearest(buildings,4.6,function(x){return{x:x.doorX,z:x.doorZ}});
  if(b){enterBuilding(b);return}
  var car=nearest(cars,4.8,function(c){return c.g.position});
@@ -1710,6 +2042,70 @@ function transform(){
  toast(S.transformed?('🐺 Transformed! '+look.being+' form — faster, stronger, V to fly/dash.'):'Back to normal form.');
 }
 
+
+/* ---------- workout / fitness / abs ---------- */
+var workoutCycle=0;
+var EXERCISES=['push-ups','sit-ups','weights'];
+function nearGym(){return !S.inside&&Math.hypot(player.position.x-gymSpot.x,player.position.z-gymSpot.z)<7}
+function startWorkout(){
+ if(S.mode!=='play'||S.inCar||S.inside||S.workout)return;
+ var kind=EXERCISES[workoutCycle++%EXERCISES.length];
+ S.workout={kind:kind,t:0,dur:6,reps:0,atGym:nearGym()};
+ player.rotation.y=Math.atan2(-player.position.x,-player.position.z)+Math.PI;
+ toast('💪 '+kind+'! '+(S.workout.atGym?'Bear Den Gym bonus. ':'')+'Fitness '+(look.fitness||0)+' — keep going…');
+ attachDumbbells(kind==='weights');
+}
+function attachDumbbells(show){
+ var b=player.userData.bones;if(!b)return;
+ [b.handL,b.handR].forEach(function(hand){
+  if(!hand)return;
+  if(hand.userData.dumbbell){hand.userData.dumbbell.visible=!!show;return}
+  if(!show)return;
+  var d=new THREE.Group();
+  var bar=cyl(0.016,0.016,0.30,0xb8bec6,0,0,0,d,8);bar.rotation.x=Math.PI/2;
+  [-1,1].forEach(function(sd){var pl=cyl(0.085,0.085,0.055,0x1c2028,0,0,sd*0.11,d,14);pl.rotation.x=Math.PI/2;
+   var pl2=cyl(0.065,0.065,0.045,0xc9183a,0,0,sd*0.16,d,14);pl2.rotation.x=Math.PI/2});
+  d.position.set(0,-0.05,0.03);
+  hand.add(d);hand.userData.dumbbell=d;
+ });
+}
+function updateWorkout(dt){
+ var w=S.workout;if(!w)return 0;
+ w.t+=dt;
+ var model=player.userData.model;
+ var repPhase=w.t*1.15;
+ var reps=Math.floor(repPhase);
+ if(reps>w.reps){w.reps=reps}
+ if(model){
+  if(w.kind==='push-ups'){
+   model.rotation.x=1.32+Math.sin(repPhase*Math.PI*2)*0.10;
+   player.position.y=groundHeightAt(player.position.x,player.position.z)+0.30+Math.abs(Math.sin(repPhase*Math.PI*2))*0.05;
+  }else if(w.kind==='sit-ups'){
+   model.rotation.x=-1.30+Math.max(0,Math.sin(repPhase*Math.PI*2))*0.85;
+   player.position.y=groundHeightAt(player.position.x,player.position.z)+0.16;
+  }else{ // weights: standing curls + squat bob
+   model.rotation.x=0;
+   player.position.y=groundHeightAt(player.position.x,player.position.z)+Math.abs(Math.sin(repPhase*Math.PI*2))*0.07;
+   var b=player.userData.bones;
+   if(b&&b.foreL){var curl=Math.max(0,Math.sin(repPhase*Math.PI*2))*1.15;
+    b.foreL.rotation.x-=curl;b.foreR.rotation.x-=curl}
+  }
+ }
+ if(w.t>=w.dur){
+  var gain=w.atGym?3:2;
+  look.fitness=clamp((look.fitness||0)+gain,0,100);
+  applyFitness(player,look.fitness);
+  if(model)model.rotation.x=0;
+  player.position.y=groundHeightAt(player.position.x,player.position.z);
+  attachDumbbells(false);
+  S.workout=null;S.hp=clamp(S.hp+8,0,100);
+  toast('💪 Workout done! '+w.reps+' reps of '+w.kind+'. Fitness '+look.fitness+'/100'+
+   (look.fitness>=60?' — abs are showing! 🔥':look.fitness>=35?' — abs definition growing.':' — keep training for abs!'));
+  refreshCreator();saveState();
+ }
+ return 0;
+}
+
 /* ---------- input ---------- */
 var keys={},joyVec={x:0,y:0};
 addEventListener('keydown',function(e){
@@ -1726,6 +2122,9 @@ addEventListener('keydown',function(e){
  if(k==='g')garage();
  if(k==='u')rob();
  if(k==='y')heroAct();
+ if(k==='t'&&!S.inCar)startWorkout();
+ if(k==='p'){var ids=ANIMAL_SPECIES.map(function(a){return a.id});
+   var nxt=ids[(ids.indexOf(look.pet||'shiba')+1)%ids.length];setPetSpecies(nxt,true)}
  if(k==='h'&&S.inCar&&S.inCar.g.userData.hover){S.inCar.hovering=!S.inCar.hovering;toast(S.inCar.hovering?'Hovering! Space up, Shift down.':'Landing.')}
  if(k>='1'&&k<='9'){var idx=[5,21,22,25,26,20,38,39,16][+k-1];if(DISTRICTS[idx])travelTo(DISTRICTS[idx].id)}
 });
@@ -1748,7 +2147,7 @@ function joyEnd(){joyId=null;joyVec.x=joyVec.y=0;knob.style.left='36px';knob.sty
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 document.querySelectorAll('#touchBtns button').forEach(function(b){b.addEventListener('click',function(){
  if(b.dataset.k==='use')doInteract();if(b.dataset.k==='jump')keys[' ']=true,setTimeout(function(){keys[' ']=false},180);
- if(b.dataset.k==='ability')ability()})});
+ if(b.dataset.k==='ability')ability();if(b.dataset.k==='workout')startWorkout()})});
 
 /* ---------- creator UI ---------- */
 function optRow(id,items,key){
@@ -1767,9 +2166,18 @@ function refreshCreator(){
  optRow('optBeing',BEINGS,'being');optRow('optHair',HAIRS,'hair');swRow('swHair',HAIR_COLS,'hairCol');
  swRow('swEyes',EYE_COLS,'eyes');optRow('optOutfit',OUTFITS,'outfit');swRow('swTop',CLOTH,'top');
  swRow('swBottom',CLOTH,'bottom');swRow('swShoes',CLOTH,'shoes');optRow('optAcc',ACCS,'acc');
+ var petEl=$('optPet');if(petEl){petEl.innerHTML='';
+  ANIMAL_SPECIES.forEach(function(sp){var b=document.createElement('button');
+   b.className='opt'+(look.pet===sp.id?' on':'');b.textContent=sp.name;
+   b.onclick=function(){setPetSpecies(sp.id,false);toast('🐾 Pet: '+sp.name)};petEl.appendChild(b)})}
+ var fr=$('fitRange');if(fr){fr.value=look.fitness||0;$('fitVal').textContent=(look.fitness||0)+' / 100'}
  try{localStorage.setItem('armyverse3d-look',JSON.stringify(look))}catch(e){}
 }
 $('pname').addEventListener('input',function(){look.name=this.value||'Solo';rebuildPlayer()});
+if($('fitRange'))$('fitRange').addEventListener('input',function(){
+ look.fitness=+this.value;$('fitVal').textContent=look.fitness+' / 100';
+ applyFitness(player,look.fitness);
+ try{localStorage.setItem('armyverse3d-look',JSON.stringify(look))}catch(e){}});
 $('btnRandom').onclick=function(){
  look.gender=pick(GENDERS);look.skin=pick(SKINS);look.body=pick(BODIES);look.being=pick(BEINGS);
  look.hair=pick(HAIRS);look.hairCol=pick(HAIR_COLS);look.eyes=pick(EYE_COLS);look.outfit=pick(OUTFITS);
@@ -1827,7 +2235,9 @@ function animate(){
  if(markerMesh)markerMesh.rotation.y+=dt*1.4;
  dinos.forEach(function(d){d.angle+=Math.sin(elapsed*0.3+d.phase)*dt*0.25;
    d.g.rotation.y=d.angle;d.g.position.x+=Math.sin(d.angle)*d.speed*dt;d.g.position.z+=Math.cos(d.angle)*d.speed*dt;
-   d.g.position.y=Math.abs(Math.sin(elapsed*2.2+d.phase))*0.14;
+   d.g.position.y=groundHeightAt(d.g.position.x,d.g.position.z);
+   resolveCollisions(d.g.position,1.6);
+   animateRealAnimal(d.g,elapsed,d.speed);
    if(Math.hypot(d.g.position.x,d.g.position.z)>105)d.angle+=Math.PI});
  // NPCs walk / flee
  npcs.forEach(function(n){
@@ -1839,18 +2249,36 @@ function animate(){
    n.g.position.x+=Math.sin(n.angle)*sp*dt;n.g.position.z+=Math.cos(n.angle)*sp*dt;
    n.g.rotation.y=n.angle;
    if(Math.hypot(n.g.position.x,n.g.position.z)>108)n.angle+=Math.PI;
-   colliders.forEach(function(c){var dx=n.g.position.x-c.x,dz=n.g.position.z-c.z;var d=Math.hypot(dx,dz);
-     if(d<c.r+0.5&&d>0.01){n.g.position.x=c.x+dx/d*(c.r+0.5);n.g.position.z=c.z+dz/d*(c.r+0.5)}});
+   resolveCollisions(n.g.position,0.42);
+   cars.forEach(function(c){if(c===S.inCar)return;
+     var dx=n.g.position.x-c.g.position.x,dz=n.g.position.z-c.g.position.z,d=Math.hypot(dx,dz);
+     if(d<1.85&&d>0.01){n.g.position.x=c.g.position.x+dx/d*1.85;n.g.position.z=c.g.position.z+dz/d*1.85}});
+   n.g.position.y+=(groundHeightAt(n.g.position.x,n.g.position.z)-n.g.position.y)*Math.min(1,dt*12);
    animatePerson(n.g,elapsed,sp);
  });
  if(interior&&interior.userData.keeper)animatePerson(interior.userData.keeper,elapsed,0);
  // traffic
  animals.forEach(function(a){
-   a.t-=dt;if(a.t<=0){a.t=rand(2,6);a.angle=rand(0,6.28)}
-   a.g.position.x+=Math.sin(a.angle)*a.speed*dt;
-   a.g.position.z+=Math.cos(a.angle)*a.speed*dt;
+   if(a.fly){ // hawk circles overhead, wings flapping
+     a.angle+=dt*0.35;
+     a.g.position.set(a.cx+Math.sin(a.angle)*a.r,a.h+Math.sin(elapsed*0.7)*1.6,a.cz+Math.cos(a.angle)*a.r);
+     a.g.rotation.y=a.angle+Math.PI/2;
+     animateRealAnimal(a.g,elapsed,a.speed);return;
+   }
+   a.t-=dt;
+   if(a.t<=0){a.t=rand(2.5,7);
+     a.g.userData.grazing=Math.random()<0.35;
+     if(!a.g.userData.grazing)a.angle=rand(0,6.28)}
+   var asp=a.g.userData.grazing?0:a.speed;
+   a.g.position.x+=Math.sin(a.angle)*asp*dt;
+   a.g.position.z+=Math.cos(a.angle)*asp*dt;
    a.g.position.x=clamp(a.g.position.x,-105,105);a.g.position.z=clamp(a.g.position.z,-105,105);
-   a.g.rotation.y=a.angle;animateAnimal(a.g,elapsed,a.speed);
+   resolveCollisions(a.g.position,0.45);
+   a.g.position.y=groundHeightAt(a.g.position.x,a.g.position.z);
+   var targetYaw=a.angle;
+   var ydiff=((targetYaw-a.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+   a.g.rotation.y+=ydiff*Math.min(1,dt*5);
+   animateRealAnimal(a.g,elapsed,asp);
  });
  cars.forEach(function(c){
    if(c===S.inCar)return;
@@ -1872,9 +2300,14 @@ function animate(){
  });
  var moveSpeed=0;
  if(S.mode==='creator'){
-   player.rotation.y+=dt*0.55;animatePerson(player,elapsed,0);if(pet){pet.rotation.set(0,0.6,0);pet.position.set(player.position.x-1.35,0,player.position.z+0.7);animateAnimal(pet,elapsed,0)}
-   var cd=2.75;camera.position.set(player.position.x+Math.sin(S.yaw)*cd,1.72,player.position.z+Math.cos(S.yaw)*cd);
-   camera.lookAt(player.position.x,1.02,player.position.z);
+   player.position.y=groundHeightAt(player.position.x,player.position.z);
+   player.rotation.y+=dt*0.55;animatePerson(player,elapsed,0);
+   if(pet){pet.rotation.set(0,0.6,0);
+     pet.position.set(player.position.x-1.5,groundHeightAt(player.position.x-1.5,player.position.z+0.8),player.position.z+0.8);
+     animateRealAnimal(pet,elapsed,0)}
+   // full-body framing: head AND shoes always in frame
+   var cd=4.15;camera.position.set(player.position.x+Math.sin(S.yaw)*cd,player.position.y+1.58,player.position.z+Math.cos(S.yaw)*cd);
+   camera.lookAt(player.position.x,player.position.y+0.92,player.position.z);
  }else if(S.inCar){
    var c=S.inCar,u=c.g.userData;
    var accel=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0);
@@ -1890,11 +2323,14 @@ function animate(){
    else if(u.hover)c.g.position.y=Math.max(0.55,c.g.position.y-9*dt);
    u.wheels.forEach(function(w){w.rotation.x+=u.speed*dt*2.4});
    moveSpeed=Math.abs(u.speed);
-   // wreck into buildings/props
-   colliders.forEach(function(col){var dx=c.g.position.x-col.x,dz=c.g.position.z-col.z;var d=Math.hypot(dx,dz);
-     if(d<col.r+1.6&&Math.abs(u.speed)>4){u.damage+=Math.abs(u.speed)*1.6;u.smoke=u.damage>45?1:0;
+   // wreck into buildings/props (AABB footprints + circle props)
+   if(!u.hover&&collidesAt(c.g.position.x,c.g.position.z,1.35)){
+     if(Math.abs(u.speed)>4){u.damage+=Math.abs(u.speed)*1.6;u.smoke=u.damage>45?1:0;
        hurt(Math.abs(u.speed)*0.55,'Crash! The car is wrecked'+(u.damage>80?' and smoking badly':'')+'.');
-       c.g.position.x=ox;c.g.position.z=oz;c.g.rotation.z=clamp(u.damage/300,0,0.22);u.speed*=-0.25}});
+       c.g.position.x=ox;c.g.position.z=oz;c.g.rotation.z=clamp(u.damage/300,0,0.22);u.speed*=-0.25}
+     else resolveCollisions(c.g.position,1.35);
+   }
+   if(!u.hover)c.g.position.y=groundHeightAt(c.g.position.x,c.g.position.z);
    // run over people
    npcs.forEach(function(n){if(Math.abs(u.speed)>5&&Math.hypot(n.g.position.x-c.g.position.x,n.g.position.z-c.g.position.z)<2.1){
      n.hp-=45;n.state='flee';n.t=5;n.g.position.x+=Math.sin(c.g.rotation.y)*4;n.g.position.z+=Math.cos(c.g.rotation.y)*4;
@@ -1912,6 +2348,7 @@ function animate(){
    var mag=Math.hypot(ix,iz);
    var run=keys['shift']?1.75:1;if(S.transformed)run*=1.35;
    var speed=(S.swimming?3.2:5.2)*run;
+   if(S.workout){mag=0;updateWorkout(dt)}
    if(mag>0.12){
      ix/=Math.max(1,mag);iz/=Math.max(1,mag);
      var sin=Math.sin(S.yaw),cos=Math.cos(S.yaw);
@@ -1925,21 +2362,30 @@ function animate(){
      player.rotation.y+=diff*Math.min(1,dt*11);
      moveSpeed=speed;
    }
-   // jump / fly / swim / gravity
-   var groundY=S.inside?-60:0;
+   // jump / fly / swim / gravity — ground height follows the real surface
+   var groundY=S.inside?-60:groundHeightAt(player.position.x,player.position.z);
    var distC=Math.hypot(player.position.x,player.position.z);
    S.swimming=!S.inside&&distC>WORLD_R+8;
    if(S.swimming)groundY=-0.9;
-   if(S.flying){groundY=0;player.position.y+=((keys[' ']?7:0)-(keys['shift']?7:0))*dt;
-     player.position.y=clamp(player.position.y,0,30)}
-   else{
+   if(S.flying){player.position.y+=((keys[' ']?7:0)-(keys['shift']?7:0))*dt;
+     player.position.y=clamp(player.position.y,groundY,30)}
+   else if(!S.workout){
      if(keys[' ']&&S.onGround&&!S.swimming){S.velY=7.2;S.onGround=false}
      S.velY-=21*dt;player.position.y+=S.velY*dt;
-     if(player.position.y<=groundY){player.position.y=groundY;S.velY=0;S.onGround=true}
+     if(player.position.y<=groundY){
+       // step smoothly onto curbs/pads/plaza instead of snapping or sinking
+       player.position.y+=(groundY-player.position.y)*Math.min(1,dt*18);
+       if(Math.abs(groundY-player.position.y)<0.012)player.position.y=groundY;
+       S.velY=0;S.onGround=true}
+     else S.onGround=false;
    }
    if(!S.inside){
-     colliders.forEach(function(col){var dx=player.position.x-col.x,dz=player.position.z-col.z;var d=Math.hypot(dx,dz);
-       if(d<col.r+0.55&&d>0.01&&player.position.y<3){player.position.x=col.x+dx/d*(col.r+0.55);player.position.z=col.z+dz/d*(col.r+0.55)}});
+     if(player.position.y<groundY+3)resolveCollisions(player.position,0.42);
+     // parked/slow cars are solid: push out instead of walking through
+     cars.forEach(function(c){if(c===S.inCar)return;
+       var dx=player.position.x-c.g.position.x,dz=player.position.z-c.g.position.z,d=Math.hypot(dx,dz);
+       if(d<1.9&&d>0.01&&player.position.y<groundY+1.6){
+         player.position.x=c.g.position.x+dx/d*1.9;player.position.z=c.g.position.z+dz/d*1.9}});
      player.position.x=clamp(player.position.x,-WORLD_R-34,WORLD_R+34);
      player.position.z=clamp(player.position.z,-WORLD_R-34,WORLD_R+34);
    }else{
@@ -1947,14 +2393,28 @@ function animate(){
    }
    animatePerson(player,elapsed,S.swimming?2.2:moveSpeed);
    if(S.punchT>0){S.punchT-=dt;var pt=player.userData.parts;pt.armR.sh.rotation.x=-1.7;pt.armR.el.rotation.x=-0.1}
-   // pet dog trots beside you on four legs, tail wagging
-   if(pet&&!S.inside){var px=player.position.x-Math.sin(player.rotation.y)*1.9+Math.cos(player.rotation.y)*0.9,
-       pz=player.position.z-Math.cos(player.rotation.y)*1.9-Math.sin(player.rotation.y)*0.9;
+   // bonded real-animal pet follows you (idle/walk/gallop clips, tail wag
+   // is in the rigged clips); hawk pet flies beside you
+   if(pet){pet.visible=!S.inside;
+     if(!S.inside){var sp=pet.userData.sp||speciesById('shiba');
+     var back=1.9+sp.h*0.55;
+     var px=player.position.x-Math.sin(player.rotation.y)*back+Math.cos(player.rotation.y)*(0.9+sp.h*0.3),
+         pz=player.position.z-Math.cos(player.rotation.y)*back-Math.sin(player.rotation.y)*(0.9+sp.h*0.3);
      var petDist=Math.hypot(px-pet.position.x,pz-pet.position.z);
-     pet.position.x=lerp(pet.position.x,px,dt*4);pet.position.z=lerp(pet.position.z,pz,dt*4);
-     pet.position.y=player.position.y;
-     pet.rotation.set(0,player.rotation.y,0);animateAnimal(pet,elapsed,clamp(petDist*2.2,0,7))}
-   else if(pet)pet.visible=!S.inside;
+     if(petDist>34){pet.position.x=px;pet.position.z=pz;petDist=0}
+     var petSpeed=clamp(petDist*1.9,0,sp.speed*2.6);
+     if(petDist>0.25){
+       var pdx=(px-pet.position.x)/petDist,pdz=(pz-pet.position.z)/petDist;
+       pet.position.x+=pdx*petSpeed*dt;pet.position.z+=pdz*petSpeed*dt;
+       var pYaw=Math.atan2(pdx,pdz);
+       var pdiff=((pYaw-pet.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+       pet.rotation.y+=pdiff*Math.min(1,dt*7);
+     }
+     resolveCollisions(pet.position,0.4);
+     pet.position.y=sp.fly?player.position.y+2.3+Math.sin(elapsed*2.2)*0.25
+       :groundHeightAt(pet.position.x,pet.position.z);
+     animateRealAnimal(pet,elapsed,petDist>0.25?petSpeed:0);
+     }}
    // camera third-person orbit
    var cd2=S.camDist;
    camera.position.set(player.position.x+Math.sin(S.yaw)*Math.cos(S.pitch)*cd2,
@@ -1981,13 +2441,14 @@ function animate(){
  // HUD
  $('hp').style.width=S.hp+'%';$('money').textContent='$'+S.money;
  $('stars').textContent=S.wanted>0?'★'.repeat(Math.ceil(S.wanted)):'';
- $('paths').textContent='🦸 Hero '+Math.floor(S.hero)+' · 👑 Takeover '+Math.floor(S.takeover)+' · 🏢 '+S.businesses+' · 🏠 '+S.properties;
+ $('paths').textContent='🦸 Hero '+Math.floor(S.hero)+' · 👑 Takeover '+Math.floor(S.takeover)+' · 💪 Fitness '+(look.fitness||0)+' · 🐾 '+(S.pets?S.pets.length:1)+'/'+ANIMAL_SPECIES.length+' pets';
  var hh=Math.floor(S.clock/60),mm=Math.floor(S.clock%60);
  $('clock').textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
  $('mode').textContent=S.inside?'Inside '+S.inside.name:S.inCar?'Driving':S.swimming?'Swimming':S.flying?'Flying':S.transformed?'Transformed':'On foot';
  var pr=currentPrompt();var pe=$('prompt');
  if(pr){pe.textContent=pr;pe.classList.remove('hidden')}else pe.classList.add('hidden');
  drawMinimap();
+ if(S.shot)updateShot(dt);
  renderer.render(scene,camera);
  if(params.get('shot')&&!window.__shotReady){window.__shotReady=true;document.title='SHOT-READY'}
 }
@@ -2004,16 +2465,85 @@ function drawMinimap(){
  g.fillStyle='#fff';g.font='bold 10px system-ui';g.textAlign='center';g.fillText('N',66,14);
 }
 
+
+/* ---------- screenshot staging (?shot=feet|creator|workout|abs|dog|animals|animals2) ---------- */
+var shotPeople=[],shotAnimals=[];
+function setupShot(kind){
+ S.mode='play';$('creator').classList.add('hidden');$('hud').classList.add('hidden');
+ $('topbar').classList.add('hidden');$('help').classList.add('hidden');$('minimap').classList.add('hidden');
+ S.shot=kind;
+ var gy=groundHeightAt(0,4);
+ function personAt(gender,x,z,fitness,shoes,top){
+  var L=Object.assign({},look,{gender:gender,fitness:fitness,shoes:shoes,top:top,being:'Human',acc:'None'});
+  var pr=makePerson(L);pr.position.set(x,groundHeightAt(x,z),z);pr.rotation.y=0.25;scene.add(pr);
+  shotPeople.push(pr);return pr;
+ }
+ function animalAt(id,x,z,ry){
+  var an=makeRealAnimal(id,{bonded:id===(look.pet||'shiba')});
+  an.position.set(x,groundHeightAt(x,z),z);an.rotation.y=ry===undefined?0.55:ry;scene.add(an);
+  shotAnimals.push(an);return an;
+ }
+ if(kind==='feet'){
+  personAt('Woman',-0.85,4,55,'#e23b3b','#e23b3b');
+  personAt('Man',0.85,4,70,'#2a6eff','#222831');
+  animalAt('shiba',0,5.6,0.4);
+  player.position.set(30,0,30);if(pet)pet.position.set(32,0,32);
+  S.shotCam={x:0,y:1.28,z:8.4,lx:0,ly:0.88,lz:4};
+ }else if(kind==='abs'){
+  personAt('Woman',-0.85,4,96,'#e23b3b','#e23b3b');
+  personAt('Man',0.85,4,96,'#2a6eff','#37b06b');
+  player.position.set(30,0,30);if(pet)pet.position.set(32,0,32);
+  S.shotCam={x:0,y:1.45,z:7.4,lx:0,ly:1.05,lz:4};
+ }else if(kind==='workout'){
+  player.position.set(gymSpot.x,groundHeightAt(gymSpot.x,gymSpot.z),gymSpot.z);
+  player.rotation.y=0.7;look.fitness=Math.max(look.fitness||0,72);applyFitness(player,look.fitness);
+  S.workout={kind:'push-ups',t:0.4,dur:9999,reps:0,atGym:true};
+  animalAt('husky',gymSpot.x+2.6,gymSpot.z+1.6,-0.5);
+  if(pet)pet.position.set(32,0,32);
+  S.shotCam={x:gymSpot.x+4.6,y:1.7,z:gymSpot.z+4.8,lx:gymSpot.x,ly:0.55,lz:gymSpot.z};
+ }else if(kind==='dog'){
+  personAt('Woman',-1.15,4,55,'#e23b3b','#e23b3b');
+  animalAt('shiba',0.55,4.6,0.75);
+  animalAt('husky',1.85,3.9,0.35);
+  player.position.set(30,0,30);if(pet)pet.position.set(32,0,32);
+  S.shotCam={x:0.2,y:1.22,z:8.2,lx:0.2,ly:0.75,lz:4.2};
+ }else if(kind==='animals'||kind==='animals2'){
+  var ids=kind==='animals'?['shiba','husky','cat','fox','wolf','deer','horse','cow']:
+    ['stag','alpaca','donkey','bull','bear','rat','trex','raptor'];
+  ids.forEach(function(id,i){
+   var x=(i-(ids.length-1)/2)*2.55;
+   animalAt(id,x,6,0.6);
+  });
+  var hawk=animalAt('hawk',5.5,6,0.6);hawk.position.y=3.4;
+  player.position.set(40,0,40);if(pet)pet.position.set(42,0,42);
+  S.shotCam={x:0,y:2.3,z:16.2,lx:0,ly:0.95,lz:6};
+ }else if(kind==='creator'){
+  S.mode='creator';$('creator').classList.remove('hidden');
+  player.position.set(4,groundHeightAt(4,8),8);player.rotation.y=0.4;S.yaw=0.4;
+ }
+}
+function updateShot(dt){
+ shotPeople.forEach(function(pr){animatePerson(pr,elapsed,0)});
+ shotAnimals.forEach(function(an){animateRealAnimal(an,elapsed,0)});
+ if(S.shot==='workout'&&S.workout){S.workout.t+=dt*0.55;updateWorkout(0)}
+ if(S.shotCam){camera.position.set(S.shotCam.x,S.shotCam.y,S.shotCam.z);
+  camera.lookAt(S.shotCam.lx,S.shotCam.ly,S.shotCam.lz)}
+}
+
 /* ---------- boot ---------- */
 rebuildPlayer();
 var startDistrict=params.get('district')||S.districtId||'centro';
 buildWorld(districtForMap(startDistrict)||DISTRICTS[5]);
 player.position.set(4,0,8);player.rotation.y=0.4;
 refreshCreator();
-if(params.get('play')||params.get('shot')){S.mode='play';$('creator').classList.add('hidden');
- player.position.set(7,0,17);player.rotation.y=Math.PI+0.5;S.yaw=0.5;S.pitch=0.30;S.camDist=10.5}
+if(params.get('play')){S.mode='play';$('creator').classList.add('hidden');
+ player.position.set(7,groundHeightAt(7,17),17);player.rotation.y=Math.PI+0.5;S.yaw=0.5;S.pitch=0.30;S.camDist=10.5}
+if(params.get('shot'))setupShot(params.get('shot'));
 if(params.get('people')){S.mode='creator';$('creator').classList.remove('hidden');S.yaw=0.25}
-window.Armyverse3D={scene:scene,player:function(){return player},state:S,travelTo:travelTo,
- districts:DISTRICTS,jobs:JOBS,makePerson:makePerson,makeAnimal:makeAnimal,makeCar:makeCar,makeTree:makeTree,look:look,startMission:startMission};
+window.Armyverse3D={scene:scene,player:function(){return player},pet:function(){return pet},state:S,travelTo:travelTo,
+ districts:DISTRICTS,jobs:JOBS,makePerson:makePerson,makeAnimal:makeAnimal,makeRealAnimal:makeRealAnimal,
+ animalSpecies:ANIMAL_SPECIES,setPetSpecies:setPetSpecies,startWorkout:startWorkout,
+ groundHeightAt:groundHeightAt,resolveCollisions:resolveCollisions,collidesAt:collidesAt,
+ makeCar:makeCar,makeTree:makeTree,look:look,startMission:startMission};
 animate();
 })();

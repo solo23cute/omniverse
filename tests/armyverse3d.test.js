@@ -51,7 +51,7 @@ Object.keys(eras).forEach(function (e) {
 ['7.5 heads','faceTexture','hairTexture','painted face','nose ring','beard','garment folds','belt buckle','hoop','sculpted Sims-like sweep','fitted garment construction','Sims-pet markings','vertex-tapered skull','detailed almond eyes','latheBody','beard / stubble',
  'makeAnimal','animateAnimal','floppy dog ear','whiskers','sauropod-like','werewolf muzzle',
  'layered feathers','realistic sedan proportions','wheel arch','leaf clusters',
- 'ambient realistic animals','trots beside you'].forEach(function (k) {
+ 'ambient REAL animals','bonded real-animal pet follows you'].forEach(function (k) {
   assert.ok(js.indexOf(k) >= 0 || (k==='whiskers' && js.indexOf('wh')>=0), 'Sims-look feature: ' + k);
 });
 assert.ok(js.indexOf("sph(0.34,'#ff4f8a'") < 0, 'pink ball pet removed');
@@ -89,5 +89,32 @@ var html3d = fs.readFileSync(path.join(root, '3d.html'), 'utf8');
 });
 var lic = fs.readFileSync(path.join(root, 'ASSETS-LICENSE.md'), 'utf8');
 assert.ok(lic.indexOf('CC0') >= 0 && lic.indexOf('MakeHuman') >= 0, 'model license documented');
+
+
+// feet / collision / workout / real animals pass
+['addSneakers','chunky visible sneakers','groundClampFeet','groundHeightAt','resolveCollisions',
+ 'addBoxCollider','true building footprint','parked/slow cars are solid','full-body framing',
+ 'startWorkout','push-ups','sit-ups','weights','BEAR DEN GYM','addAbsPanel','applyFitness',
+ 'ANIMAL_SPECIES','makeRealAnimal','animateRealAnimal','setPetSpecies','bond with the',
+ 'Quaternius','CC-BY'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0, 'feet/workout/animals feature: ' + k);
+});
+['js/models/animals-a.js','js/models/animals-b.js'].forEach(function (f) {
+  assert.ok(fs.existsSync(path.join(root, f)), 'animal model file: ' + f);
+  assert.ok(fs.statSync(path.join(root, f)).size > 1000000, 'animal model file non-trivial: ' + f);
+});
+['animals-a.js','animals-b.js','fitRange','optPet','WORKOUT'].forEach(function (k) {
+  assert.ok(html3d.indexOf(k) >= 0, '3d.html loads/shows ' + k);
+});
+var speciesIds = (js.match(/\{id:'[a-z]+',name:/g) || []).length;
+assert.ok(speciesIds >= 22, '22+ real animal species registered, got ' + speciesIds);
+['shiba','husky','cat','fox','wolf','horse','deer','stag','bear','hawk','trex','raptor'].forEach(function (id) {
+  assert.ok(js.indexOf("id:'" + id + "'") >= 0, 'animal species: ' + id);
+});
+assert.ok(lic.indexOf('Quaternius') >= 0 && lic.indexOf('CC-BY 3.0') >= 0 &&
+  lic.indexOf('Poly by Google') >= 0 && lic.indexOf('madtrollstudio') >= 0 &&
+  lic.indexOf('Sherkiz') >= 0, 'animal licenses/attribution documented');
+assert.ok(js.indexOf("model.position.y=0.03") < 0, 'models no longer float 0.03 above ground');
+assert.ok(js.indexOf('Math.max(w,dep)*0.62') < 0, 'oversized circle building collider removed');
 
 console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, Sims-reference people/pets)');

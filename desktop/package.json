@@ -1,7 +1,7 @@
 {
   "name": "armyverse-no-limits",
-  "version": "1.0.0",
-  "description": "Armyverse: No Limits — PC build (Electron)",
+  "version": "1.2.0",
+  "description": "Armyverse: No Limits \u2014 PC build (Electron)",
   "main": "main.js",
   "scripts": {
     "copy-game": "node scripts/copy-game.js",
@@ -16,8 +16,19 @@
   "build": {
     "appId": "com.thatladybear.armyverse",
     "productName": "Armyverse No Limits",
-    "files": ["main.js", "app/**"],
-    "win": { "target": ["nsis", "portable"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "files": [
+      "main.js",
+      "app/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

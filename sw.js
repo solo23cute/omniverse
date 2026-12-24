@@ -1,10 +1,10 @@
 'use strict';
 /* OMNIVERSE service worker: makes the game playable offline after first load */
-var CACHE = 'omniverse-v16';
+var CACHE = 'omniverse-v17';
 var ASSETS = [
   './', './index.html', './style.css?v=11',
   './js/data.js?v=12', './js/gangs.js?v=1', './js/districts.js?v=3', './js/manifest.js?v=8', './js/engine.js?v=12', './js/game.js?v=13', './js/ui.js?v=13',
-  './3d.html','./js/vendor/three.min.js','./js/armyverse3d.js?v=1','./manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'
+  './3d.html','./js/vendor/three.min.js','./js/vendor/GLTFLoader.js','./js/vendor/SkeletonUtils.js','./js/vendor/pako.min.js','./js/models/human-woman.js','./js/models/human-man.js','./js/models/animals-a.js','./js/models/animals-b.js','./js/armyverse3d.js?v=2','./manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'
 ];
 
 self.addEventListener('install', function (e) {
