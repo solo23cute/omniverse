@@ -1,9 +1,9 @@
 'use strict';
 /* OMNIVERSE service worker: makes the game playable offline after first load */
-var CACHE = 'omniverse-v14';
+var CACHE = 'omniverse-v15';
 var ASSETS = [
   './', './index.html', './style.css?v=11',
-  './js/data.js?v=11', './js/gangs.js?v=1', './js/districts.js?v=2', './js/manifest.js?v=8', './js/engine.js?v=12', './js/game.js?v=12', './js/ui.js?v=12',
+  './js/data.js?v=12', './js/gangs.js?v=1', './js/districts.js?v=3', './js/manifest.js?v=8', './js/engine.js?v=12', './js/game.js?v=13', './js/ui.js?v=13',
   './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'
 ];
 
