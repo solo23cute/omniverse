@@ -89,13 +89,17 @@ Armyverse 3D now has procedural facade/asphalt/sidewalk/grass/fabric textures, a
 
 ## Sims-look pass (people, animals, cars, trees, levels)
 
-- People use smooth stylized-realistic Sims-like proportions (~6.5 heads tall,
-  1.8 units vs cars/doors), designed originally in code with no EA assets:
-  larger sculpted heads with soft jaw/chin, big almond eyes with lids/brows,
-  small smooth nose and fuller lips, voluminous sculpted hair (swept fringe,
-  side panels, thick dreadlocks/long/curly styles), fuller lathed torso with
-  collar/hem/waistband garment construction, chunkier tapered arms/legs,
-  hands with fingers and chunky shoes. No snouts on humans.
+- People follow Solo's Sims 4 reference images: tall slender proportions
+  (~7.5 heads tall, 1.81 units vs cars/doors), long legs/arms and a small
+  head, designed originally in code with no EA assets or copied characters.
+  Faces are canvas-painted textures (detailed almond eyes with lashes/liner,
+  stroked brows, nose shading, gradient lips, blush, freckles, moles and
+  painted beards/stubble); hair is strand-textured with a glossy sheen
+  (swept fringe, side panels, wavy long hair, dreadlocks, curly styles);
+  clothes are fitted with plaid/stripes/dots/knit patterns, garment folds,
+  collar/hem/waistband/belt/buttons/pockets; jewelry, hoop earrings, nose
+  rings, brow studs, bracelets and glasses appear across the crowd.
+  No snouts on humans.
 - Aliens (almond dark eyes, elongated skull, slender build), werewolves (muzzle,
   ears, claws, tail), vampires (fangs, pointed ears, bat wings), angels/fairies
   (layered feather/translucent wings), dragonkin, witch, mermaid, robot and ghost
