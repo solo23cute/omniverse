@@ -16,3 +16,5 @@ World ruler, alien takeover, space travel — unlockable story arcs using existi
 Forget/rebirth: new life, keep small bonuses, relive with different choices. Mod-like feature packs (each phase = a pack toggle).
 
 Solo picks phase order; implement one small piece per PR with tests.
+
+City: San Aurelio (keep). Gang: Hometown Hoodrats (Solo). Criminal path can start with Hometown Hoodrats -> mafia leader.
