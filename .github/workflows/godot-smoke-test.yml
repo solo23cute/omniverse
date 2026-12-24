@@ -45,3 +45,6 @@ jobs:
 
       - name: Validate procedural character animations
         run: godot --headless --path godot --script res://tests/character_animation_test.gd
+
+      - name: Validate single-player boot path
+        run: godot --headless --path godot --script res://tests/single_player_boot_test.gd
