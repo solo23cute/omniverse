@@ -17,7 +17,8 @@ var _pitch: float = -0.22
 func _ready() -> void:
 	add_to_group("local_player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	SaveManager.load_player(self)
+	if SaveManager.load_player(self):
+		_pitch = spring_arm.rotation.x
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
