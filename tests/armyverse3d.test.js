@@ -11,7 +11,7 @@ assert.ok(html.indexOf('js/vendor/three.min.js') >= 0 && html.indexOf('js/armyve
 assert.ok(index.indexOf('Play in 3D') >= 0 && index.indexOf('3d.html') >= 0, 'title screen links to 3D');
 assert.ok(sw.indexOf('3d.html') >= 0 && sw.indexOf('three.min.js') >= 0, 'service worker caches 3D');
 // detailed people + Sims-style creator
-['SKINS','HAIRS','OUTFITS','BEINGS','BODIES','eye white','iris','brow','Dreadlocks','animatePerson','Randomize'].forEach(function (k) {
+['SKINS','HAIRS','OUTFITS','BEINGS','BODIES','detailed almond eyes','iris','brow','Dreadlocks','animatePerson','Randomize'].forEach(function (k) {
   assert.ok(js.indexOf(k) >= 0 || html.indexOf(k) >= 0, 'people/creator feature: ' + k);
 });
 // gameplay systems
@@ -48,7 +48,7 @@ Object.keys(eras).forEach(function (e) {
   assert.ok(js.indexOf(k) >= 0, 'humanized visual feature: ' + k);
 });
 // Sims-look pass: smooth stylized-realistic people/pets, alien/supernatural, cars, trees, levels
-['6.5 heads','sculpted Sims-like sweep','Sims-like garment construction','Sims-pet markings','vertex-tapered skull','almond eye white','latheBody','no separate spheres',
+['7.5 heads','faceTexture','hairTexture','painted face','nose ring','beard','garment folds','belt buckle','hoop','sculpted Sims-like sweep','fitted garment construction','Sims-pet markings','vertex-tapered skull','detailed almond eyes','latheBody','beard / stubble',
  'makeAnimal','animateAnimal','floppy dog ear','whiskers','sauropod-like','werewolf muzzle',
  'layered feathers','realistic sedan proportions','wheel arch','leaf clusters',
  'ambient realistic animals','trots beside you'].forEach(function (k) {
@@ -56,4 +56,4 @@ Object.keys(eras).forEach(function (e) {
 });
 assert.ok(js.indexOf("sph(0.34,'#ff4f8a'") < 0, 'pink ball pet removed');
 assert.ok(js.indexOf('pet.rotation.x+=') < 0, 'pet no longer tumbles like a ball');
-console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, Sims-look people/pets)');
+console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, Sims-reference people/pets)');

@@ -15,8 +15,11 @@
    human proportions, tapered skull/jaw, almond eyes, human nose/lips, lathed torso,
    realistic dog/cat/dino animals, alien/supernatural anatomy, sedan cars, leaf-cluster
    trees, deeper level lighting. Sims-look pass: smooth stylized-realistic
-   proportions (~6.5 heads), larger sculpted heads/faces/hair, fuller bodies,
-   chunky Sims-like pets; original implementation, no EA assets. Original art,
+   people, chunky Sims-like pets. Reference pass (Solo's Sims 4 images):
+   tall slender ~7.5 heads, long legs/arms, small head, canvas painted face
+   (detailed eyes/lashes/brows/nose/lips/blush/freckles/beards), strand-
+   textured hair with shine, fitted patterned clothes with folds, jewelry,
+   piercings and glasses; original implementation, no EA assets/characters. Original art,
    inspired-by open-world feel only. Honest scope: stylized, not AAA/GTA6
    photorealism. Classic 2D game untouched. */
 (function(){
@@ -112,7 +115,7 @@ var sun=new THREE.DirectionalLight(0xffe3b3,1.35);sun.position.set(70,95,35);sun
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
 
 var matCache={};
-function mat(color,opts){var k=color+JSON.stringify(opts||{});if(!matCache[k])matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:color,roughness:0.82,metalness:0.04},opts||{}));return matCache[k]}
+function mat(color,opts){var k=color+JSON.stringify(opts||{});if(!matCache[k]){var c=new THREE.Color(color);if(c.convertSRGBToLinear)c.convertSRGBToLinear();matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.82,metalness:0.04},opts||{}))}return matCache[k]}
 function box(w,h,d,color,x,y,z,parent,opts){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts));m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
 function cyl(rt,rb,h,color,x,y,z,parent,seg,opts){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),mat(color,opts));m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
 function sph(r,color,x,y,z,parent,sx,sy,sz,opts){var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat(color,opts));m.position.set(x||0,y||0,z||0);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;(parent||scene).add(m);return m}
@@ -145,7 +148,7 @@ function windowTexture(base,glow){
 function canvasTex(w,h,draw,rx,ry){
  var cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);
  var tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;
- tx.repeat.set(rx||1,ry||1);tx.anisotropy=4;
+ tx.repeat.set(rx||1,ry||1);tx.anisotropy=4;tx.encoding=THREE.sRGBEncoding;
 return tx;
 }
 function noiseOver(g,w,h,n,cols,aMax,rMax){for(var i=0;i<n;i++){g.globalAlpha=Math.random()*aMax;
@@ -191,6 +194,12 @@ function fabricTexture(color,pattern){
    g.beginPath();g.moveTo(18,0);g.lineTo(18,h);g.moveTo(w-18,0);g.lineTo(w-18,h);g.stroke();g.setLineDash([])}
   if(pattern==='dots'){g.fillStyle='rgba(255,255,255,.8)';
    for(var y2=14;y2<h;y2+=28)for(var x2=14;x2<w;x2+=28){g.beginPath();g.arc(x2,y2,4,0,7);g.fill()}}
+  if(pattern==='knit'){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=2;
+   for(var y3=4;y3<h;y3+=8){g.beginPath();g.moveTo(0,y3);g.lineTo(w,y3);g.stroke()}}
+  // soft vertical garment folds (light crest, dark trough) over every fabric
+  for(var fx=0;fx<w;fx+=16){var fg=g.createLinearGradient(fx,0,fx+16,0);
+   fg.addColorStop(0,'rgba(0,0,0,.16)');fg.addColorStop(0.45,'rgba(255,255,255,.10)');
+   fg.addColorStop(1,'rgba(0,0,0,.16)');g.fillStyle=fg;g.fillRect(fx,0,16,h)}
  },2,2);
 }
 function facadeTexture(base,glow,era){
@@ -341,7 +350,121 @@ function streetProp(kind,x,z,ry,theme,era,d){
  return g;
 }
 
-/* ---------- detailed people: smooth Sims-look proportions (~6.5 heads tall) ---------- */
+/* ---------- detailed people: tall slender ~7.5 heads, painted face ---------- */
+/* ---------- painted face + strand hair textures (original, canvas) ---------- */
+function shadeHex(hex,amt){var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+ r=clamp(Math.round(r+amt),0,255);g=clamp(Math.round(g+amt),0,255);b=clamp(Math.round(b+amt),0,255);
+ return 'rgb('+r+','+g+','+b+')'}
+function faceTexture(L,skin,fem,beard,seed){
+ var r=rng(seed);
+ return canvasTex(512,512,function(g,w,h){
+  g.fillStyle=skin;g.fillRect(0,0,w,h);
+  // skin shading: darker back/sides, lit face plane (front of sphere is u=0.25)
+  var cx=w*0.25;
+  var grad=g.createLinearGradient(0,0,w,0);
+  grad.addColorStop(0,'rgba(60,30,18,.28)');grad.addColorStop(0.16,'rgba(60,30,18,.05)');
+  grad.addColorStop(0.25,'rgba(255,240,220,.14)');grad.addColorStop(0.34,'rgba(60,30,18,.05)');
+  grad.addColorStop(0.55,'rgba(60,30,18,.30)');grad.addColorStop(1,'rgba(60,30,18,.28)');
+  g.fillStyle=grad;g.fillRect(0,0,w,h);
+  var vg=g.createLinearGradient(0,0,0,h);
+  vg.addColorStop(0,'rgba(255,255,255,.10)');vg.addColorStop(0.75,'rgba(0,0,0,0)');
+  vg.addColorStop(1,'rgba(70,35,20,.22)');g.fillStyle=vg;g.fillRect(0,0,w,h);
+  noiseOver(g,w,h,900,['rgba(255,255,255,.5)','rgba(90,45,25,.5)'],0.05,1.6);
+  function ell(x,y,rx,ry,fill){g.fillStyle=fill;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()}
+  // cheek contour + blush
+  [-1,1].forEach(function(sd){
+   ell(cx+52*sd,300,26,34,'rgba(120,60,35,.06)');
+   ell(cx+46*sd,294,26,15,fem?'rgba(230,105,130,.24)':'rgba(200,110,90,.08)');
+   ell(cx+40*sd,286,13,7,fem?'rgba(245,160,175,.30)':'rgba(220,150,120,.12)');
+  });
+  ell(cx,392,26,14,'rgba(120,60,35,.10)'); // chin/jaw shade
+  // eyeshadow
+  if(fem)[-1,1].forEach(function(sd){ell(cx+35*sd,208,24,13,'rgba(150,90,110,.28)');
+   ell(cx+35*sd,203,17,8,'rgba(210,150,160,.25)')});
+  // brows: many short strokes, arched
+  [-1,1].forEach(function(sd){
+   g.strokeStyle=shadeHex(L.hairCol==='#f2ead8'?'#8a6a42':L.hairCol,-8);g.lineCap='round';
+   for(var i=0;i<26;i++){var t=i/25,bx=cx+sd*(13+t*46),by=200-Math.sin(t*Math.PI)*10+t*6;
+    g.lineWidth=4.4-t*2.0;g.globalAlpha=0.55+r()*0.4;g.beginPath();
+    g.moveTo(bx,by+3);g.lineTo(bx+sd*5,by-2-r()*2);g.stroke()}
+   g.globalAlpha=1;
+  });
+  // detailed almond eyes: white, iris, pupil, glints, lash line + wing + lower lashes
+  [-1,1].forEach(function(sd){
+   var ex=cx+37*sd,ey=232;
+   g.fillStyle='rgba(90,45,30,.20)';g.beginPath();g.ellipse(ex,ey+2,23,12.5,0,0,7);g.fill();
+   g.fillStyle='#f8f4ee';g.beginPath();
+   g.moveTo(ex-22,ey);g.quadraticCurveTo(ex,ey-13,ex+22,ey);
+   g.quadraticCurveTo(ex,ey+11,ex-22,ey);g.fill();
+   var ig=g.createRadialGradient(ex,ey,1,ex,ey,9);
+   ig.addColorStop(0,shadeHex(L.eyes,70));ig.addColorStop(0.65,L.eyes);ig.addColorStop(1,'#140c08');
+   g.fillStyle=ig;g.beginPath();g.arc(ex,ey,10.6,0,7);g.fill();
+   g.fillStyle='#0a0705';g.beginPath();g.arc(ex,ey,5.0,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(ex-3.6,ey-4.2,2.6,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.65)';g.beginPath();g.arc(ex+3.4,ey+3,1.2,0,7);g.fill();
+   g.strokeStyle='#17100c';g.lineCap='round';g.lineWidth=fem?5.0:3.8;
+   g.beginPath();g.moveTo(ex-22,ey+1);g.quadraticCurveTo(ex,ey-14,ex+22,ey);g.stroke();
+   if(fem){g.lineWidth=3.4;g.beginPath();g.moveTo(ex+sd*21,ey-1);
+    g.lineTo(ex+sd*30,ey-7);g.stroke(); // winged liner
+    g.lineWidth=1.7;for(var l=0;l<6;l++){var lx=ex-16+l*6.4;
+     g.beginPath();g.moveTo(lx,ey+9);g.lineTo(lx+(l-2.5)*1.0,ey+12.5);g.stroke()}}
+   g.strokeStyle='rgba(60,32,22,.45)';g.lineWidth=1.4;
+   g.beginPath();g.moveTo(ex-18,ey+3);g.quadraticCurveTo(ex,ey+12,ex+18,ey+3);g.stroke();
+  });
+  // nose: bridge highlight, side shadow, tip, nostrils
+  g.fillStyle='rgba(255,242,225,.18)';g.fillRect(cx-2.5,240,5,50);
+  g.fillStyle='rgba(110,55,32,.16)';g.fillRect(cx+5,244,5,44);g.fillRect(cx-10,244,4,40);
+  ell(cx,296,10,7,'rgba(255,240,222,.28)');
+  [-1,1].forEach(function(sd){ell(cx+8*sd,301,4.6,3,'rgba(80,40,26,.55)');
+   g.strokeStyle='rgba(100,52,34,.4)';g.lineWidth=2;g.beginPath();
+   g.arc(cx+9*sd,298,6,sd>0?0.4:2.2,sd>0?2.4:4.2);g.stroke()});
+  // freckles + a mole
+  if(r()<0.65){g.fillStyle='rgba(122,72,40,.5)';
+   for(var f=0;f<46;f++){var fx=cx+(r()-0.5)*104,fy=282+r()*30;
+    g.beginPath();g.arc(fx,fy,0.8+r()*1.3,0,7);g.fill()}}
+  if(r()<0.5){g.fillStyle='rgba(70,38,24,.8)';g.beginPath();
+   g.arc(cx+(r()<0.5?-46:46),318+r()*22,2.1,0,7);g.fill()}
+  // lips: cupid bow, gradient, mouth line, gloss
+  var lip=fem?'#a83a54':'#8a5244',lip2=fem?'#cf6a84':'#a56c5c';
+  var lg=g.createLinearGradient(0,338,0,368);lg.addColorStop(0,lip);lg.addColorStop(1,lip2);
+  g.fillStyle=lg;g.beginPath();
+  g.moveTo(cx-26,352);g.quadraticCurveTo(cx-11,338,cx-2,347);g.quadraticCurveTo(cx,344,cx+2,347);
+  g.quadraticCurveTo(cx+11,338,cx+26,352);g.quadraticCurveTo(cx+15,370,cx,371);
+  g.quadraticCurveTo(cx-15,370,cx-26,352);g.fill();
+  g.strokeStyle='rgba(80,30,32,.75)';g.lineWidth=2.2;g.beginPath();
+  g.moveTo(cx-25,352);g.quadraticCurveTo(cx,358,cx+25,352);g.stroke();
+  g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(cx-7,362,10,3,-0.15,0,7);g.fill();
+  // beard / stubble painted along jaw + mustache (geometry-free, follows taper)
+  if(beard){
+   g.strokeStyle=shadeHex(L.hairCol,-4);g.lineCap='round';
+   for(var i2=0;i2<850;i2++){var a=(r()-0.5)*2.2,rad=46+r()*30;
+    var bx2=cx+Math.sin(a)*rad*1.45,by2=322+Math.cos(a)*rad*0.95+r()*8;
+    if(by2<342&&Math.abs(bx2-cx)<30)continue; // keep lips clear
+    g.globalAlpha=0.45+r()*0.55;g.lineWidth=2.0+r()*1.6;g.beginPath();
+    g.moveTo(bx2,by2);g.lineTo(bx2+(r()-0.5)*3,by2+5+r()*5);g.stroke()}
+   for(var m2=0;m2<70;m2++){var mx=cx+(r()-0.5)*42,my=336+r()*7;
+    g.globalAlpha=0.5+r()*0.5;g.lineWidth=1.8;g.beginPath();
+    g.moveTo(mx,my);g.lineTo(mx+(r()-0.5)*3,my+4);g.stroke()}
+   g.globalAlpha=1;
+  }
+ });
+}
+function hairTexture(col){
+ return canvasTex(256,256,function(g,w,h){
+  g.fillStyle=col;g.fillRect(0,0,w,h);
+  var r=rng(hash(col));
+  for(var i=0;i<340;i++){var x=r()*w,light=r()<0.34;
+   g.strokeStyle=light?shadeHex(col,30):shadeHex(col,-22);
+   g.globalAlpha=light?0.10+r()*0.22:0.25+r()*0.45;g.lineWidth=0.8+r()*1.8;g.beginPath();
+   g.moveTo(x,-6);g.bezierCurveTo(x+10*(r()-0.5),h*0.33,x+14*(r()-0.5),h*0.66,x+8*(r()-0.5),h+6);g.stroke()}
+  g.globalAlpha=1;
+  var shine=g.createLinearGradient(0,0,w,0); // glossy sheen band
+  shine.addColorStop(0,'rgba(255,255,255,0)');shine.addColorStop(0.42,'rgba(255,255,255,.09)');
+  shine.addColorStop(0.58,'rgba(255,255,255,.05)');shine.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=shine;g.fillRect(0,0,w,h);
+ },3,1);
+}
+
 function ellipsoid(r,color,x,y,z,parent,sx,sy,sz,opts){
  var m=sph(r,color,x,y,z,parent,sx,sy,sz,opts);return m;
 }
@@ -353,237 +476,256 @@ function latheBody(points,material,parent,sx,sz){
 function makePerson(L){
  L=Object.assign({},look,L||{});
  var g=new THREE.Group();g.userData.look=L;
- var bodyW={Slim:0.92,Average:1.07,Curvy:1.23,Muscular:1.25,Big:1.43}[L.body]||1.07;
+ // tall slender Sims-reference proportions: ~7.5 heads, long legs/arms, small head
+ var bodyW={Slim:0.92,Average:1.02,Curvy:1.16,Muscular:1.20,Big:1.38}[L.body]||1.02;
  var fem=L.gender==='Woman', masc=L.gender==='Man';
- if(L.being==='Alien')bodyW*=0.90;
+ if(L.being==='Alien')bodyW*=0.88;
  var skin=L.being==='Ghost'?'#e8f4ff':L.being==='Robot'?'#aeb9c4':L.being==='Vampire'?'#e9d8d2':L.being==='Alien'&&L.skin===look.skin?'#8fc7a4':L.skin;
  var top=L.outfit==='Hero suit'?'#c9183a':L.top, bottom=L.bottom;
- var topMat=new THREE.MeshStandardMaterial({map:fabricTexture(top,L.outfit==='Tee & jeans'?'stripes':L.outfit==='Dress'?'dots':L.outfit==='Sporty'?'stripes':'plain'),roughness:0.94});
- var botMat=new THREE.MeshStandardMaterial({map:fabricTexture(bottom,'denim'),roughness:0.96});
- var skinMat=new THREE.MeshStandardMaterial({color:new THREE.Color(skin),roughness:L.being==='Robot'?0.32:0.42,metalness:L.being==='Robot'?0.65:0.0});
- var hairMat=new THREE.MeshStandardMaterial({color:new THREE.Color(L.hairCol),roughness:0.52});
+ var seed=hash([L.skin,L.hair,L.hairCol,L.gender,L.eyes,L.being].join('|'));
+ var sr=rng(seed);
+ var beard=L.beard!==undefined?L.beard:(masc&&sr()<0.55);
+ var piercing=L.piercing!==undefined?L.piercing:(sr()<0.42);
+ var jewelry=L.jewelry!==undefined?L.jewelry:(sr()<0.55);
+ var pattern=L.outfit==='Tee & jeans'?(sr()<0.5?'plaid':'stripes'):L.outfit==='Dress'?'dots':
+   L.outfit==='Sporty'?'stripes':L.outfit==='Hoodie & pants'?'knit':L.outfit==='Era clothes'?'plaid':'plain';
+ var topMat=new THREE.MeshStandardMaterial({map:fabricTexture(top,pattern),roughness:0.92});
+ var botMat=new THREE.MeshStandardMaterial({map:fabricTexture(bottom,'denim'),roughness:0.95});
+ var skinCol=new THREE.Color(skin);if(skinCol.convertSRGBToLinear)skinCol.convertSRGBToLinear();
+ var skinMat=new THREE.MeshStandardMaterial({color:skinCol,roughness:L.being==='Robot'?0.32:0.46,metalness:L.being==='Robot'?0.65:0.0});
+ var faceMat=(L.being==='Alien'||L.being==='Robot')?skinMat:
+   new THREE.MeshStandardMaterial({map:faceTexture(L,skin,fem,beard,seed),roughness:0.48});
+ var hairMat=new THREE.MeshStandardMaterial({map:hairTexture(L.hairCol),roughness:0.42});
  function paint(mesh,m){mesh.material=m;return mesh}
  function skinEll(r,x,y,z,parent,sx,sy,sz){return paint(ellipsoid(r,skin,x,y,z,parent,sx,sy,sz),skinMat)}
  function hairEll(r,x,y,z,parent,sx,sy,sz){return paint(ellipsoid(r,L.hairCol,x,y,z,parent,sx,sy,sz),hairMat)}
  var parts={};
- var legLen=L.being==='Alien'?1.04:1;
- // legs: long, tapered thigh/shin, knee, ankle, realistic shoe with toe box + sole
+ var dress=L.outfit==='Dress', sporty=L.outfit==='Sporty', tee=L.outfit==='Tee & jeans';
+ // long slender legs: tapered thigh/shin, knee, calf, ankle, fitted shoe
  function leg(side){
-  var hip=new THREE.Group();hip.position.set(0.112*side*bodyW,0.88,0);g.add(hip);
-  paint(cyl(0.090*bodyW,0.066*bodyW,0.40,bottom,0,-0.20,0,hip,16),botMat);
-  ellipsoid(0.064*bodyW,bottom,0,-0.41,0.014,hip,1,0.82,1); // knee
-  var knee=new THREE.Group();knee.position.set(0,-0.42,0);hip.add(knee);
-  var shinCol=(L.outfit==='Dress'||L.outfit==='Sporty')?skin:bottom;
-  var shin=cyl(0.064*bodyW,0.044*bodyW,0.38,shinCol,0,-0.19,0,knee,16);
-  if(shinCol===skin)paint(shin,skinMat);else paint(shin,botMat);
-  ellipsoid(0.056*bodyW,shinCol,0,-0.10,-0.034,knee,0.95,1.45,0.82); // calf
-  skinEll(0.036,0,-0.395,0,knee,0.9,0.8,0.9); // ankle
-  paint(cyl(0.052*bodyW,0.056*bodyW,0.055,bottom,0,-0.365,0,knee,14),botMat); // trouser cuff
-  var shoe=ellipsoid(0.070,L.shoes,0,-0.418,0.064,knee,0.98,0.64,2.1);
-  box(0.118,0.032,0.30,'#f4f1ea',0,-0.448,0.064,knee); // sole
-  for(var lc=0;lc<3;lc++)box(0.068,0.009,0.020,'#ffffff',0,-0.385,0.020+lc*0.050,knee);
+  var hip=new THREE.Group();hip.position.set(0.088*side*bodyW*(fem?1.10:1),0.97,0);g.add(hip);
+  paint(cyl(0.076*bodyW,0.056*bodyW,0.46,bottom,0,-0.23,0,hip,16),botMat);
+  paint(ellipsoid(0.052*bodyW,bottom,0,-0.465,0.008,hip,1,0.82,1),botMat); // knee
+  var knee=new THREE.Group();knee.position.set(0,-0.47,0);hip.add(knee);
+  var shinCol=(dress||sporty)?skin:bottom;
+  var shin=cyl(0.054*bodyW,0.037*bodyW,0.42,shinCol,0,-0.21,0,knee,16);
+  paint(shin,shinCol===skin?skinMat:botMat);
+  var calf=ellipsoid(0.050*bodyW,shinCol,0,-0.11,-0.028,knee,0.92,1.6,0.82);
+  if(shinCol===skin)paint(calf,skinMat);
+  skinEll(0.028,0,-0.43,0,knee,0.9,0.8,0.9); // ankle
+  if(!dress&&!sporty)paint(cyl(0.040*bodyW,0.043*bodyW,0.05,bottom,0,-0.405,0,knee,14),botMat); // trouser cuff
+  if(sporty)paint(cyl(0.042*bodyW,0.045*bodyW,0.06,'#f5f5f5',0,-0.40,0,knee,14),skinMat); // sock
+  var shoe=ellipsoid(0.058,L.shoes,0,-0.455,0.055,knee,0.92,0.58,2.05);
+  box(0.092,0.024,0.24,'#f4f1ea',0,-0.482,0.055,knee); // sole
+  for(var lc=0;lc<3;lc++)box(0.056,0.008,0.018,'#ffffff',0,-0.428,0.015+lc*0.045,knee); // laces
   return{hip:hip,knee:knee};
  }
  parts.legL=leg(-1);parts.legR=leg(1);
- // pelvis + torso as lathed, elliptical human silhouette (waist, ribs, shoulders)
- var torso=new THREE.Group();torso.position.y=0.88;g.add(torso);parts.torso=torso;
- latheBody([[0.001,-0.10],[0.135,-0.09],[0.178*bodyW*(fem?1.07:1),-0.02],[0.172*bodyW,0.06],[0.145*bodyW,0.15]],botMat,torso,1,0.76);
- latheBody([[0.140*bodyW,0.10],[0.144*bodyW,0.20],[0.166*bodyW*(masc?1.06:1),0.34],[0.168*bodyW,0.44],[0.142*bodyW,0.53],[0.078,0.60],[0.001,0.615]],topMat,torso,1,0.74);
- // chest shape comes from the lathed torso profile — no separate spheres
- // sloped shoulders / trapezius
+ // pelvis + fitted torso: narrow waist, ribs, chest, sloped shoulders
+ var torso=new THREE.Group();torso.position.y=0.97;g.add(torso);parts.torso=torso;
+ latheBody([[0.001,-0.10],[0.118,-0.09],[0.156*bodyW*(fem?1.12:1),-0.02],[0.150*bodyW,0.05],[0.124*bodyW,0.13]],botMat,torso,1,0.70);
+ latheBody([[0.120*bodyW,0.09],[0.114*bodyW*(fem?0.94:1),0.20],[0.136*bodyW,0.33],
+   [0.142*bodyW*(masc?1.10:1),0.43],[0.122*bodyW,0.52],[0.062,0.59],[0.001,0.605]],topMat,torso,1,0.68);
  [-1,1].forEach(function(s){
-  var sh2=paint(ellipsoid(0.070,top,0.154*s*bodyW,0.525,0,torso,1.42,0.64,0.90),topMat);
-  sh2.rotation.z=-s*0.28;});
- // Sims-like garment construction: collar, hem, waistband, centre seam
- var collar=new THREE.Mesh(new THREE.TorusGeometry(0.072,0.020,10,24),topMat);
- collar.position.set(0,0.575,0.012);collar.rotation.x=Math.PI/2.25;collar.scale.set(1.15,0.82,1);torso.add(collar);
- var hem=cyl(0.162*bodyW,0.168*bodyW,0.055,top,0,0.145,0,torso,24);hem.scale.z=0.74;paint(hem,topMat);
- var waist=cyl(0.174*bodyW,0.178*bodyW,0.060,bottom,0,0.075,0,torso,24);waist.scale.z=0.76;paint(waist,botMat);
- box(0.008,0.30,0.006,'#3a3438',0,0.34,0.126,torso);
- [-1,1].forEach(function(s){box(0.075,0.018,0.010,bottom,0.085*s*bodyW,0.045,0.122,torso)}); // pocket tops
- if(L.outfit==='Hoodie & pants'){box(0.19,0.11,0.014,top,0,0.17,0.098,torso);
-  paint(ellipsoid(0.11,top,0,0.56,-0.10,torso,1.25,0.75,0.65),topMat);
-  cyl(0.004,0.004,0.09,'#e8e2da',-0.028,0.47,0.105,torso,6);cyl(0.004,0.004,0.09,'#e8e2da',0.028,0.47,0.105,torso,6)}
- if(L.outfit==='Suit'){box(0.11,0.34,0.018,'#ffffff',0,0.36,0.108,torso);box(0.035,0.30,0.02,'#c9183a',0,0.33,0.118,torso);
-  [-1,1].forEach(function(s){var lap=box(0.07,0.24,0.016,top,0.075*s,0.42,0.108,torso);lap.rotation.z=s*0.22})}
- if(L.outfit==='Hero suit'){ellipsoid(0.055,'#ffd23f',0,0.42,0.115,torso,1,1,0.35);
-  var cape=box(0.40,0.78,0.025,'#7a1028',0,0.08,-0.16,torso);cape.rotation.x=0.10}
- if(L.outfit==='Dress'){latheBody([[0.315*bodyW,-0.30],[0.305*bodyW,-0.27],[0.225*bodyW,-0.10],[0.165*bodyW,0.08],[0.145*bodyW,0.22]],topMat,torso,1,0.78)}
- if(L.outfit==='Work uniform'){box(0.24,0.045,0.018,'#ffd23f',0,0.38,0.11,torso);box(0.24,0.045,0.018,'#c0c8d0',0,0.26,0.11,torso)}
- if(L.being==='Robot'){box(0.16,0.02,0.015,'#39434e',0,0.34,0.112,torso);
-  ellipsoid(0.028,'#35e0ff',0,0.44,0.112,torso,1,1,0.4)}
- // arms: upper arm, elbow, forearm, wrist, flattened hand + fingers (fingertips mid-thigh)
+  var sh2=paint(ellipsoid(0.052,top,0.132*s*bodyW,0.515,0,torso,1.5,0.60,0.88),topMat);
+  sh2.rotation.z=-s*0.30;});
+ // fitted garment construction: collar, hem, waistband + belt buckle, placket buttons, pockets
+ if(!dress){var collar=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.013,10,24),topMat);
+  collar.position.set(0,0.552,0.010);collar.rotation.x=Math.PI/2.25;collar.scale.set(1.15,0.82,1);torso.add(collar)}
+ var hem=cyl(0.120*bodyW,0.126*bodyW,0.045,top,0,0.13,0,torso,24);hem.scale.z=0.68;paint(hem,topMat);
+ var waist=cyl(0.148*bodyW,0.152*bodyW,0.055,bottom,0,0.065,0,torso,24);waist.scale.z=0.70;paint(waist,botMat);
+ if(!dress){box(0.045,0.032,0.010,'#d8b25a',0,0.065,0.104,torso,{metalness:0.8,roughness:0.3}); // belt buckle
+  if(L.outfit==='Suit'||L.outfit==='Era clothes')for(var bt=0;bt<4;bt++)ellipsoid(0.008,'#f2ead8',0,0.48-bt*0.09,0.096-bt*0.004,torso,1,1,0.5); // buttons
+  [-1,1].forEach(function(s){var pk=paint(box(0.062,0.014,0.008,bottom,0.076*s*bodyW,0.035,0.100,torso),botMat);
+   pk.rotation.z=s*0.35})} // jean pocket tops
+ if(L.outfit==='Hoodie & pants'){paint(box(0.15,0.095,0.012,top,0,0.16,0.080,torso),topMat);
+  paint(ellipsoid(0.092,top,0,0.55,-0.085,torso,1.25,0.75,0.62),topMat);
+  cyl(0.0035,0.0035,0.09,'#e8e2da',-0.024,0.46,0.090,torso,6);cyl(0.0035,0.0035,0.09,'#e8e2da',0.024,0.46,0.090,torso,6)}
+ if(L.outfit==='Suit'){box(0.09,0.32,0.015,'#ffffff',0,0.35,0.090,torso);box(0.030,0.28,0.017,'#c9183a',0,0.32,0.099,torso);
+  [-1,1].forEach(function(s){var lap=box(0.058,0.22,0.014,top,0.062*s,0.41,0.090,torso);lap.rotation.z=s*0.22})}
+ if(L.outfit==='Hero suit'){ellipsoid(0.046,'#ffd23f',0,0.41,0.096,torso,1,1,0.35);
+  var cape=box(0.34,0.80,0.022,'#7a1028',0,0.04,-0.135,torso);cape.rotation.x=0.10}
+ if(dress){latheBody([[0.255*bodyW,-0.44],[0.245*bodyW,-0.41],[0.185*bodyW,-0.18],
+   [0.132*bodyW,0.04],[0.112*bodyW,0.20]],topMat,torso,1,0.72)} // fitted waist, flared skirt to knees
+ if(L.outfit==='Work uniform'){box(0.20,0.04,0.015,'#ffd23f',0,0.37,0.092,torso);box(0.20,0.04,0.015,'#c0c8d0',0,0.25,0.092,torso)}
+ if(L.being==='Robot'){box(0.14,0.018,0.013,'#39434e',0,0.33,0.094,torso);
+  ellipsoid(0.024,'#35e0ff',0,0.43,0.094,torso,1,1,0.4)}
+ // jewelry: choker / necklace with pendant
+ if(jewelry&&L.being!=='Robot'){
+  var chok=new THREE.Mesh(new THREE.TorusGeometry(0.053,0.0048,8,26),mat(fem?'#1c1c22':'#c0c8d0',{metalness:0.6,roughness:0.35}));
+  chok.position.set(0,0.618,0.010);chok.rotation.x=Math.PI/2.15;torso.add(chok);
+  ellipsoid(0.011,'#ffd23f',0,0.545,0.088,torso,0.8,1.25,0.45);
+ }
+ // long slender arms: deltoid, upper arm, elbow, forearm, wrist, hand + fingers
  function arm(side){
-  var sh=new THREE.Group();sh.position.set(0.222*side*bodyW,0.52,0);torso.add(sh);
-  paint(ellipsoid(0.063*bodyW,top,0,-0.02,0,sh,0.98,1.22,0.98),topMat); // deltoid
-  paint(cyl(0.061*bodyW,0.049*bodyW,0.24,top,0,-0.14,0,sh,15),topMat);
-  var el=new THREE.Group();el.position.y=-0.27;sh.add(el);
-  ellipsoid(0.048*bodyW,top,0,0,0,el,1,0.85,1);
-  var foreCol=(L.outfit==='Tee & jeans'||L.outfit==='Dress'||L.outfit==='Sporty')?skin:top;
-  var fore=cyl(0.050*bodyW,0.038*bodyW,0.22,foreCol,0,-0.11,0,el,15);
-  if(foreCol===skin)paint(fore,skinMat);else paint(fore,topMat);
-  ellipsoid(0.047*bodyW,foreCol,0,-0.065,-0.014,el,0.95,1.55,0.9);
-  skinEll(0.032,0,-0.235,0,el,0.9,0.8,0.9); // wrist
-  var hand=skinEll(0.050,0,-0.292,0.005,el,0.80,1.22,0.44); // palm
-  for(var f=0;f<4;f++){var fg=cyl(0.009,0.007,0.058-(f===0||f===3?0.012:0),skin,(f-1.5)*0.019,-0.372,0.007,el,7);paint(fg,skinMat)}
-  var thumb=cyl(0.0095,0.0075,0.048,skin,-side*0.038,-0.315,0.014,el,7);thumb.rotation.z=side*0.55;paint(thumb,skinMat);
-  if(L.being==='Werewolf'||L.being==='Hybrid')for(var c=0;c<4;c++)cone(0.007,0.038,'#e8e2d4',(c-1.5)*0.019,-0.418,0.009,el,6).rotation.x=Math.PI;
-  sh.rotation.z=side*0.055;el.rotation.x=-0.22;
+  var sh=new THREE.Group();sh.position.set(0.156*side*bodyW,0.515,0);torso.add(sh);
+  var bare=dress||sporty;
+  var delt=ellipsoid(0.047*bodyW,bare?skin:top,0,-0.04,0,sh,0.90,1.5,0.90);
+  paint(delt,bare?skinMat:topMat);
+  var upper=cyl(0.050*bodyW,0.040*bodyW,0.32,bare?skin:top,0,-0.17,0,sh,15);
+  paint(upper,bare?skinMat:topMat);
+  if(tee)paint(cyl(0.052*bodyW,0.048*bodyW,0.07,top,0,-0.075,0,sh,15),topMat); // short sleeve
+  var el=new THREE.Group();el.position.y=-0.32;sh.add(el);
+  skinEll(0.036*bodyW,0,0,0,el,1,0.85,1);
+  var foreCol=(tee||dress||sporty)?skin:top;
+  var fore=cyl(0.044*bodyW,0.032*bodyW,0.27,foreCol,0,-0.135,0,el,15);
+  paint(fore,foreCol===skin?skinMat:topMat);
+  var farm=ellipsoid(0.041*bodyW,foreCol,0,-0.08,-0.011,el,0.92,1.6,0.88);
+  if(foreCol===skin)paint(farm,skinMat);
+  skinEll(0.025,0,-0.285,0,el,0.9,0.8,0.9); // wrist
+  if(jewelry){var br=new THREE.Mesh(new THREE.TorusGeometry(0.031,0.0045,8,22),
+    mat('#d8b25a',{metalness:0.85,roughness:0.28}));
+   br.position.y=-0.272;br.rotation.x=Math.PI/2;el.add(br)} // bracelet
+  skinEll(0.041,0,-0.335,0.004,el,0.78,1.25,0.42); // palm
+  for(var f=0;f<4;f++){var fg=cyl(0.0072,0.0056,0.062-(f===0||f===3?0.013:0),skin,(f-1.5)*0.0155,-0.415,0.006,el,7);paint(fg,skinMat)}
+  var thumb=cyl(0.0076,0.006,0.05,skin,-side*0.031,-0.36,0.012,el,7);thumb.rotation.z=side*0.55;paint(thumb,skinMat);
+  if(L.being==='Werewolf'||L.being==='Hybrid')for(var c=0;c<4;c++)cone(0.006,0.036,'#e8e2d4',(c-1.5)*0.0155,-0.462,0.008,el,6).rotation.x=Math.PI;
+  sh.rotation.z=side*0.02;el.rotation.x=-0.16;
   return{sh:sh,el:el};
  }
  parts.armL=arm(-1);parts.armR=arm(1);
- // neck + head: vertex-tapered skull (cranium, cheeks, jaw, chin), not a ball
- paint(cyl(0.054,0.066,0.12,skin,0,0.635,0.004,torso,16),skinMat);
- var head=new THREE.Group();head.position.y=0.765;torso.add(head);parts.head=head;
- var skullGeo=new THREE.SphereGeometry(1,30,24);
+ // long neck + small head: vertex-tapered skull with painted face texture
+ paint(cyl(0.046,0.056,0.14,skin,0,0.63,0.003,torso,16),skinMat);
+ var head=new THREE.Group();head.position.y=0.715;torso.add(head);parts.head=head;
+ var skullGeo=new THREE.SphereGeometry(1,36,28);
  var pos=skullGeo.attributes.position;
  for(var vi=0;vi<pos.count;vi++){
   var vx=pos.getX(vi),vy=pos.getY(vi),vz=pos.getZ(vi);
-  var taper=vy<0?1-0.23*Math.pow(-vy,1.55):1-0.035*vy; // jaw/chin narrower than cranium
-  var faceFlat=vz>0.55?1-0.10*(vz-0.55):1;          // flatter face plane
+  var taper=vy<0?1-0.24*Math.pow(-vy,1.5):1-0.03*vy; // slim jaw/chin, smooth cranium
+  var faceFlat=vz>0.55?1-0.08*(vz-0.55):1;
   pos.setXYZ(vi,vx*taper,vy,vz*taper*faceFlat);
  }
  skullGeo.computeVertexNormals();
- var skull=new THREE.Mesh(skullGeo,skinMat);
+ var skull=new THREE.Mesh(skullGeo,faceMat);
  var alien=L.being==='Alien';
- skull.scale.set(alien?0.098:0.118,alien?0.160:0.148,alien?0.108:0.119);
- skull.position.y=0.015;skull.castShadow=true;head.add(skull);
- // cheekbones + jaw hint, kept flush with the skull
- [-1,1].forEach(function(s){skinEll(0.030,0.066*s,-0.038,0.064,head,1,0.78,0.42)});
- skinEll(0.031,0,-0.112,0.052,head,1.18,0.72,0.82); // chin
- // ears flush to head (pointed for vampire/fairy)
+ skull.scale.set(alien?0.084:0.095,alien?0.140:0.120,alien?0.094:0.099);
+ skull.position.y=0.005;skull.castShadow=true;head.add(skull);
+ // small nose volume over the painted shading (never a snout for humans)
+ if(!alien&&L.being!=='Robot')skinEll(0.011,0,-0.038,0.088,head,0.9,1.2,0.7);
+ // ears flush to head (pointed for vampire/fairy) + hoop earrings / studs
  [-1,1].forEach(function(s){
   if(L.being==='Vampire'||L.being==='Fairy'||L.being==='Hybrid'){
-   var ear=cone(0.023,0.085,skin,0.108*s,0.040,-0.005,head,8);ear.rotation.z=-s*0.85;paint(ear,skinMat);
-  }else skinEll(0.030,0.101*s,-0.002,-0.004,head,0.38,0.88,0.64);
- });
- // eyes: almond whites, iris, pupil, upper-lid line, brows
- [-1,1].forEach(function(s){
-  if(alien){
-   var ae=ellipsoid(0.034,'#101820',0.050*s,0.030,0.098,head,1.55,0.80,0.45);ae.rotation.z=s*0.38;
-   ellipsoid(0.010,'#bffcff',0.037*s,0.036,0.110,head,1,0.6,0.4);
-  }else if(L.being==='Robot'){
-   ellipsoid(0.017,'#35e0ff',0.042*s,0.022,0.102,head,1.35,0.75,0.45);
-  }else{
-   ellipsoid(0.024,'#f7f3ec',0.046*s,0.030,0.103,head,1.42,0.82,0.52);      // almond eye white
-   ellipsoid(0.013,L.eyes,0.046*s,0.030,0.114,head,1,1.1,0.5);             // iris
-   ellipsoid(0.0062,'#0a0a12',0.046*s,0.030,0.119,head,1,1.1,0.5);           // pupil
-   ellipsoid(0.0036,'#ffffff',0.052*s,0.038,0.122,head,1,1,0.5);             // glint
-   var lid=box(0.056,0.006,0.009,'#2a1c14',0.046*s,0.048,0.112,head);lid.rotation.z=-s*0.10; // upper lid / lash line
-   if(fem)for(var lsh=0;lsh<3;lsh++){var ll=box(0.003,0.011,0.003,'#14100e',(0.042+(lsh-1)*0.016)*s,0.045,0.108,head);ll.rotation.z=-s*0.5}
+   var ear=cone(0.019,0.075,skin,0.090*s,0.035,-0.004,head,8);ear.rotation.z=-s*0.85;paint(ear,skinMat);
+  }else skinEll(0.024,0.089*s,-0.004,-0.003,head,0.36,0.9,0.62);
+  if(jewelry&&L.being!=='Robot'){
+   var hoop=new THREE.Mesh(new THREE.TorusGeometry(0.015,0.0028,8,22),
+     mat('#e8c87a',{metalness:0.9,roughness:0.25}));
+   hoop.position.set(0.088*s,-0.042,-0.003);hoop.rotation.y=Math.PI/2;head.add(hoop);
   }
-  var brow=cyl(0.0055,0.0035,0.054,L.hairCol,0.047*s,0.076,0.108,head,7);
-  brow.rotation.z=Math.PI/2+s*0.14;brow.rotation.y=-s*0.25;paint(brow,hairMat);
  });
- // nose: bridge, tip, nostril wings — human scale, no snout
- var bridge=paint(cyl(0.010,0.015,0.060,skin,0,-0.008,0.107,head,9),skinMat);bridge.rotation.x=0.22;
- skinEll(0.0165,0,-0.042,0.115,head,1,0.85,0.9);
- [-1,1].forEach(function(s){skinEll(0.0115,0.016*s,-0.051,0.106,head,1,0.7,0.8);
-  ellipsoid(0.004,'#4a2e22',0.0085*s,-0.057,0.113,head,1,0.7,0.6)});
- // lips: upper + lower, mouth line, teeth only hinted
- var lipCol=fem?'#b85a6e':'#9a655c';
- ellipsoid(0.025,lipCol,0,-0.083,0.095,head,1.32,0.44,0.58);
- ellipsoid(0.023,fem?'#c96a7e':'#a87064',0,-0.096,0.093,head,1.28,0.54,0.58);
- box(0.046,0.004,0.007,'#6e3a34',0,-0.0895,0.104,head);
+ // alien / robot eyes (painted human face is skipped for these beings)
+ if(alien)[-1,1].forEach(function(s){
+  var ae=ellipsoid(0.028,'#101820',0.040*s,0.025,0.080,head,1.55,0.80,0.45);ae.rotation.z=s*0.38;
+  ellipsoid(0.008,'#bffcff',0.030*s,0.031,0.091,head,1,0.6,0.4)});
+ if(L.being==='Robot')[-1,1].forEach(function(s){
+  ellipsoid(0.014,'#35e0ff',0.035*s,0.018,0.084,head,1.35,0.75,0.45)});
  if(L.being==='Vampire'||L.being==='Hybrid')[-1,1].forEach(function(s){
-  var fang=cone(0.005,0.027,'#ffffff',0.019*s,-0.106,0.100,head,6);fang.rotation.x=Math.PI});
- if(L.being==='Robot')for(var gr=0;gr<4;gr++)box(0.005,0.023,0.007,'#39434e',(gr-1.5)*0.012,-0.090,0.104,head);
- if(Math.random()<0.5)for(var fk=0;fk<7;fk++)ellipsoid(0.0028,'#8a5a3a',rand(-0.058,0.058),rand(-0.052,-0.030),0.100,head,1,1,0.4); // freckles
- if(fem)[-1,1].forEach(function(s){ellipsoid(0.022,'#e89aa8',0.068*s,-0.050,0.082,head,1,0.65,0.35)}); // soft blush
+  var fang=cone(0.0042,0.024,'#ffffff',0.016*s,-0.082,0.074,head,6);fang.rotation.x=Math.PI});
+ if(L.being==='Robot')for(var gr=0;gr<4;gr++)box(0.004,0.020,0.006,'#39434e',(gr-1.5)*0.010,-0.068,0.080,head);
+ // piercings: nose ring + brow stud
+ if(piercing&&!alien&&L.being!=='Robot'&&L.being!=='Werewolf'){
+  var nr=new THREE.Mesh(new THREE.TorusGeometry(0.0075,0.0018,8,18),
+    mat('#e8e2da',{metalness:0.9,roughness:0.22}));
+  nr.position.set(0.014,-0.050,0.086);head.add(nr); // nose ring
+  ellipsoid(0.0035,'#e8e2da',0.052,0.052,0.082,head,1,1,0.6); // brow stud
+ }
  // werewolf muzzle (supernatural only — humans never get a snout)
  if(L.being==='Werewolf'){
-  paint(ellipsoid(0.050,L.hairCol,0,-0.062,0.118,head,0.95,0.72,1.5),hairMat);
-  ellipsoid(0.020,'#17120e',0,-0.044,0.185,head,1.15,0.75,0.7);
-  [-1,1].forEach(function(s){var tf=cone(0.0055,0.031,'#ffffff',0.023*s,-0.109,0.152,head,6);tf.rotation.x=Math.PI});
+  paint(ellipsoid(0.042,L.hairCol,0,-0.050,0.096,head,0.95,0.72,1.5),hairMat);
+  ellipsoid(0.017,'#17120e',0,-0.035,0.152,head,1.15,0.75,0.7);
+  [-1,1].forEach(function(s){var tf=cone(0.0048,0.028,'#ffffff',0.019*s,-0.088,0.124,head,6);tf.rotation.x=Math.PI});
  }
- // hair: cap set back/up so the forehead and face stay visible
+ // hair: strand-textured, sculpted Sims-like sweep, face stays visible
  var hair=new THREE.Group();head.add(hair);parts.hair=hair;
  function hairCap(){
-  var c=hairEll(0.114,0,0.062,-0.030,hair,0.98,1.04,1.02);
-  var fringe=hairEll(0.078,0.014,0.128,0.048,hair,1.18,0.48,0.70);fringe.rotation.z=-0.10; // sculpted Sims-like sweep
-  [-1,1].forEach(function(s){hairEll(0.052,0.096*s,-0.015,-0.018,hair,0.55,1.45,0.92)}); // side panels
+  var c=hairEll(0.099,0,0.034,-0.014,hair,0.99,1.07,1.03);
+  var fringe=hairEll(0.064,0.010,0.082,0.030,hair,1.24,0.55,0.72);fringe.rotation.z=-0.12;fringe.rotation.x=0.25; // sculpted Sims-like sweep
+  [-1,1].forEach(function(s){hairEll(0.042,0.088*s,L.hair==='Short'?0.005:-0.035,-0.018,hair,0.42,L.hair==='Short'?1.15:1.85,0.84)}); // side panels
   return c;
  }
  if(L.hair!=='Bald'&&L.being!=='Robot')hairCap();
- if(L.hair==='Long'){hairEll(0.122,0,-0.23,-0.095,hair,1.08,2.75,0.58);
-  [-1,1].forEach(function(s){hairEll(0.047,0.110*s,-0.19,0.030,hair,0.80,3.9,0.80)})}
- if(L.hair==='Ponytail'){var pt=cyl(0.042,0.020,0.54,L.hairCol,0,-0.19,-0.145,hair,12);pt.rotation.x=0.18;paint(pt,hairMat);
-  ellipsoid(0.030,'#e23b3b',0,0.098,-0.115,hair)}
+ if(L.hair==='Long'){
+  hairEll(0.102,0,-0.27,-0.078,hair,1.02,3.15,0.52); // back sheet to mid-back
+  [-1,1].forEach(function(s){for(var wv=0;wv<3;wv++) // wavy front strands over shoulders
+   hairEll(0.033,(0.094+((wv%2)?0.010:-0.004))*s,-0.13-wv*0.17,0.020-wv*0.012,hair,0.72,2.6,0.72)})}
+ if(L.hair==='Ponytail'){var pt=cyl(0.035,0.016,0.62,L.hairCol,0,-0.24,-0.118,hair,12);pt.rotation.x=0.16;paint(pt,hairMat);
+  ellipsoid(0.025,'#e23b3b',0,0.082,-0.096,hair)}
  if(L.hair==='Dreadlocks'){
-  for(var i=0;i<28;i++){var a=(i/27-0.5)*2.25;
-   var dx=Math.sin(a)*0.108,dz=-Math.cos(a)*0.070-0.012;
-   var dl=cyl(0.0145,0.0105,rand(0.42,0.58),L.hairCol,dx,-0.20,dz,hair,7);
-   dl.rotation.z=Math.sin(a)*0.14;dl.rotation.x=0.06;paint(dl,hairMat)}
-  ellipsoid(0.034,'#e23b3b',0,0.115,-0.098,hair,1.25,0.72,0.92); // tie at back, not a forehead band
+  for(var i=0;i<30;i++){var a=(i/29-0.5)*2.25;
+   var dx=Math.sin(a)*0.090,dz=-Math.cos(a)*0.060-0.010;
+   var dl=cyl(0.0115,0.0085,0.50+sr()*0.16,L.hairCol,dx,-0.24,dz,hair,7);
+   dl.rotation.z=Math.sin(a)*0.13;dl.rotation.x=0.06;paint(dl,hairMat)}
+  ellipsoid(0.029,'#e23b3b',0,0.096,-0.082,hair,1.25,0.72,0.92); // tie at back
   [-1,1].forEach(function(s){for(var fs=0;fs<3;fs++){
-   var fd=cyl(0.015,0.011,0.56,L.hairCol,(0.108+fs*0.018)*s,-0.22,0.045-fs*0.030,hair,7);
+   var fd=cyl(0.010,0.0075,0.60,L.hairCol,(0.096+fs*0.017)*s,-0.26,0.030-fs*0.028,hair,7);
    fd.rotation.z=s*0.06;paint(fd,hairMat)}}); // front dreadlocks over shoulders
  }
- if(L.hair==='Curly'||L.hair==='Afro'){var n=L.hair==='Afro'?52:38,rr=L.hair==='Afro'?0.122:0.106;
-  for(var i=0;i<n;i++){var th=rand(0,Math.PI*2),ph=rand(-0.25,1.15);
-   hairEll(rand(0.026,0.040),Math.cos(th)*rr*Math.cos(ph),0.055+Math.sin(ph)*rr*0.82,Math.sin(th)*rr*Math.cos(ph)-0.026,hair,1,1,1)}}
- if(L.hair==='Bun')hairEll(0.056,0,0.168,-0.062,hair,1,0.92,1);
- if(L.hair==='Spikes')for(var i=0;i<9;i++){var sp=cone(0.023,0.105,L.hairCol,(i-4)*0.024,0.168,-0.022-Math.abs(i-4)*0.007,hair,8);paint(sp,hairMat)}
- if(L.hair==='Mohawk')for(var i=0;i<8;i++)hairEll(0.037,0,0.175,0.064-i*0.023,hair,0.36,1.55,0.82);
- if(L.hair==='Short')hairEll(0.112,0,0.074,-0.036,hair,0.98,0.92,1.0);hairEll(0.076,0.016,0.132,0.044,hair,1.16,0.46,0.70);
- // accessories, human scale
- if(L.acc==='Glasses'||L.acc==='Sunglasses'){var gc=L.acc==='Glasses'?'#c9183a':'#101018';
-  [-1,1].forEach(function(s){var ring=new THREE.Mesh(new THREE.TorusGeometry(0.027,0.0042,8,24),mat(gc));
-   ring.position.set(0.047*s,0.030,0.119);ring.scale.set(1.28,0.95,1);head.add(ring);
-   var temple=cyl(0.004,0.004,0.11,gc,0.084*s,0.034,0.052,head,6);temple.rotation.x=Math.PI/2;
-   if(L.acc==='Sunglasses')ellipsoid(0.031,'#101018',0.043*s,0.022,0.111,head,1.28,0.95,0.3)});
-  box(0.026,0.006,0.007,gc,0,0.043,0.122,head)}
- if(L.acc==='Cap'){paint(ellipsoid(0.114,top,0,0.088,-0.014,head,1.0,0.70,1.02),topMat);
-  ellipsoid(0.082,top,0,0.064,0.132,head,1.28,0.16,1.12)}
- if(L.acc==='Hat'){cyl(0.165,0.17,0.014,'#3a2a1a',0,0.110,0,head,26);cyl(0.094,0.103,0.115,'#3a2a1a',0,0.168,0,head,26)}
- if(L.being==='Witch'){cyl(0.185,0.195,0.016,'#241432',0,0.115,0,head,26);
-  var what=cone(0.108,0.34,'#241432',0,0.30,-0.01,head,22);what.rotation.z=0.14;
-  cyl(0.112,0.117,0.040,'#7a3aff',0,0.155,0,head,22)}
- if(L.acc==='Chain'){var ch=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.010,8,24),mat('#ffd23f',{metalness:0.8,roughness:0.28}));
-  ch.position.set(0,0.50,0.055);ch.rotation.x=1.2;torso.add(ch)}
- if(L.acc==='Earrings')[-1,1].forEach(function(s){ellipsoid(0.013,'#ffd23f',0.104*s,-0.052,-0.004,head)});
- if(L.acc==='Backpack'){box(0.27,0.38,0.15,'#2a5f9e',0,0.36,-0.17,torso);
-  box(0.20,0.16,0.05,'#1e4a7e',0,0.24,-0.255,torso)}
- // supernatural / alien traits, anatomically placed
+ if(L.hair==='Curly'||L.hair==='Afro'){var n=L.hair==='Afro'?54:42,rr=L.hair==='Afro'?0.104:0.090;
+  for(var i=0;i<n;i++){var th=sr()*Math.PI*2,ph=-0.2+sr()*1.35;
+   hairEll(0.021+sr()*0.014,Math.cos(th)*rr*Math.cos(ph),0.045+Math.sin(ph)*rr*0.85,Math.sin(th)*rr*Math.cos(ph)-0.022,hair,1,1,1)}}
+ if(L.hair==='Bun')hairEll(0.047,0,0.138,-0.052,hair,1,0.92,1);
+ if(L.hair==='Spikes')for(var i=0;i<9;i++){var sp=cone(0.019,0.095,L.hairCol,(i-4)*0.020,0.142,-0.018-Math.abs(i-4)*0.006,hair,8);paint(sp,hairMat)}
+ if(L.hair==='Mohawk')for(var i=0;i<8;i++)hairEll(0.031,0,0.148,0.054-i*0.020,hair,0.36,1.6,0.82);
+ if(L.hair==='Short'){hairEll(0.094,0,0.052,-0.030,hair,0.98,0.94,1.0);
+  hairEll(0.062,0.012,0.086,0.028,hair,1.20,0.52,0.70)}
+ // accessories, human scale: glasses / sunglasses / cap / hat / chain / backpack
+ if(L.acc==='Glasses'||L.acc==='Sunglasses'){var gc=L.acc==='Glasses'?'#1c1c22':'#101018';
+  [-1,1].forEach(function(s){var ring=new THREE.Mesh(new THREE.TorusGeometry(0.0195,0.0032,8,24),mat(gc));
+   ring.position.set(0.037*s,0.016,0.091);ring.scale.set(1.32,0.98,1);head.add(ring);
+   var temple=cyl(0.0032,0.0032,0.095,gc,0.070*s,0.020,0.045,head,6);temple.rotation.x=Math.PI/2;
+   if(L.acc==='Sunglasses')ellipsoid(0.025,'#101018',0.035*s,0.010,0.086,head,1.3,0.95,0.3)});
+  box(0.020,0.005,0.006,gc,0,0.028,0.094,head)}
+ if(L.acc==='Cap'){paint(ellipsoid(0.096,top,0,0.070,-0.012,head,1.0,0.70,1.02),topMat);
+  ellipsoid(0.068,top,0,0.050,0.108,head,1.28,0.15,1.12)}
+ if(L.acc==='Hat'){cyl(0.140,0.144,0.012,'#3a2a1a',0,0.090,0,head,26);cyl(0.080,0.088,0.10,'#3a2a1a',0,0.142,0,head,26)}
+ if(L.being==='Witch'){cyl(0.158,0.166,0.014,'#241432',0,0.096,0,head,26);
+  var what=cone(0.092,0.32,'#241432',0,0.26,-0.01,head,22);what.rotation.z=0.14;
+  cyl(0.096,0.100,0.036,'#7a3aff',0,0.132,0,head,22)}
+ if(L.acc==='Chain'){var ch=new THREE.Mesh(new THREE.TorusGeometry(0.062,0.008,8,24),mat('#ffd23f',{metalness:0.8,roughness:0.28}));
+  ch.position.set(0,0.50,0.045);ch.rotation.x=1.2;torso.add(ch)}
+ if(L.acc==='Earrings')[-1,1].forEach(function(s){ellipsoid(0.010,'#ffd23f',0.088*s,-0.040,-0.003,head)});
+ if(L.acc==='Backpack'){box(0.23,0.34,0.13,'#2a5f9e',0,0.35,-0.145,torso);
+  box(0.17,0.14,0.045,'#1e4a7e',0,0.23,-0.22,torso)}
+ // supernatural / alien traits, anatomically placed for the taller body
  var trait=new THREE.Group();g.add(trait);parts.trait=trait;
  if(['Fairy','Angel','Dragonkin','Vampire','Hybrid'].indexOf(L.being)>=0){
   [-1,1].forEach(function(s){
-   var wing=new THREE.Group();wing.position.set(0.10*s,1.38,-0.14);trait.add(wing);
+   var wing=new THREE.Group();wing.position.set(0.085*s,1.48,-0.12);trait.add(wing);
    var wcol=L.being==='Angel'?'#f4f7fa':L.being==='Fairy'?'#a8e6ff':L.being==='Dragonkin'?'#5e2a6e':'#2e1a3a';
    var wmat=new THREE.MeshStandardMaterial({color:new THREE.Color(wcol),roughness:0.6,
      transparent:L.being==='Fairy'||L.being==='Angel',opacity:L.being==='Fairy'?0.55:0.94,side:THREE.DoubleSide});
    for(var f=0;f<4;f++){ // layered feathers / membrane lobes sweeping up and out
-    var fe=ellipsoid(0.16,wcol,0.30*s+f*0.05*s,0.16-f*0.11,-0.03-f*0.02,wing,2.1-f*0.28,0.42,0.10);
+    var fe=ellipsoid(0.15,wcol,0.28*s+f*0.05*s,0.16-f*0.11,-0.03-f*0.02,wing,2.1-f*0.28,0.42,0.10);
     fe.material=wmat;fe.rotation.z=s*(0.55-f*0.30)}
    parts[s<0?'wingL':'wingR']=wing;
   });
  }
  if(['Werewolf','Hybrid','Dragonkin'].indexOf(L.being)>=0){
-  [-1,1].forEach(function(s){var ear2=cone(0.032,0.11,L.hairCol,0.070*s,1.83,-0.01,trait,9);
+  [-1,1].forEach(function(s){var ear2=cone(0.027,0.10,L.hairCol,0.058*s,1.85,-0.01,trait,9);
    ear2.rotation.z=-s*0.22;paint(ear2,hairMat);
-   cone(0.018,0.064,'#d8a8b0',0.070*s,1.82,0.014,trait,8).rotation.z=-s*0.22});
-  for(var ts=0;ts<4;ts++){var tseg=cyl(0.030-ts*0.005,0.024-ts*0.005,0.20,L.hairCol,0,0.88-ts*0.10,-0.20-ts*0.11,trait,9);
+   cone(0.015,0.058,'#d8a8b0',0.058*s,1.84,0.012,trait,8).rotation.z=-s*0.22});
+  for(var ts=0;ts<4;ts++){var tseg=cyl(0.026-ts*0.004,0.021-ts*0.004,0.20,L.hairCol,0,0.96-ts*0.10,-0.17-ts*0.11,trait,9);
    tseg.rotation.x=0.85-ts*0.18;paint(tseg,hairMat)}
-  if(L.being==='Dragonkin')ellipsoid(0.055,'#7a3aff',0,0.50,-0.62,trait,0.25,1.3,0.8); // tail spade
+  if(L.being==='Dragonkin')ellipsoid(0.05,'#7a3aff',0,0.56,-0.58,trait,0.25,1.3,0.8); // tail spade
  }
- if(alien){[-1,1].forEach(function(s){var an=cyl(0.006,0.006,0.15,skin,0.040*s,1.87,0,trait,7);
-   an.rotation.z=-s*0.3;paint(an,skinMat);ellipsoid(0.017,'#2affc8',0.064*s,1.95,0,trait)})}
- if(L.being==='Dragonkin'){[-1,1].forEach(function(s){var hn=cone(0.021,0.15,'#e8dcc0',0.074*s,1.85,-0.03,trait,9);
+ if(alien){[-1,1].forEach(function(s){var an=cyl(0.005,0.005,0.14,skin,0.034*s,1.88,0,trait,7);
+   an.rotation.z=-s*0.3;paint(an,skinMat);ellipsoid(0.015,'#2affc8',0.055*s,1.95,0,trait)})}
+ if(L.being==='Dragonkin'){[-1,1].forEach(function(s){var hn=cone(0.018,0.14,'#e8dcc0',0.062*s,1.86,-0.03,trait,9);
    hn.rotation.z=-s*0.45;hn.rotation.x=-0.35})}
  if(L.being==='Mermaid'){
-  var tailM=cone(0.19,0.92,'#1598a8',0,0.46,-0.02,trait,18);tailM.rotation.x=Math.PI;tailM.scale.z=0.72;
-  [-1,1].forEach(function(s){var fin=ellipsoid(0.13,'#2ad4c8',0.13*s,0.06,-0.05,trait,1.5,0.55,0.16);fin.rotation.z=s*0.5});
-  for(var sc=0;sc<10;sc++)ellipsoid(0.028,'#7ef0e0',rand(-0.09,0.09),rand(0.25,0.75),0.10,trait,1,0.7,0.3);
+  var tailM=cone(0.165,0.94,'#1598a8',0,0.47,-0.02,trait,18);tailM.rotation.x=Math.PI;tailM.scale.z=0.70;
+  [-1,1].forEach(function(s){var fin=ellipsoid(0.12,'#2ad4c8',0.12*s,0.06,-0.05,trait,1.5,0.55,0.16);fin.rotation.z=s*0.5});
+  for(var sc=0;sc<10;sc++)ellipsoid(0.025,'#7ef0e0',(sr()-0.5)*0.16,0.25+sr()*0.5,0.085,trait,1,0.7,0.3);
  }
- if(L.being==='Robot'){[-1,1].forEach(function(s){var disc=cyl(0.037,0.037,0.020,'#39434e',0.106*s,1.64,0,trait,16);disc.rotation.z=Math.PI/2});
-  cyl(0.005,0.005,0.13,'#39434e',0,1.89,0,trait,7);ellipsoid(0.016,'#35e0ff',0,1.97,0,trait)}
+ if(L.being==='Robot'){[-1,1].forEach(function(s){var disc=cyl(0.032,0.032,0.018,'#39434e',0.090*s,1.70,0,trait,16);disc.rotation.z=Math.PI/2});
+  cyl(0.0045,0.0045,0.12,'#39434e',0,1.88,0,trait,7);ellipsoid(0.014,'#35e0ff',0,1.95,0,trait)}
  if(L.being==='Ghost'){g.traverse(function(o){if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.68}})}
  // transform snout (hidden until X) — wolf-like, only when transformed
- var snout=new THREE.Group();snout.position.set(0,-0.055,0.09);head.add(snout);snout.visible=false;parts.snout=snout;
- paint(ellipsoid(0.045,L.hairCol,0,0,0.045,snout,0.95,0.72,1.5),hairMat);
- ellipsoid(0.018,'#17120e',0,0.018,0.115,snout,1.15,0.75,0.7);
+ var snout=new THREE.Group();snout.position.set(0,-0.046,0.075);head.add(snout);snout.visible=false;parts.snout=snout;
+ paint(ellipsoid(0.038,L.hairCol,0,0,0.038,snout,0.95,0.72,1.5),hairMat);
+ ellipsoid(0.015,'#17120e',0,0.015,0.098,snout,1.15,0.75,0.7);
  g.userData.parts=parts;g.userData.phase=rand(0,6.28);
- g.userData.height=1.80; // Sims-look adult scale vs cars/doors
+ g.userData.height=1.81; // tall slender adult scale vs cars/doors
  return g;
 }
 function animatePerson(p,t,speed){
@@ -596,7 +738,7 @@ function animatePerson(p,t,speed){
  pt.armL.sh.rotation.x=-sw*0.8;pt.armR.sh.rotation.x=sw*0.8;
  pt.armL.el.rotation.x=-0.18-Math.max(0,Math.cos(ph))*0.55*run;
  pt.armR.el.rotation.x=-0.18-Math.max(0,-Math.cos(ph))*0.55*run;
- pt.torso.position.y=0.88+(speed>0.25?Math.abs(Math.sin(ph))*0.035:Math.sin(t*1.6+p.userData.phase)*0.006);
+ pt.torso.position.y=0.97+(speed>0.25?Math.abs(Math.sin(ph))*0.035:Math.sin(t*1.6+p.userData.phase)*0.006);
  pt.torso.rotation.y=sw*0.12;pt.torso.rotation.x=speed>0.25?0.06*run:0;
  pt.head.rotation.y=Math.sin(t*0.55+p.userData.phase)*0.10;
  pt.head.rotation.x=speed>0.25?-0.04:Math.sin(t*0.8+p.userData.phase)*0.02;
