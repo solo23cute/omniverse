@@ -81,3 +81,8 @@ core — honest scope: a playable 3D core, not AAA graphics.
   Y hero, 1–9 quick era. Touch joystick + buttons on phones.
 - Test: `node tests/armyverse3d.test.js`. Three.js r128 vendored in
   `js/vendor/` (MIT) so 3D works offline.
+
+
+## Humanized 3D pass
+
+Armyverse 3D now has procedural facade/asphalt/sidewalk/grass/fabric textures, a gradient sky with sun glow, clouds and a distant skyline, curbs and zebra crosswalks, working traffic lights, street signs, benches, hydrants, mailboxes, market stalls and billboards, varied trees (palms, pines, layered canopies), storefronts with striped awnings, balconies, rooftop water towers, and more human-proportioned people with patterned clothes. Original art throughout — an open-world feel, honestly still stylized rather than photorealistic.

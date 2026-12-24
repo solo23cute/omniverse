@@ -39,4 +39,12 @@ sandbox.DISTRICTS.forEach(function (d) { eras[d.era || (d.planet ? 'alien' : 'pr
 Object.keys(eras).forEach(function (e) {
   assert.ok(js.indexOf(e + ':') >= 0 || e === 'present', '3D theme for era ' + e);
 });
+// humanized visuals: textures, sky, street life, human proportions
+['facadeTexture','asphaltTexture','sidewalkTexture','groundTexture','fabricTexture',
+ 'awningTexture','billboardTexture','gradient sky dome','sunGlow','cloud','distant skyline',
+ 'zebra crosswalks','trafficLights','streetProp','makeTree','balconies','storefront',
+ 'water tower','freckles','smaller, human-proportioned head','ACESFilmicToneMapping',
+ 'hydrant','mailbox','busstop','signpost'].forEach(function (k) {
+  assert.ok(js.indexOf(k) >= 0, 'humanized visual feature: ' + k);
+});
 console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems)');
