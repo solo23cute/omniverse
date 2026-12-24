@@ -1,0 +1,49 @@
+name: Windows PC playtest build
+
+on:
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/windows-playtest-build.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "godot/**"
+      - ".github/workflows/windows-playtest-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-playtest-build:
+    name: Export Windows development build
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.3 and Windows export templates
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Import project resources
+        run: godot --headless --editor --path godot --quit
+
+      - name: Export Windows playtest executable
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          godot --headless --path godot --export-debug "Windows Desktop" build/Armyverse-San-Aurelio.exe
+        shell: pwsh
+
+      - name: Upload Windows playtest build
+        uses: actions/upload-artifact@v4
+        with:
+          name: armyverse-windows-playtest
+          path: build/Armyverse-San-Aurelio.exe
+          if-no-files-found: error
+          retention-days: 14
