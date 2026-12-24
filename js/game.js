@@ -267,7 +267,9 @@ function trafficPos(v) {
   v.angle = a.angle;
   v.vx = Math.cos(a.angle) * a.cur; v.vy = Math.sin(a.angle) * a.cur; v.spd = a.cur;
 }
-var ANCIENT_ERAS = ['continuum','dinosaur','myth','gods_war','goddess_war'];
+var ANCIENT_ERAS = ['continuum','dinosaur','stone','bronze','sun_kingdom','myth','iron','gods_war','goddess_war','marble_coast','eagle_empire','medieval','renaissance','wild_west','victorian']; /* no cars before cars existed */
+function isFutureEra(def) { return !!(def && def.era && def.era.indexOf('future') === 0); }
+function isClassicEra(def) { return !!(def && (def.era === 'past' || def.era === 'fifties' || def.era === 'eighties')); }
 function isAncientEra() { return !!(S.world && S.world.def && ANCIENT_ERAS.indexOf(S.world.def.era) >= 0); }
 function spawnTrafficCar(minD, maxD) {
   if (isAncientEra()) return null; /* no cars before cars existed */
@@ -283,8 +285,8 @@ function spawnTrafficCar(minD, maxD) {
     if (dp < minD || dp > maxD) continue;
     if (!spotFree(x, y, 30)) continue;
     var def2 = W.def || {};
-    var type = (def2.planet || def2.era === 'future') ? randPick(['hover','hover','hover','sports','suv'])
-      : def2.era === 'past' ? randPick(['classic','classic','classic','sedan'])
+    var type = (def2.planet || isFutureEra(def2)) ? randPick(['hover','hover','hover','sports','suv'])
+      : isClassicEra(def2) ? randPick(['classic','classic','classic','sedan'])
       : randPick(['sedan', 'sedan', 'sedan', 'sedan', 'suv', 'suv', 'muscle', 'sports', 'bike', 'truck']);
     var v = makeVehicle(type, x, y, Math.atan2(dy, dx));
     v.parked = false; if (type === 'hover') { v.hoverMode = true; v.alt = 70; }
@@ -329,7 +331,7 @@ function updateTraffic(v, dt) {
 
 function spawnParkedCars() {
   if (isAncientEra()) return;
-  var W = S.world, i, k, j, c, types = ['sedan', 'sedan', 'suv', 'sports', 'muscle', 'bike', 'truck', 'sedan'];
+  var W = S.world, i, k, j, c, types = isFutureEra(W.def) ? ['hover','hover','sports','suv'] : isClassicEra(W.def) ? ['classic','classic','sedan'] : ['sedan', 'sedan', 'suv', 'sports', 'muscle', 'bike', 'truck', 'sedan'];
   for (i = 0; i < W.parkings.length; i++) {
     c = W.parkings[i];
     var count = 2 + Math.floor(Math.random() * 2);
@@ -354,8 +356,8 @@ function spawnFreeCar(minD, maxD) {
     if (dist(x, y, P.x, P.y) < 200) continue;
     if (!spotFree(x, y, 30)) continue;
     var def3 = W.def || {};
-    var type = (def3.planet || def3.era === 'future') ? randPick(['hover','hover','sports'])
-      : def3.era === 'past' ? 'classic'
+    var type = (def3.planet || isFutureEra(def3)) ? randPick(['hover','hover','sports'])
+      : isClassicEra(def3) ? 'classic'
       : randPick(['sedan', 'sedan', 'suv', 'muscle', 'sports', 'bike', 'truck']);
     var v = makeVehicle(type, x, y, horiz ? (Math.random() < 0.5 ? 0 : Math.PI) : (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2));
     S.vehicles.push(v);
@@ -925,7 +927,11 @@ function spawnPed(minD, maxD) {
       else if (roll < 0.24) { pedName = 'Young Dad'; shirtC = '#2e7fd6'; }
       else if (roll < 0.34) { pedName = 'Future You'; shirtC = '#ffd23f'; }
       else if (roll < 0.44) { pedName = randPick(['Future Daughter','Future Son','Future Child']); shirtC = '#56d97a'; } }
-    else if (eraId === 'future' && roll < 0.3) { pedName = randPick(['Future You','Future Daughter','Future Son','Future Child']); shirtC = '#ffd23f'; }
+    else if (eraId && typeof ERA_PEOPLE !== 'undefined' && ERA_PEOPLE[eraId]) { var ep = ERA_PEOPLE[eraId];
+      shirtC = randPick(ep.shirts); pantsC = ep.pants;
+      if (roll < 0.55) pedName = randPick(ep.names);
+      eraLook = { species:'human', body:'average', hairStyle:randPick(['long','ponytail','curly','short','dreads']), hairColor:randPick(['#241c17','#5a3a1e','#8a5a2a']), eyes:'normal', trait:'none', accessory:'none', shoes:'#3a2e22' }; }
+    else if ((eraId === 'future' || eraId === 'future2200' || eraId === 'future2500') && roll < 0.3) { pedName = randPick(['Future You','Future Daughter','Future Son','Future Child']); shirtC = '#ffd23f'; }
     if (!creature && !pedName && Math.random() < 0.16) {
       var nb = randPick(BEINGS.slice(3));
       pedName = nb.name;

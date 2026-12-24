@@ -112,6 +112,21 @@ var DISTRICTS = [
   { id:'myth_age', name:'Myth Age', gang:null, era:'myth', vibe:'White temples, hero statues and mythical beasts in the gardens.', life:'Heroes, temple keepers, storytellers.', crime:'Temple treasure thieves.', mix:['home','apartment','store','diner','gym','office','clinic'], hooks:['Temple of Heroes','Calm a mythical beast','River blessing'] },
   { id:'gods_war', name:'Gods War', gang:null, era:'gods_war', vibe:'Storm temples and two god armies facing off across the plaza.', life:'Sky soldiers, storm priests, truce messengers.', crime:'War loot and broken truces.', mix:['apartment','office','gym','clinic','warehouse','diner'], hooks:['Sky truce','Storm temple','Pick a side or stop the war'] },
   { id:'goddess_war', name:'Goddess War', gang:null, era:'goddess_war', vibe:'Moon temples, starlight gardens and goddess queens at war.', life:'Moon priestesses, star warriors, flower keepers.', crime:'Stolen moon flowers.', mix:['home','apartment','store','diner','gym','clinic'], hooks:['Moon truce','Starlight shield','Moon flower delivery'] },
+  { id:"stone_age", name:"Stone Age", gang:null, era:"stone", vibe:"Campfire villages under painted cliffs.", life:"Hunters, gatherers and cave painters.", crime:"Stolen food stores and rival camps.", mix:["home", "home", "store", "diner", "clinic", "warehouse"], hooks:["First fire", "Cave painting", "Mammoth trail"] },
+  { id:"bronze_age", name:"Bronze Age", gang:null, era:"bronze", vibe:"Bronze bells and busy market streets.", life:"Smiths, traders and town guards.", crime:"Stolen bronze and market thieves.", mix:["home", "store", "warehouse", "diner", "gym", "office"], hooks:["Bronze bell", "Market day", "Smith's apprentice"] },
+  { id:"sun_kingdom", name:"Sun Kingdom", gang:null, era:"sun_kingdom", vibe:"Golden pyramids beside a wide blue river.", life:"Priests, scribes, farmers and barge crews.", crime:"Tomb robbers and stolen gold.", mix:["home", "apartment", "store", "office", "clinic", "warehouse"], hooks:["Pyramid steps", "River barge", "Sun festival"] },
+  { id:"iron_age", name:"Iron Age", gang:null, era:"iron", vibe:"Forge smoke over a hill-fort town.", life:"Iron smiths, farmers and fort guards.", crime:"Raiders and stolen iron.", mix:["home", "warehouse", "gym", "store", "diner", "clinic"], hooks:["Iron forge", "Hill fort", "First plow"] },
+  { id:"marble_coast", name:"Marble Coast", gang:null, era:"marble_coast", vibe:"White columns, blue sea and olive gardens.", life:"Athletes, actors, sailors and thinkers.", crime:"Stolen statues and harbor smugglers.", mix:["apartment", "gym", "store", "diner", "office", "clinic"], hooks:["Marble games", "Sea trade", "Open-air play"] },
+  { id:"eagle_empire", name:"Eagle Empire", gang:null, era:"eagle_empire", vibe:"Stone roads, red roofs and a great arena.", life:"Road builders, bath keepers and arena stars.", crime:"Smuggled coins and arena fixers.", mix:["apartment", "gym", "bank", "store", "diner", "office"], hooks:["Arena day", "Aqueduct repair", "Empire road"] },
+  { id:"medieval", name:"Castle Kingdom", gang:null, era:"medieval", vibe:"Stone castle over a market village.", life:"Knights, bakers, blacksmiths and bards.", crime:"Bandits on the king's road.", mix:["home", "store", "diner", "gym", "warehouse", "clinic"], hooks:["Knight's quest", "Market fair", "Castle feast"] },
+  { id:"renaissance", name:"Art City", gang:null, era:"renaissance", vibe:"Art studios and invention workshops.", life:"Painters, inventors and printers.", crime:"Stolen paintings and fake inventions.", mix:["apartment", "store", "office", "diner", "gym", "clinic"], hooks:["Great painting", "Flying machine", "Printing press"] },
+  { id:"wild_west", name:"Wild West", gang:null, era:"wild_west", vibe:"Dust roads, wooden stores and a train station.", life:"Cowhands, train crews and shopkeepers.", crime:"Train robbers and claim jumpers.", mix:["home", "store", "bar", "diner", "warehouse", "clinic"], hooks:["Train arrival", "Gold rush", "Horse race"] },
+  { id:"victorian", name:"Lamp City", gang:null, era:"victorian", vibe:"Fog, gas lamps and brick terraces.", life:"Inventors, lamp lighters and train crews.", crime:"Fog thieves and stolen inventions.", mix:["apartment", "store", "office", "diner", "clinic", "warehouse"], hooks:["Lamp lighting", "Steam train", "Invention fair"] },
+  { id:"san_aurelio_1955", name:"San Aurelio 1955", gang:null, era:"fifties", vibe:"Pastel diners and shiny classic cars.", life:"Diner crews, mechanics and dancers.", crime:"Joyriders and diner till thieves.", mix:["home", "diner", "store", "garage", "gym", "clinic"], hooks:["Drive-in movie", "Jukebox night", "Classic car show"] },
+  { id:"san_aurelio_1985", name:"San Aurelio 1985", gang:null, era:"eighties", vibe:"Neon arcades and bright street style.", life:"Arcade champions, DJs and skaters.", crime:"Arcade token thieves.", mix:["apartment", "store", "diner", "gym", "bar", "office"], hooks:["Arcade championship", "Skate race", "Boombox party"] },
+  { id:"san_aurelio_2050", name:"San Aurelio 2050", gang:null, era:"future2050", vibe:"Solar towers and robot helpers.", life:"Engineers, robot helpers and gardeners.", crime:"Stolen robot parts.", mix:["apartment", "store", "office", "clinic", "garage", "gym"], hooks:["Robot helper", "Solar tower", "First hover"] },
+  { id:"san_aurelio_2200", name:"San Aurelio 2200", gang:null, era:"future2200", vibe:"Towers in the clouds, sky traffic.", life:"Sky pilots, star engineers and future family.", crime:"Sky pirates and stolen star charts.", mix:["apartment", "store", "office", "clinic", "garage", "gym"], hooks:["Star elevator", "Sky city tour", "Future family"] },
+  { id:"san_aurelio_2500", name:"San Aurelio 2500", gang:null, era:"future2500", vibe:"Portal gates and moon gardens.", life:"Star captains, portal keepers and moon gardeners.", crime:"Portal pirates.", mix:["apartment", "store", "office", "clinic", "garage", "gym"], hooks:["Portal gate", "Moon garden", "Star ship"] },
   { id:'san_aurelio_2099', name:'San Aurelio 2099', gang:null, era:'future', vibe:'Future city: hover cars, glowing towers.', life:'Homes, shops, diners and work.', crime:'Portal smuggling and hover boosts.', mix:['apartment','store','diner','office','clinic','gym','garage','bar'], hooks:['Portal arrival','Hover race','Meet the locals'] }
 ];
 
@@ -136,7 +151,22 @@ var ERA_PLACE_NAMES = {
   dinosaur_age:['Cave Home','Egg Nest Camp','River Cave','Bone Store','Jungle Camp','Fossil Cave'],
   myth_age:['Temple Home','Hero Hall','River Temple','Storyteller House','Beast Garden','Marble Diner'],
   gods_war:['Storm Temple','Sky Barracks','Truce Hall','Thunder Clinic','War Camp','Cloud Store'],
-  goddess_war:['Moon Temple','Starlight Home','Moon Garden House','Goddess Hall','Flower Store','Night Clinic']
+  goddess_war:['Moon Temple','Starlight Home','Moon Garden House','Goddess Hall','Flower Store','Night Clinic'],
+  stone_age:["Cave Home", "Campfire Village", "Painted Cave", "Flint Store", "River Camp", "Bone Hut"],
+  bronze_age:["Bronze Smithy", "Market House", "Mud-Brick Home", "Bell Tower", "Trader Hall", "Clay Store"],
+  sun_kingdom:["Pyramid Home", "Sun Temple", "River Barge House", "Scribe Hall", "Golden Market", "Palm Court"],
+  iron_age:["Iron Forge", "Hill Fort Home", "Anvil Store", "Fort Hall", "Coal House", "Guard Post"],
+  marble_coast:["Column House", "Marble Gym", "Harbor Store", "Play House", "Olive Home", "Thinkers Hall"],
+  eagle_empire:["Arena House", "Bath House", "Coin Bank", "Road Builders Hall", "Red Roof Home", "Aqueduct Store"],
+  medieval:["Castle Home", "Knight Hall", "Village Bakery", "Blacksmith", "Bard's Tavern", "Market Stall House"],
+  renaissance:["Painter Studio", "Inventor Workshop", "Print Shop", "Dome House", "Art Market", "Sculptor Hall"],
+  wild_west:["Frontier Home", "Train Station", "Saloon", "Gold Store", "Horse Stable", "Sheriff Office"],
+  victorian:["Lamp Lighter House", "Steam Station", "Brick Terrace", "Invention Hall", "Tea Shop", "Fog Watch Office"],
+  san_aurelio_1955:["Pastel Home", "Jukebox Diner", "Drive-In", "Classic Garage", "Soda Shop", "Dance Hall"],
+  san_aurelio_1985:["Neon Apartment", "Arcade", "Video Store", "Skate Shop", "Boombox Diner", "DJ Hall"],
+  san_aurelio_2050:["Solar Apartment", "Robot Workshop", "Green Tower", "Hover Garage 2050", "Garden Clinic", "Tech Store"],
+  san_aurelio_2200:["Sky Apartment", "Star Elevator Hall", "Cloud Store", "Sky Garage", "Star Clinic", "Future Family Home"],
+  san_aurelio_2500:["Star Apartment", "Portal Gate Hall", "Moon Garden House", "Star Ship Garage", "Nebula Clinic", "Comet Store"]
 };
 var ALIEN_NAMES = ['Xeno Prime Tower','Nebula Nest','Crystal Dome Home','Glowshroom Market','Starlight Diner','Portal Plaza Suites','Void Clinic','Orbit Gym','Hover Garage','Comet Cantina'];
 function buildingNameFor(seed, type, mapId) {
