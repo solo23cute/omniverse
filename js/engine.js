@@ -66,10 +66,14 @@ function buildBlockBuildings(W, c, rng) {
       color: th.bld[Math.floor(rng() * th.bld.length)],
       seed: Math.floor(rng() * 1000)
     };
-    b.enterable = (b.seed % 4 === 0);
+    /* Solo, Dec 24 2026: EVERY building can be entered, walked
+       through, and has people inside to interact with. */
+    b.enterable = true;
     b.doorX = b.x + b.w / 2;
     b.doorY = b.y + b.h + 8;
-    b.interiorName = ['Palm Court Apartment', 'Seabreeze House', 'Cedar Street Home', 'Harbor View Flat'][b.seed % 4];
+    b.interiorType = (typeof buildingTypeFor === 'function') ? buildingTypeFor(b.seed, W.id) : 'home';
+    b.interiorName = (typeof buildingNameFor === 'function') ? buildingNameFor(b.seed, b.interiorType) : 'San Aurelio Home';
+    b.id = W.id + ':bld:' + c.i + ',' + c.j + ':' + k;
     c.items.push(b); W.blds.push(b);
     W.solids.push({ x: p.x, y: p.y, w: p.w, h: p.h });
   }
@@ -744,6 +748,18 @@ function drawMinimap(ctx, S, size) {
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -4.5); ctx.lineTo(-2.5, 0); ctx.lineTo(-5, 4.5); ctx.closePath(); ctx.fill();
   ctx.restore();
+  // district + gang territory label (Solo: know whose streets these are)
+  if (typeof districtForMap === 'function') {
+    var dd = districtForMap(W.id);
+    if (dd) {
+      var gang = (dd.gang && typeof gangById === 'function') ? gangById(dd.gang) : null;
+      ctx.fillStyle = 'rgba(10,14,22,0.82)'; ctx.fillRect(0, size - 17, size, 17);
+      if (gang) { ctx.fillStyle = gang.colors[0]; ctx.fillRect(0, size - 17, 5, 17); ctx.fillStyle = gang.colors[1]; ctx.fillRect(5, size - 17, 5, 17); }
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 10px Segoe UI, Roboto, Arial, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(dd.name + ' - ' + (gang ? gang.name : 'Contested'), 14, size - 8);
+    }
+  }
   // frame
   ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, size - 1, size - 1);
 }
@@ -760,7 +776,16 @@ var INTERIOR_STYLE = {
   diner: { floor: '#efece4', floor2: '#dcd7ca', wall: '#7a3434', wallTop: '#983f3f', trim: '#c9483f', checker: 1 },
   pawn: { floor: '#d3cbbd', floor2: '#c2b8a6', wall: '#463a5a', wallTop: '#5a4a72', trim: '#5a4a3a', checker: 0 },
   bank: { floor: '#e2e7ee', floor2: '#cfd7e2', wall: '#3b4a63', wallTop: '#4d6080', trim: '#b08a2e', checker: 1 },
-  home: { floor: '#b99b79', floor2: '#a88765', wall: '#536273', wallTop: '#718399', trim: '#d0a56e', checker: 0 }
+  home: { floor: '#b99b79', floor2: '#a88765', wall: '#536273', wallTop: '#718399', trim: '#d0a56e', checker: 0 },
+  apartment: { floor: '#a8a29a', floor2: '#98928a', wall: '#5a6474', wallTop: '#76849a', trim: '#c98f5a', checker: 0 },
+  office: { floor: '#c9cfd8', floor2: '#b8c0cc', wall: '#44546e', wallTop: '#5a6e8c', trim: '#4aa0c0', checker: 1 },
+  warehouse: { floor: '#9a958c', floor2: '#8a857c', wall: '#5c564c', wallTop: '#776f60', trim: '#e2a43a', checker: 0 },
+  clinic: { floor: '#e8f0ee', floor2: '#d4e4e0', wall: '#4a7a72', wallTop: '#63968c', trim: '#e23b3b', checker: 1 },
+  gym: { floor: '#6a6f78', floor2: '#5c616a', wall: '#3f4654', wallTop: '#576274', trim: '#e07a3a', checker: 0 },
+  garage: { floor: '#7d838c', floor2: '#6d737c', wall: '#4c545e', wallTop: '#66707c', trim: '#3bd67a', checker: 0 },
+  park: { floor: '#5f9a54', floor2: '#4d8646', wall: '#35683c', wallTop: '#457a4b', trim: '#d9c89a', checker: 0 },
+  plaza: { floor: '#c2b59b', floor2: '#b0a284', wall: '#8f7a5c', wallTop: '#a8906c', trim: '#e8d9a8', checker: 1 },
+  parking: { floor: '#585c63', floor2: '#4c5057', wall: '#3a3e45', wallTop: '#4e545e', trim: '#f0d36a', checker: 0 }
 };
 
 var PROP_GOODS = ['#e05a5a', '#e8b84a', '#4fae6a', '#5a8ad6', '#d67ab0', '#e07a3a', '#9a7ad6'];
@@ -865,7 +890,14 @@ function drawInterior(ctx, S, viewW, viewH) {
   for (i = 0; i < I.npcs.length; i++) {
     n = I.npcs[i];
     if (n.gone) continue;
-    drawPerson(ctx, n.x, n.y, n.angle, n.shirt, n.pants, n.skin, 9, false, 0, n.walk || 0, n.flee > 0);
+    drawPerson(ctx, n.x, n.y, n.angle, n.shirt, n.pants, n.skin, 9, false, 0, n.walk || 0, n.flee > 0 || !!n.moving);
+    if (n.name) {
+      ctx.font = '700 11px Segoe UI, Roboto, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(10,14,22,0.72)';
+      var lw = ctx.measureText(n.name).width + 10;
+      rr(ctx, n.x - lw / 2, n.y - 30, lw, 15, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillText(n.name, n.x, n.y - 22);
+    }
   }
   // loot markers
   var pulse = 0.5 + 0.5 * Math.sin(S.time * 5);

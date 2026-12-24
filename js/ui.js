@@ -391,7 +391,7 @@ function updateHUD() {
   var wd = weaponDef(P.weapon);
   setTxt(el.weaponTxt, wd.name + (P.weapon === 'fists' ? '' : '  ·  ' + (save.weapons.ammo[P.weapon] || 0) + ' rounds'));
   setTxt(el.clock, S.clock);
-  setTxt(el.district, S.world.name);
+  setTxt(el.district, S.world.name + ((typeof districtGangName === 'function') ? ' - ' + districtGangName(S.mapId) : ''));
   setTxt(el.weather, WEATHER_LABEL[S.weather] || '');
   if (S.mission) {
     el.objective.classList.remove('hidden');
