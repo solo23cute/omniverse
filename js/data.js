@@ -90,6 +90,11 @@ var THEMES = {
   nebula: { label:'Nebula port', ground:'#14204a', road:'#0a102e', line:'#ffd23f', sidewalk:'#243a6e', beach:'#1e2e5e', water:'#061a4a', water2:'#2a6aff', park:'#144a44', park2:'#0e3a36', tree:'#3affd2', tree2:'#ffd23f', parking:'#101a3e', bld:['#243a8a','#3a2a9a','#1a5a8a','#6a2a8a','#2a8a7a','#4a3aff','#8a3a6a','#1a2a6a'], win:'#ffd23f', darkMin:0.5 },
   glow: { label:'Glow forest', ground:'#0e2e2a', road:'#081c1a', line:'#9aff5f', sidewalk:'#1a4a42', beach:'#16403a', water:'#0a3a5e', water2:'#2affc8', park:'#145a3a', park2:'#0e4630', tree:'#2aff8a', tree2:'#ff8ad7', parking:'#0c2a26', bld:['#1a5a4a','#2a7a5a','#145a6a','#5a2a7a','#2a8a6a','#3a6aff','#7a3a8a','#123a4a'], win:'#9aff5f', darkMin:0.45 },
   past: { label:'San Aurelio 1925', ground:'#a89878', road:'#6a5f4f', line:'#e8d9a8', sidewalk:'#c2b59b', beach:'#cbb98f', water:'#2e6f8f', water2:'#4a93b5', park:'#6e9a58', park2:'#5c864a', tree:'#35683c', tree2:'#457a4b', parking:'#7a6f5f', bld:['#b08a68','#c9b08a','#9a7a5c','#d9c9a8','#8a6f52','#a8835f','#c2a878','#96765f'], win:'#ffe7a6', darkMin:0.12 },
+  continuum: { label:'Beyond Space-Time', ground:'#1c1440', road:'#2a1e5e', line:'#ff8ad7', sidewalk:'#3a2a7a', beach:'#241a52', water:'#0a1a5e', water2:'#7a3aff', park:'#1e3a5e', park2:'#162e4e', tree:'#ff8ad7', tree2:'#5ff2ff', parking:'#241a52', bld:['#3a2a7a','#5a2a8a','#2a3a8a','#7a2a6a','#2a5a8a','#6a3aff','#8a3a7a','#2a2a6a'], win:'#ffd7f2', darkMin:0.42 },
+  dino: { label:'Dinosaur Age', ground:'#4a6e34', road:'#7a6544', line:'#e8d9a8', sidewalk:'#5e8444', beach:'#d9c48a', water:'#2e7a8f', water2:'#46a6b5', park:'#3a6228', park2:'#2e5220', tree:'#2a5a2e', tree2:'#4a8a3a', parking:'#6e5a3e', bld:['#8a7350','#7a6544','#967f5c','#6e5a3e','#a08a64','#7f6e52','#8f7a58','#655238'], win:'#ffe7a6', darkMin:0.05 },
+  myth: { label:'Myth Age', ground:'#7a8a4e', road:'#a08a64', line:'#fff2bc', sidewalk:'#c2b59b', beach:'#e3d3a6', water:'#3a8ab5', water2:'#5fb5d9', park:'#5e7a3e', park2:'#4e6834', tree:'#3a6e3e', tree2:'#6e9a4e', parking:'#9a8a6e', bld:['#e8dcc0','#d9c9a8','#c9b48a','#f2ecd8','#bfa878','#e0d0ae','#cbb990','#d5c49c'], win:'#ffedb0', darkMin:0.08 },
+  gods: { label:'Gods War', ground:'#5e4a34', road:'#3e3226', line:'#ffb347', sidewalk:'#6e5a42', beach:'#8a7350', water:'#2e4a6e', water2:'#4a6e9a', park:'#4a3e2a', park2:'#3e3424', tree:'#7a5a2a', tree2:'#a87a3a', parking:'#4e4030', bld:['#8a6e4e','#6e5638','#9a7f5c','#5e4a30','#a88a64','#7a6444','#8f7350','#655238'], win:'#ffb347', darkMin:0.28 },
+  goddess: { label:'Goddess War', ground:'#4e3a5e', road:'#34264a', line:'#ff8ad7', sidewalk:'#5e4a7a', beach:'#7a6496', water:'#3a2a7a', water2:'#8a5aff', park:'#3e2e52', park2:'#34264a', tree:'#b07aff', tree2:'#ff8ad7', parking:'#46365e', bld:['#7a5a9a','#5e4680','#8f6eb0','#4e3a6e','#9a7ab8','#6e5490','#8464a6','#554070'], win:'#ffd7f2', darkMin:0.3 },
   future: { label:'San Aurelio 2099', ground:'#1a2438', road:'#0e1422', line:'#5ff2ff', sidewalk:'#2a3a55', beach:'#22304a', water:'#0a2a5e', water2:'#2a9aff', park:'#144a3a', park2:'#0e3a2e', tree:'#2affc8', tree2:'#3a8aff', parking:'#141e30', bld:['#2a3a6a','#3a2a7a','#1a4a7a','#5a2a6a','#1a6a7a','#3a3aff','#6a3a8a','#1a2a55'], win:'#5ff2ff', darkMin:0.4 }
 };
 
@@ -326,6 +331,11 @@ var MAPS = [
   { id:'nebula_port', name:'Nebula Port', theme:'nebula', planet:true, safe:[1,1], spray:[1,6], bizAt:[[4,1],[5,3],[2,5],[6,5]], rows:['wbbbbbbw','wbbkbbbw','bbbwbbbb','bbbbbbkb','bkwbbbbb','bbbbbbbb','wbbbkbbw','wbbbbbbw'] },
   { id:'glow_forest', name:'Glow Forest', theme:'glow', planet:true, safe:[1,1], spray:[6,6], bizAt:[[3,1],[6,2],[2,5],[4,6]], rows:['pbbbbbbp','bpbbbbpb','bbpbbpbb','bbbpbbkb','bkbbpbbb','bbpbbbbp','bpbbkbbb','pbbbbbbp'] },
   { id:'san_aurelio_1925', name:'San Aurelio 1925', theme:'past', era:'past', safe:[1,1], spray:[6,2], bizAt:[[3,1],[5,3],[2,5],[6,6]], rows:['bbbbbbbb','bbpbbkbb','bbbbbbpb','bkbbbbbb','bbbbpbbb','bpbbbbkb','bbbkbbbb','bbbbbbpb'] },
+  { id:'continuum_age', name:'Beyond Space-Time', theme:'continuum', era:'continuum', safe:[1,1], spray:[6,6], bizAt:[[3,2],[5,3],[2,5],[6,5]], rows:['ppxbbxpp','pbppppbp','ppbbbbpp','xppbbppx','ppbbbbpp','pbppppbp','ppxbbxpp','ppwwwwpp'] },
+  { id:'dinosaur_age', name:'Dinosaur Age', theme:'dino', era:'dinosaur', safe:[1,1], spray:[7,6], bizAt:[[3,2],[6,3],[2,5],[5,6]], rows:['pppppppp','ppbbppwp','ppbppppp','wwppppbb','ppppppwp','pbbppppp','ppppbbpp','wwppppww'] },
+  { id:'myth_age', name:'Myth Age', theme:'myth', era:'myth', safe:[1,1], spray:[6,2], bizAt:[[3,1],[6,3],[2,5],[5,6]], rows:['ppbbxbpp','pbppppbp','ppbbbbpp','bppxxppb','ppbbbbpp','pbppppbp','ppbbxbpp','ppwwwwpp'] },
+  { id:'gods_war', name:'Gods War', theme:'gods', era:'gods_war', safe:[1,1], spray:[7,2], bizAt:[[3,2],[6,3],[2,5],[6,6]], rows:['bbppxppb','bppbbppb','ppbbbbpp','xppbbppx','ppbbbbpp','bppbbppb','bbppxppb','ppwwwwpp'] },
+  { id:'goddess_war', name:'Goddess War', theme:'goddess', era:'goddess_war', safe:[1,1], spray:[6,6], bizAt:[[3,2],[5,3],[2,5],[6,5]], rows:['ppxbbxpp','pbpbbpbp','ppbbbbpp','bppxxppb','ppbbbbpp','pbpbbpbp','ppxbbxpp','ppwwwwpp'] },
   { id:'san_aurelio_2099', name:'San Aurelio 2099', theme:'future', era:'future', safe:[1,1], spray:[7,5], bizAt:[[4,1],[6,2],[1,5],[6,6]], rows:['bbbxbbbb','bbbbbkbb','bpbbbbbb','bbbbxbbb','bkbbbbpb','bbbbbbbb','bbpbbkbb','bbbbxbbb'] }
 ];
 
@@ -686,7 +696,7 @@ var VENUES = [
    creature, everything customizable, saved with the profile. */
 var CHARACTER_OPTIONS = {
   gender: [['woman', 'Woman'], ['man', 'Man']],
-  species: [['human', 'Human'], ['alien', 'Alien'], ['creature', 'Creature']],
+  species: [['human','Human'],['alien','Alien'],['creature','Creature'],['werewolf','Werewolf'],['vampire','Vampire'],['hybrid','Hybrid'],['witch','Witch'],['fairy','Fairy'],['ghost','Ghost'],['dragonkin','Dragonkin'],['angel','Angel'],['mermaid','Mermaid']],
   body: [['slim', 'Slim'], ['average', 'Average'], ['athletic', 'Athletic'], ['curvy', 'Curvy'], ['big', 'Big & Strong'], ['small', 'Small']],
   hairStyle: [['dreads', 'Dreadlocks'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['curly', 'Curly / Afro'], ['braids', 'Braids'], ['mohawk', 'Mohawk'], ['short', 'Short'], ['buzz', 'Buzz Cut'], ['bald', 'Bald'], ['spikes', 'Spikes']],
   face: [['friendly', 'Friendly'], ['cool', 'Cool'], ['serious', 'Serious'], ['happy', 'Happy'], ['tough', 'Tough'], ['mysterious', 'Mysterious']],
@@ -734,16 +744,27 @@ var PET_COLORS = ['#c98a5a', '#8a5a3a', '#f2f2f2', '#222831', '#e8a020', '#ff8ad
 var PET_ACCESSORIES = [['none', 'None'], ['collar', 'Collar'], ['bow', 'Bow'], ['hat', 'Tiny Hat'], ['glasses', 'Glasses'], ['cape', 'Cape'], ['crown', 'Crown']];
 function petType(id) { for (var i = 0; i < PET_TYPES.length; i++) if (PET_TYPES[i].id === id) return PET_TYPES[i]; return PET_TYPES[0]; }
 
-/* Eras & portals (Solo): past / present / future / alien. */
+/* Eras & portals (Solo): beyond space-time, dinosaur, myth,
+   gods war, goddess war, past, present, future, alien. All original. */
 var ERAS = [
-  { id:'past', name:'1925 Past', map:'san_aurelio_1925', desc:'Old San Aurelio: classic cars, family streets.' },
-  { id:'present', name:'Today', map:'centro', desc:'San Aurelio today.' },
-  { id:'future', name:'2099 Future', map:'san_aurelio_2099', desc:'Hover cars and glowing towers.' },
-  { id:'alien', name:'Alien Planet', map:'xeno_prime', desc:'Xeno Prime and glowing districts beyond Earth.' }
+  { id:'continuum', year:-1000000000000, when:'Before time itself', name:'Beyond Space-Time', map:'continuum_age', desc:'Before you existed: see your young parents, and your future self and children.' },
+  { id:'dinosaur', year:-100000000, when:'100,000,000 BC', name:'Dinosaur Age', map:'dinosaur_age', desc:'Giant dinosaurs, cave homes, jungle rivers. No cars yet.' },
+  { id:'myth', year:-1200, when:'1200 BC', name:'Myth Age', map:'myth_age', desc:'Temples, heroes and mythical beasts.' },
+  { id:'gods_war', year:-800, when:'800 BC', name:'Gods War', map:'gods_war', desc:'Two god armies clash over sky temples. Pick a side, or stop the war.' },
+  { id:'goddess_war', year:-700, when:'700 BC', name:'Goddess War', map:'goddess_war', desc:'Goddess queens, moon temples and starlight warriors.' },
+  { id:'past', year:1925, when:'AD 1925', name:'1925 Past', map:'san_aurelio_1925', desc:'Old San Aurelio: classic cars, family streets.' },
+  { id:'present', year:2026, when:'AD 2026 (today)', name:'Today', map:'centro', desc:'San Aurelio today.' },
+  { id:'future', year:2099, when:'AD 2099', name:'2099 Future', map:'san_aurelio_2099', desc:'Hover cars, glowing towers, your future self and children.' },
+  { id:'alien', year:3000, when:'Beyond 2099, among the stars', name:'Alien Planet', map:'xeno_prime', desc:'Xeno Prime and glowing districts beyond Earth.' }
 ];
 var PORTALS = {
   centro:{ to:'xeno_prime', label:'Portal to Xeno Prime (alien planet)' },
-  plataforma_9:{ to:'san_aurelio_1925', label:'Time machine to 1925' },
+  plataforma_9:{ to:'continuum_age', label:'Time machine: beyond space-time, before you existed' },
+  continuum_age:{ to:'dinosaur_age', label:'Portal to the Dinosaur Age' },
+  dinosaur_age:{ to:'myth_age', label:'Portal to the Myth Age' },
+  myth_age:{ to:'gods_war', label:'Portal to the Gods War' },
+  gods_war:{ to:'goddess_war', label:'Portal to the Goddess War' },
+  goddess_war:{ to:'san_aurelio_1925', label:'Time portal to 1925' },
   san_aurelio_1925:{ to:'san_aurelio_2099', label:'Time portal to 2099' },
   san_aurelio_2099:{ to:'centro', label:'Portal back to today' },
   xeno_prime:{ to:'centro', label:'Portal back to Earth (Centro)' },
@@ -752,8 +773,95 @@ var PORTALS = {
   glow_forest:{ to:'crystal_wastes', label:'Portal to Crystal Wastes' }
 };
 var ERA_MISSIONS = [
+  { era:'continuum', name:'Before You Existed', desc:'Meet your young mom and dad before you were born. Be kind: choices here echo into rebirth.' },
+  { era:'continuum', name:'Advice From Tomorrow', desc:'Ask your future self and future children for advice. It changes with your choices and endings.' },
+  { era:'dinosaur', name:'Dinosaur Age: First Footprints', desc:'Walk with the giant dinosaurs and help the cave families.' },
+  { era:'dinosaur', name:'Dinosaur Age: Egg Rescue', desc:'Carry a lost dinosaur egg back to its nest by the river.' },
+  { era:'myth', name:'Myth Age: Temple of Heroes', desc:'Earn a hero name at the temple and calm a mythical beast.' },
+  { era:'myth', name:'Myth Age: River Blessing', desc:'Bring river flowers to the temple steps.' },
+  { era:'gods_war', name:'Gods War: Sky Truce', desc:'Carry a truce banner between the two god armies.' },
+  { era:'gods_war', name:'Gods War: Storm Temple', desc:'Light the storm temple braziers to end the thunder.' },
+  { era:'goddess_war', name:'Goddess War: Moon Truce', desc:'Bring moon flowers to both goddess queens.' },
+  { era:'goddess_war', name:'Goddess War: Starlight Shield', desc:'Raise the starlight shield over the moon temple.' },
   { era:'past', name:'1925: First Wheels', desc:'Drive a Classic 1925 car in old San Aurelio.' },
   { era:'future', name:'2099: Sky Commute', desc:'Fly a hover car over future San Aurelio.' },
+  { era:'future', name:'2099: Family Tomorrow', desc:'Visit your future self and future children in the glowing city.' },
   { era:'alien', name:'Xeno Prime Arrival', desc:'Step through the portal and meet the aliens.' },
   { era:'present', name:'Home Again', desc:'Return to today and keep your life going.' }
 ];
+/* Young-parents family story (Solo): a gentle choice made before you
+   existed. It is saved, and its bonus carries into every rebirth. */
+var FAMILY_CHOICES = [
+  { id:'kindness', name:'Leave a kind note', desc:'Your young parents find hope on a hard day.', rebirth:'+25 armor in every new life', armor:25, money:0, luck:0 },
+  { id:'courage', name:'Cheer them on', desc:'They take the brave job interview and believe in themselves.', rebirth:'+$2,500 starting money in every new life', armor:0, money:2500, luck:0 },
+  { id:'luck', name:'Hide a lucky coin', desc:'A small coin waits where only family will find it.', rebirth:'Lucky finds in every new life', armor:0, money:0, luck:1 },
+  { id:'quiet', name:'Just watch, quietly', desc:'Some moments are only for remembering.', rebirth:'Peaceful heart: wanted heat cools faster', armor:0, money:0, luck:0 }
+];
+function familyChoice(id) { for (var i = 0; i < FAMILY_CHOICES.length; i++) if (FAMILY_CHOICES[i].id === id) return FAMILY_CHOICES[i]; return null; }
+/* Future selves and future children give advice based on the life
+   you have lived: family choice, endings, money, rebirths. */
+function futureAdvice(sv) {
+  sv = sv || {};
+  var lines = [];
+  var fc = familyChoice(sv.familyChoice);
+  lines.push({ who:'Future You', text: fc ? 'That choice you made for Mom and Dad, "' + fc.name + '", still follows us. ' + fc.rebirth + '.' : 'Go beyond space-time first. Meet Mom and Dad young, then come back and tell me what you chose.' });
+  if (sv.sagaEnding || sv.saltEnding) lines.push({ who:'Future You', text:'You finished a story and picked an ending. In the next life, try the road you did not take. I remember both.' });
+  else lines.push({ who:'Future You', text:'Your story is not finished yet. Finish your missions, then choose your ending with your whole heart.' });
+  lines.push({ who:'Future Daughter', text: (sv.money || 0) >= 50000 ? 'You built something real. Share a little, save a little, and rest. Money is a tool, not the boss.' : 'Do not rush being rich. Small good days add up. We are proud of you already.' });
+  lines.push({ who:'Future Son', text: (sv.rebirths || 0) > 0 ? 'Every rebirth, you keep your people, your pets and your heart. That is the real treasure.' : 'When you rebirth, do not be scared. You keep your character, pets, money and family choice.' });
+  lines.push({ who:'Future Child', text:'Take weekends for family. The city can wait. We remember the days you were there.' });
+  return lines;
+}
+
+/* Abilities & bonded creatures (Solo): human, supernatural and
+   elemental abilities, unlockable with money or by bonding with a
+   creature, whose gift ability you share. Press V to use the
+   equipped ability, C to cycle unlocked abilities. */
+var ABILITIES = [
+  { id:'speed', icon:'💨', name:'Super Speed', kind:'human', price:3000, desc:'Run much faster for a burst.' },
+  { id:'strength', icon:'💪', name:'Super Strength', kind:'human', price:4000, desc:'Armor up and knock back everyone nearby.' },
+  { id:'healing', icon:'💚', name:'Healing Light', kind:'supernatural', price:5000, desc:'Heal yourself and nearby people.' },
+  { id:'flight', icon:'🪽', name:'Flight', kind:'supernatural', price:12000, desc:'Fly over buildings. Press V again to land.' },
+  { id:'teleport', icon:'🌀', name:'Teleport', kind:'supernatural', price:10000, desc:'Blink forward through space.' },
+  { id:'invisibility', icon:'👻', name:'Invisibility', kind:'supernatural', price:9000, desc:'Vanish: heat cools and people lose you.' },
+  { id:'fire', icon:'🔥', name:'Fire Blast', kind:'elemental', price:7000, desc:'Ring of fire around you.' },
+  { id:'ice', icon:'❄️', name:'Ice Nova', kind:'elemental', price:7000, desc:'Freeze and stun everyone nearby.' },
+  { id:'lightning', icon:'⚡', name:'Lightning Strike', kind:'elemental', price:9000, desc:'Call lightning on nearby enemies.' },
+  { id:'earth', icon:'🪨', name:'Earth Shield', kind:'elemental', price:6000, desc:'Stone armor wraps around you.' },
+  { id:'water', icon:'🌊', name:'Water Wave', kind:'elemental', price:6000, desc:'A wave pushes everyone back and heals a little.' },
+  { id:'time_slow', icon:'⏳', name:'Slow Time', kind:'supernatural', price:15000, desc:'Everyone else slows down. You do not.' }
+];
+function abilityDef(id) { for (var i = 0; i < ABILITIES.length; i++) if (ABILITIES[i].id === id) return ABILITIES[i]; return null; }
+var BOND_CREATURES = [
+  { id:'baby_dino', icon:'🦕', name:'Baby Dinosaur', era:'Dinosaur Age', price:6000, gift:'strength', desc:'Loyal and strong. Shares Super Strength.' },
+  { id:'griffin', icon:'🦅', name:'Myth Griffin', era:'Myth Age', price:14000, gift:'flight', desc:'Wings of the Myth Age. Shares Flight.' },
+  { id:'moon_fox', icon:'🦊', name:'Moon Fox', era:'Goddess War', price:11000, gift:'invisibility', desc:'Steps between moonbeams. Shares Invisibility.' },
+  { id:'storm_dragon', icon:'🐉', name:'Storm Dragon', era:'Gods War', price:16000, gift:'lightning', desc:'Thunder in a small body. Shares Lightning.' },
+  { id:'goddess_owl', icon:'🦉', name:'Goddess Owl', era:'Goddess War', price:8000, gift:'healing', desc:'Gentle moonlight. Shares Healing Light.' },
+  { id:'star_blob', icon:'🌟', name:'Star Blob', era:'Beyond Space-Time', price:13000, gift:'teleport', desc:'Born between moments. Shares Teleport.' },
+  { id:'river_serpent', icon:'🐍', name:'River Serpent', era:'Myth Age', price:8000, gift:'water', desc:'Sings to rivers. Shares Water Wave.' },
+  { id:'ember_cub', icon:'🐻', name:'Ember Bear Cub', era:'Dinosaur Age', price:9000, gift:'fire', desc:'Warm heart, warm paws. Shares Fire Blast.' }
+];
+function bondCreatureDef(id) { for (var i = 0; i < BOND_CREATURES.length; i++) if (BOND_CREATURES[i].id === id) return BOND_CREATURES[i]; return null; }
+
+/* Beings (Solo): who you can be, and who walks the city. Each being
+   has a gift ability, a transformation (press X) and a weakness. */
+var BEINGS = [
+  { id:'human', icon:'🧑', name:'Human', gift:'speed', transform:'Second Wind', weakness:'No supernatural weakness. Heart is the power.' },
+  { id:'alien', icon:'👽', name:'Alien', gift:'teleport', transform:'Star Form', weakness:'Bright Earth sunlight makes eyes glow.' },
+  { id:'creature', icon:'🐾', name:'Creature', gift:'strength', transform:'Wild Form', weakness:'Loud city noise is scary.' },
+  { id:'werewolf', icon:'🐺', name:'Werewolf', gift:'strength', transform:'Wolf Form', weakness:'Silver hurts. Moonlight makes you faster and stronger.' },
+  { id:'vampire', icon:'🧛', name:'Vampire', gift:'invisibility', transform:'Bat Form', weakness:'Sunlight drains you slowly. Stay in shadow or go invisible.' },
+  { id:'hybrid', icon:'🌙', name:'Hybrid (Werewolf + Vampire)', gift:'speed', transform:'Moon Hybrid Form', weakness:'Sunlight drains a little, silver stings, moonlight boosts you.' },
+  { id:'witch', icon:'🧙', name:'Witch', gift:'fire', transform:'Spell Form', weakness:'Magic needs rest between big spells.' },
+  { id:'fairy', icon:'🧚', name:'Fairy', gift:'flight', transform:'Wing Form', weakness:'Iron doors and cold rain slow your wings.' },
+  { id:'ghost', icon:'👻', name:'Ghost', gift:'invisibility', transform:'Spirit Form', weakness:'Bright light makes you fade.' },
+  { id:'dragonkin', icon:'🐲', name:'Dragonkin', gift:'fire', transform:'Dragon Form', weakness:'Cold water puts out your fire for a bit.' },
+  { id:'angel', icon:'😇', name:'Angel', gift:'healing', transform:'Halo Form', weakness:'You cannot be cruel without losing light.' },
+  { id:'mermaid', icon:'🧜', name:'Mermaid', gift:'water', transform:'Wave Form', weakness:'Dry hot days make you thirsty. Drink water.' }
+];
+function beingDef(id) { for (var i = 0; i < BEINGS.length; i++) if (BEINGS[i].id === id) return BEINGS[i]; return BEINGS[0]; }
+
+/* Timeline selector (Solo): BC to AD to 2099 and beyond, in order. */
+var TIMELINE = ERAS.slice().sort(function(a, b) { return a.year - b.year; });
+function timelineLabel(era) { return era.when + ' — ' + era.name; }

@@ -607,6 +607,30 @@ function drawPickups(ctx, S) {
   }
 }
 
+function drawCreature(ctx, e) {
+  var kind = e.creature, big = kind === 'dino_big' ? 1.7 : 1, t = e.walk || 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(e.x + 3, e.y + 8 * big, 20 * big, 9 * big, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.angle || 0); ctx.scale(big, big);
+  var body = kind === 'god' ? '#b8860b' : kind === 'goddess' ? '#b07aff' : kind === 'werewolf' ? '#5a4632' : kind === 'griffin' ? '#c9a86a' : '#5e8a4a';
+  if (kind === 'god' || kind === 'goddess' || kind === 'griffin' || kind === 'myth_beast') {
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath(); ctx.ellipse(-4, -20, 18, 7, -0.6, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-4, 20, 18, 7, 0.6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = kind === 'goddess' ? '#ff8ad7' : '#ffd23f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(14, 0, 9, 0, TAU); ctx.stroke();
+  }
+  ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, 20, 12, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = body; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(-34, Math.sin(t) * 6, -44, -4); ctx.stroke();
+  ctx.fillStyle = body; ctx.beginPath(); ctx.arc(20, 0, 10, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#14181f'; ctx.beginPath(); ctx.arc(24, -4, 2.2, 0, TAU); ctx.arc(24, 4, 2.2, 0, TAU); ctx.fill();
+  if (kind === 'dino' || kind === 'dino_big' || kind === 'myth_beast') { ctx.fillStyle = '#e8dcc0';
+    for (var si = -2; si <= 2; si++) { ctx.beginPath(); ctx.moveTo(si * 7 - 3, -4); ctx.lineTo(si * 7, -13); ctx.lineTo(si * 7 + 3, -4); ctx.fill(); } }
+  if (kind === 'werewolf') { ctx.fillStyle = body;
+    ctx.beginPath(); ctx.moveTo(14, -8); ctx.lineTo(18, -17); ctx.lineTo(22, -8); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(14, 8); ctx.lineTo(18, 17); ctx.lineTo(22, 8); ctx.fill(); }
+  ctx.restore();
+}
 function drawEntities(ctx, S) {
   var i, e, P = S.player, t = S.time;
   // peds
@@ -617,7 +641,11 @@ function drawEntities(ctx, S) {
       ctx.fillStyle = '#5a2c2c'; ctx.beginPath(); ctx.arc(e.x, e.y, 9, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1; continue;
     }
-    drawPerson(ctx, e.x, e.y, e.angle, e.shirt, e.pants, e.skin, 8.5, false, 0, e.walk || 0, !!e.moving);
+    if (e.creature) drawCreature(ctx, e);
+    else drawPerson(ctx, e.x, e.y, e.angle, e.shirt, e.pants, e.skin, 8.5, false, 0, e.walk || 0, !!e.moving, e.look);
+    if (e.name) { ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; var tw = ctx.measureText(e.name).width + 10;
+      ctx.fillRect(e.x - tw / 2, e.y - 34, tw, 15); ctx.fillStyle = '#ffe9a8'; ctx.fillText(e.name, e.x, e.y - 23); }
   }
   // vehicles
   for (i = 0; i < S.vehicles.length; i++) drawVehicle(ctx, S.vehicles[i], t, S.lod !== 0);
@@ -638,7 +666,13 @@ function drawEntities(ctx, S) {
   }
   // player on foot
   if (!P.veh) {
-    drawPerson(ctx, P.x, P.y, P.angle, P.outfit.shirt, P.outfit.pants, P.outfit.skin, 10.5, P.weapon !== 'fists' && (P.aimT || 0) > 0, 0, P.walk || 0, !!P.moving, P.look);
+    if (P.invisT > 0) ctx.globalAlpha = 0.35;
+    if (P.flying) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(P.x + 6, P.y + 16, 16, 7, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(200,230,255,0.8)'; ctx.beginPath(); ctx.ellipse(P.x - 6, P.y - 16, 18, 7, -0.6, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(P.x - 6, P.y + 16, 18, 7, 0.6, 0, TAU); ctx.fill(); }
+    if (P.transformed) { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(P.x, P.y, 17, 0, TAU); ctx.stroke(); }
+    drawPerson(ctx, P.x, P.y, P.angle, P.outfit.shirt, P.outfit.pants, P.outfit.skin, P.transformed ? 12 : 10.5, P.weapon !== 'fists' && (P.aimT || 0) > 0, 0, P.walk || 0, !!P.moving, P.look);
+    ctx.globalAlpha = 1;
   }
 }
 

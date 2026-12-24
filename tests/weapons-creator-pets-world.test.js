@@ -54,7 +54,7 @@ assert.strictEqual(sandbox.eraForMap('xeno_prime'), 'alien');
 assert.strictEqual(sandbox.eraForMap('san_aurelio_1925'), 'past');
 assert.strictEqual(sandbox.eraForMap('san_aurelio_2099'), 'future');
 assert.strictEqual(sandbox.PORTALS.centro.to, 'xeno_prime');
-assert.strictEqual(sandbox.PORTALS.plataforma_9.to, 'san_aurelio_1925');
+assert.strictEqual(sandbox.PORTALS.plataforma_9.to, 'continuum_age');
 
 /* hover car: drives on road, flies over buildings, lands */
 assert.ok(sandbox.VEHICLES.hover.hover && sandbox.VEHICLES.classic);
