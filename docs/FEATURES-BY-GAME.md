@@ -119,9 +119,11 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 Armyverse's signature main character: an **original** half-demon young man
 whose blue-flame power sleeps in a sealed sword — inspired only by the
 *type* Solo named, invented fresh for this game (no copied name, face,
-outfit or story). Full sheet: `docs/MAIN-CHARACTER.md`. **His name,
-backstory, twin and demon friends are proposals for Solo to approve or
-rename.** Solo's framing of him: *"Half hero, half demon, and half crazy."*
+outfit or story). Full sheet: `docs/MAIN-CHARACTER.md`. **The names are
+APPROVED by Solo (Dec 25): Ciro Ferreira, his sword Vela the Candle
+Sword, and the twin renamed to Rio Ferreira (from the proposed Ruy).**
+His backstory, the twin's specifics and the demon friends remain
+proposals for Solo. Solo's framing of him: *"Half hero, half demon, and half crazy."*
 
 **World rule for the demon layer (Solo): demons are KNOWN here — no
 masquerade, no hiding.** "The whole world is just a different type of
@@ -141,7 +143,7 @@ to it first.
 | Blue-Flame Heir origin | A signature **origin** in the character creator: start as the heir — blue-flame power and the sealed sword (drawing it unleashes the flames; the sword seals his *power*, not what he is), torn between a normal life and hunting demons. An origin is a starting identity, **not a locked class**: like every Armyverse life he **can take any job in the world** (doctor, driver, president, mafia — the whole list). | 📋 PLANNED — design in `docs/MAIN-CHARACTER.md` |
 | The undertaker's double life | His starting life is a working **undertaker** (funeral home, a real life-sim job and his cover) — and underneath, **the criminal undertaker**: the one the underworld calls when someone dies. He buries the underworld's dead and their secrets with them, which ties him straight into gangs, mafia and heists as neutral ground everyone owes. | 📋 PLANNED |
 | Demon-incidents thread | Strange **blue-flame incidents** surface across the world; the scanner/social layer reacts (clips, posts, rumors) through the same channels as the events system. Some incidents are his — some are not. The thread keeps finding him whatever life he builds. | 📋 PLANNED |
-| The twin — secondary main character | His **twin brother** is the game's secondary main character — and **the twin is the real criminal**. The brothers are **identical twins, same face**, so witnesses, cameras and cops can't tell them apart: the undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), and the world suspects the **wrong twin** — the respectable undertaker takes the heat. The only visual tells: **the main character has the long hair, with blue streaks in it** — the blue is his demon part showing, a visible sign of his open demon nature — while **the twin has the glasses and no blue streaks** (his demon side is hidden); otherwise it's manner/style — and the fact that Ciro's demon nature is open while **the twin is a demon who doesn't know he is one**, his power sealed away for years, even from himself. His awakening is a major story beat. The misdirection is the pair's story engine, and the twins anchor lead-switching / the duo system. Single-player only. | 📋 PLANNED — twin's specifics are proposals for Solo |
+| The twin — secondary main character | His **twin brother** is the game's secondary main character — and **the twin is the real criminal**. The brothers are **identical twins, same face**, so witnesses, cameras and cops can't tell them apart: the undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), and the world suspects the **wrong twin** — the respectable undertaker takes the heat. The only visual tells: **the main character has the long hair, with blue streaks in it** — the blue is his demon part showing, a visible sign of his open demon nature — while **the twin has the glasses and no blue streaks** (his demon side is hidden); otherwise it's manner/style — and the fact that Ciro's demon nature is open while **the twin is a demon who doesn't know he is one**, his power sealed away for years, even from himself. His awakening is a major story beat. The misdirection is the pair's story engine, and the twins anchor lead-switching / the duo system. Single-player only. | 📋 PLANNED — twin's name (Rio Ferreira) approved by Solo; his other specifics are proposals |
 | Demon friend circle | His friends are **demons** — all different kinds (original designs), a demon social network of allies and informants alongside the human world, feeding the demon-incidents thread. Specific demon friends are proposals for Solo. | 📋 PLANNED |
 
 ---
