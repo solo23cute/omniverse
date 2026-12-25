@@ -95,11 +95,13 @@ demonkind alongside — and often against — the human one.
 **The brothers are IDENTICAL twins — they look just alike.** Same face.
 That is exactly why the wrong-twin suspicion works: witnesses, cameras
 and cops cannot tell them apart, so the undertaker twin takes heat for
-the criminal twin's crimes. The only visual tells are small ones: **one
-brother has longer hair, the other wears glasses** — *which brother has
-which is **to confirm with Solo**, not guessed here.* Beyond that, you
-tell them apart by manner and style — and by the deepest difference of
-all: Ciro's demon nature is open, Ruy's is hidden.
+the criminal twin's crimes. The only visual tells are small ones:
+**Ciro has the long hair — with BLUE STREAKS in it**, the blue being his
+demon part showing in his hair, a visible sign of his open demon nature
+that he wears out loud. **Ruy has the glasses — and no blue streaks**:
+his demon side is hidden, which fits a man who doesn't know what he is.
+Beyond that, you tell them apart by manner and style — and by the
+deepest difference of all: Ciro's demon nature is open, Ruy's is hidden.
 
 **Proposed take (for Solo to approve):** Ruy is the polished twin —
 charming, clean-cut, the brother everyone trusts. And **Ruy is the real
