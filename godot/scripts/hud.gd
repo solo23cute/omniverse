@@ -29,12 +29,17 @@ var interior_title: Label
 var interior_buttons: VBoxContainer
 var touch_root: Control
 var _toasts: Array = []
+var alert_bar: PanelContainer
+var alert_title: Label
+var alert_body: Label
+var _alert_t := 0.0
 
 func _ready() -> void:
 	layer = 10
 	_build_top()
 	_build_toasts()
 	_build_center()
+	_build_alert()
 	_build_touch()
 	_build_creator()
 	_build_interior_panel()
@@ -100,6 +105,28 @@ func _build_center() -> void:
 	radio_label.position = Vector2(-300, 44)
 	radio_label.size = Vector2(600, 26)
 	radio_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _build_alert() -> void:
+	# event alert banner (top centre) — hurricane/tornado warnings land here
+	alert_bar = PanelContainer.new()
+	alert_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	alert_bar.position = Vector2(-360, 64)
+	alert_bar.custom_minimum_size = Vector2(720, 86)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.55, 0.08, 0.08, 0.92)
+	style.set_corner_radius_all(10)
+	style.set_border_width_all(2)
+	style.border_color = Color(1.0, 0.85, 0.3)
+	alert_bar.add_theme_stylebox_override("panel", style)
+	alert_bar.visible = false
+	add_child(alert_bar)
+	var av := VBoxContainer.new()
+	alert_bar.add_child(av)
+	alert_title = _mk_label(av, 24, Color(1.0, 0.95, 0.85))
+	alert_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	alert_body = _mk_label(av, 16, Color(1, 1, 1))
+	alert_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	alert_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _build_touch() -> void:
 	touch_root = Control.new()
@@ -248,6 +275,13 @@ func _on_toast(text: String, kind: String) -> void:
 	if _toasts.has(l):
 		_toasts.erase(l)
 
+func clear_toasts() -> void:
+	# capture mode uses this so teleport district-banners don't stack up
+	# in the screenshots; the tweens still retire the labels on schedule
+	for l in _toasts:
+		if is_instance_valid(l):
+			(l as Label).modulate.a = 0.0
+
 func set_prompt(text: String) -> void:
 	prompt_label.text = text
 
@@ -282,3 +316,16 @@ func _refresh_stats() -> void:
 
 func _process(_delta: float) -> void:
 	_refresh_stats()
+	# event alert banner follows GameState's alert slot
+	var ad := GameState.alert_data()
+	if ad.is_empty():
+		alert_bar.visible = false
+	else:
+		alert_bar.visible = true
+		alert_title.text = str(ad.get("title", ""))
+		alert_body.text = str(ad.get("body", ""))
+		if bool(ad.get("urgent", true)):
+			_alert_t += _delta
+			alert_bar.modulate.a = 0.82 + 0.18 * sin(_alert_t * 5.0) # urgent pulse
+		else:
+			alert_bar.modulate.a = 1.0

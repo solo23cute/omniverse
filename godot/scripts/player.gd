@@ -155,6 +155,13 @@ func _physics_process(delta: float) -> void:
 		speed = run_speed
 	if swimming:
 		speed = 1.7
+	# flood water (hurricane events only — everyday ground is dry): wading
+	# slows you down; deep water is a struggle, never an instant kill
+	var flood := GameState.flood_height_at(global_position)
+	if flood > 0.05 and global_position.y < flood:
+		speed *= clampf(1.0 - flood * 0.45, 0.35, 1.0)
+		if flood > 1.0:
+			speed = minf(speed, 1.6)
 	var basis_yaw := Basis(Vector3.UP, yaw)
 	var dir := basis_yaw * Vector3(input_dir.x, 0.0, input_dir.y)
 

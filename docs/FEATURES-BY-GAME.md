@@ -54,7 +54,8 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 | Signature feature | Armyverse version | Status |
 |---|---|---|
 | Neon 80s district | San Aurelio 1985 era district (neon theme, classic cars) + Neon Reach's Deco strip in the present. | ✅ HAVE |
-| Ownable businesses | Buy clubs, marinas, stores; they pay daily and unlock jobs. | 🟡 PARTIAL — business counter + shops exist |
+| Ownable businesses | Own a **restaurant and other businesses and actually RUN them** — staff, stock, prices, customers — beyond today's buy + income. Clubs, marinas, stores; running them well raises payout and unlocks jobs. | 🟡 PARTIAL — business counter + shops + income exist; the "run it yourself" layer is the target scope |
+| Rob businesses | Businesses can be **robbed** — registers, safes, stock — with wanted heat and consequences, not just the one bank job. | 📋 PLANNED — single bank-robbery action exists as the seed |
 | Empire building (Stories-style) | Take over a rival compound, **choose the business** that runs there, **upgrade it**, and **defend it** when rivals come back — all against NPC crews, offline. | 🆕 NEW |
 | Asset missions | Each owned asset grows its own little mission chain that raises its payout. | 📋 PLANNED |
 | Oceanfront glamour | Beachfront hotels, bars and boardwalk life in Playa Sol / Neon Reach. | ✅ HAVE |
@@ -73,7 +74,7 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 | Turf wars & gangs | Hoodrat chapters hold districts; take turf block by block, defend it from NPC chapters. | 🟡 PARTIAL — gang field per district + gang-colored NPCs exist |
 | Swimming & diving | Swim in the ocean/channels; dive for tokens and wrecks. | 🟡 PARTIAL — water + swimming state exist in 3D mode |
 | Bicycles | Pedal bikes as real vehicles (stamina drains/gains). | 🆕 NEW |
-| Jetpacks, planes, trains, quads | Late-game toys: jetpack (hero path), small planes from Plataforma/airstrips, the Old District freight train you can ride/rob, quads for the flats. | 🆕 NEW — freight yard built; vehicles planned |
+| Jetpacks, planes, trains, quads | Late-game toys: jetpack (hero path), small planes from Plataforma/airstrips, trains (**the El + subway are rideable now** — see Transit; a rob-able freight train is still to come), quads for the flats. | 🟡 PARTIAL — passenger trains ✅; the rest planned |
 
 ## GTA 4 — grounded city life & physics
 
@@ -91,8 +92,9 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 | Signature feature | Armyverse version | Status |
 |---|---|---|
 | Multi-protagonist switching | Switch between Solo's single-player leads (e.g. Solo + two story leads), each with own home, money account and special ability. **Single-player only.** | 📋 PLANNED — ability system (12 abilities) is the base |
-| Life paths | Hero / criminal empire / vigilante / president / mafia paths that reshape missions and endings, then rebirth and relive. | 🟡 PARTIAL — hero/takeover counters + rebirth vision in roadmap |
-| Multi-stage heist planning | Pick **Loud vs Smart**, scout setups, choose NPC crew by skill vs cut %, run setups, split the payout. | 🆕 NEW |
+| Life paths | **The heart of Solo's vision (Dec 24–25): live a whole life and choose your path** — have a family, work real jobs, build a criminal empire, run for **PRESIDENT** (a full campaign path), climb to **mafia leader**, **world ruler**, **alien takeover**, **space travel**, hero / vigilante / superhero paths, plus named careers like **ANIMAL TAMER** (ties into the pet system) and **DOCTOR** (see the hospital entry). Each path reshapes missions, the world and the ending. | 📋 PLANNED — vision recorded here in Solo's framing; hero/takeover counters are the seed |
+| Rebirth WITH MEMORY | When a life ends you can be **reborn and REMEMBER your past life — the things you've done** — so you can change them and improve them in the new life. Memory echoes carry across lives and unlock different choices. (This supersedes any "forget everything" wording: rebirth keeps the memories.) | 📋 PLANNED |
+| Multi-stage heist planning | **Planned heists** beyond the single bank-robbery action: pick **Loud vs Smart**, scout setups, choose NPC crew by skill vs cut %, run setups, split the payout. | 🆕 NEW — bank robbery action exists as the seed |
 | First-person / third-person toggle | Camera toggle in cars and on foot. | 📋 PLANNED |
 | Stock market reacting to missions | The Aurelio Exchange: mission targets move prices; invest before/after jobs. | 🆕 NEW |
 | Activities everywhere | Gym, races, darts-style bar games, hunting, fishing — every district has some. | 🟡 PARTIAL — gym + jobs + races in hooks |
@@ -107,8 +109,67 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 | Carried-weapon limits + trunk storage | Carry a realistic loadout; the rest lives in your car trunk. | 🆕 NEW — 40 weapons exist; limits next |
 | Contextual NPC greetings / intimidation | NPCs greet, flinch, film or square up depending on your look, respect and wanted level. | 🆕 NEW — NPC labels/talk exist as base |
 | Stealth upgrades | Crouch, cover, quiet takedowns, hiding bodies — stealth as a trainable skill. | 🆕 NEW |
-| Tropical weather systems | Golden hour collapsing into sunken tropical storms; wet mirror avenues. | ✅ HAVE — atmosphere system in this preview |
+| Tropical weather systems | Golden hour collapsing into sunken tropical storms. **Wet roads ONLY where it makes sense** (actively raining districts, genuinely wet places) — dry districts stay dry; see the Events section. | ✅ HAVE — atmosphere system + per-district wetness (detail pass) |
 | Real-time social media layer | Livestreams, scanner clips and posts react to your chaos in-world. | 🟡 PARTIAL — v1 toast feed in this preview; phone UI next |
+
+---
+
+## Travel — one world of cities (Solo's framing, Dec 25)
+
+Solo's rule: *"anything you could do in the world you could do in my game."*
+
+| Feature | Armyverse version | Status |
+|---|---|---|
+| Travel between cities | The world is **multiple cities/places in one continuous world of regions** — you drive between them seamlessly (San Aurelio's districts today; era and planet clusters by portal). Inter-city travel is the framing for all future map growth. | 🟡 PARTIAL — continuous mainland driving ✅; regions read as distinct cities |
+| Air travel | **Airports, and airplanes you can fly — and steal** — to travel between places. | 📋 PLANNED |
+| Space travel | Other planets already exist as portal districts; ships/rockets as the grown-up version of the portals. | 🟡 PARTIAL — planet districts exist via portals |
+| Working hospital | A hospital you can actually **go into**: visit friends and patients there, and a **DOCTOR career** — become the doctor, treat patients, climb the medical ladder (a life path). | 📋 PLANNED — clinic building types exist as the seed |
+
+## Transit — trains you can ride (detail pass, Dec 25)
+
+| Feature | Armyverse version | Status |
+|---|---|---|
+| Rideable elevated train (the El) | Liberty Coast's elevated line rebuilt as a real structure (paired columns, cross-bracing, track bed, ties, twin rails) with a working train — locomotive-style lead car + 2 cars, lit windows, sliding doors — running **Liberty West ⇄ Liberty East**. Board at a station while it dwells, ride it, get off at the other end. Touch ACT button boards/alights too. | ✅ HAVE — detail pass |
+| Stations as places | Each El station is a place: street-level station house you walk into (ticket machines with glowing screens, fare gates, benches, name signage), a switchback ramp up to a canopied platform with benches and a route board. | ✅ HAVE — detail pass |
+| Subway — A line | First underground line: street entrances (fenced stairwell, red globe lamp, SUBWAY sign) in **Centro** and **Liberty Coast**, tiled underground halls (platforms, columns, ad panels, fluorescent light), and a rideable subway train on the same board/ride/alight flow. One solid line done well; a network is the expansion. | ✅ HAVE — detail pass (first line) |
+| Transit expansion | More lines (a crosstown line, an airport express), more stations per line, freight you can rob. | 📋 PLANNED |
+
+## Real-world events (Solo, Dec 25: "real world experiences as you play")
+
+Warnings first, weather second, all-clear at the end — through the channels
+the game already has: the **car radio interrupts**, a **HUD alert banner**,
+and the **police scanner / social feed** reacts. Flooding is an **event**,
+never a default texture: everyday roads stay dry.
+
+| Event / system | Armyverse version | Status |
+|---|---|---|
+| Event foundation | Scheduler + debug triggers (**F6 hurricane, F7 tornado**; also a long natural timer), alert pipeline (radio + HUD banner + scanner/social), flood-water system for low districts, NPC/traffic evacuation hooks. | ✅ HAVE — detail pass |
+| Hurricane / tropical storm | Warning with lead time → driving rain, wind, grey storm light on the coast → **water genuinely rises** in the low districts (coast/Beyond Reach side, Mangrove Flats, Causeway approaches, Liberty docks): streets fill, cars bog down and stall in deep water, **the Causeway goes impassable at peak**, people evacuate, traffic flees → aftermath: water recedes, radio all-clear. Fair by design: warnings + gradual rise, never an instant kill. | ✅ HAVE — detail pass |
+| Tornado | Warning + sirens → a visible funnel touches down in open country/basin (Westside side), spinning debris, wind that shoves you near the funnel → all-clear. | ✅ HAVE — detail pass |
+| Heat wave | Shimmering heat, everyone slows, ice-cream economics. | 📋 PLANNED (catalog) |
+| Northern snow / blizzard | Frost districts get real snow events: whiteout, slippery roads. | 📋 PLANNED (catalog) |
+| Wildfire smoke | Dry-hills smoke events: orange haze, air-quality alerts. | 📋 PLANNED (catalog) |
+| Earthquake | A short, scary shake in the basin; aftershock warnings. | 📋 PLANNED (catalog) |
+| City events | Blackouts (city goes dark, neon dies), parades/festivals (streets close, crowds gather). | 📋 PLANNED (catalog) |
+
+## World flavour — "we're building a world, it's No Limits" (standing principle)
+
+As districts get their detail passes, each one borrows its character from
+**real places all over the world, implemented originally** — never copying
+any real game's map or any copyrighted design. Current flavour map:
+
+| District(s) | World inspiration (original implementation) |
+|---|---|
+| Casco Viejo | Old-town quarter: shutters, wooden balconies, a market row with striped-canopy stalls |
+| Neon Reach | Neon alley / deco strip: glowing blade signs off the main strip |
+| Playa Sol, Los Cayos | Mediterranean pastel waterfront: pastel facades, white trim, balconies, boardwalk + beach umbrellas |
+| Westside, Dust, Ceniza, Cantera | Desert Southwest adobe: sun-baked tints, parapets, viga beam ends, boulders |
+| Los Muelles | Working harbour: warehouse sheds, a pier, bollards |
+| Centro | Downtown core: taller setback crowns, awnings, a plaza with a fountain |
+| Liberty Coast | Brick tenement rows: stacked fire-escape balconies, the elevated line overhead |
+| Solara, Marisma | Coastal starter country: palms, sand, open sky |
+| Mangrove Flats | Everglades: sawgrass channels with real animated water, airboat docks |
+| Everywhere else | Era/planet districts keep their own period flavour; flavour props extend pass by pass |
 
 ---
 
@@ -140,5 +201,13 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 - [ ] Stock market, Director/sandbox mode
 - [ ] Bikes, quads, jetpack, planes, rideable freight train
 - [ ] Friend activities + perks; mission replay scoring
+
+**Detail pass (Dec 25, 2026) — done in this pass**
+- [x] Flood look removed: per-district wetness (dry Westside stays dry)
+- [x] Animated water shader (ocean, channels, harbour, fountain)
+- [x] De-blockified: shaped trees, building rooflines/facades, world-flavour props
+- [x] Rideable El + real stations; first subway line (Centro ⇄ Liberty Coast)
+- [x] Real-world events foundation + hurricane (real flooding) + tornado
+- [ ] Life paths, air travel, working hospital, own-and-run businesses, heists — recorded as planned scope above
 
 Machine-readable version: `docs/features-config.json`.
