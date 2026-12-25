@@ -108,3 +108,13 @@ in `js/textures/photo-textures.js` for offline/mobile use:
 No GTA or other game assets are used; the city, buildings and layout remain
 original Armyverse work. ambientCG asset pages:
 https://ambientcg.com/view?id=Asphalt031 · ?id=Concrete034 · ?id=Bricks086 · ?id=Grass004
+
+## Realism pass (feat/armyverse-realism-pass, unmerged)
+
+No new external assets. The Ferreira twins use the same MakeHuman (CC0)
+man model credited above; their hair streaks, long-hair panels, glasses
+and the sword Vela are procedural (code-generated textures and primitive
+geometry). The animal coats are code-generated textures over the
+Quaternius CC0 models credited above. The puffle is original Armyverse /
+SpriteHollow work, built from primitives and a small custom shader.
+See `docs/REALISM-PASS.md`.

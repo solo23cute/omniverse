@@ -69,6 +69,7 @@ func _ready() -> void:
 				anim.playback_default_blend_time = 0.2
 				_resolve_anims()
 				_play("Idle")
+			_apply_coat_detail(model)
 	target = global_position
 	if is_pet:
 		add_to_group("interactable")
@@ -82,6 +83,67 @@ func _find_anim(n: Node) -> AnimationPlayer:
 		if f:
 			return f
 	return null
+
+## Species that already carry real photo textures — left untouched.
+const COAT_SKIP := ["bear", "cat"]
+## Surface names that are coat/fur on the Quaternius rigs.
+const FUR_SURFACES := ["Main", "Main_Light", "Main_Dark", "Hair", "Grey", "Black", "Muzzle"]
+
+## Realism pass — Earth animals. The Quaternius models ship with NO UVs
+## and flat vertex colours, which is exactly the plastic-toy read Solo
+## flagged ("certain animals still look cartoonish"). This gives every
+## fur surface a generated grain coat — a bright mottled albedo plus a
+## strand normal map, projected TRIPLANAR so it needs no UVs and moves
+## with the body — and gives eyes (and noses) a wet clearcoat shine.
+## The geometry stays low-poly; the coat is what changes. See
+## docs/REALISM-PASS.md for the honest limits.
+func _apply_coat_detail(root: Node) -> void:
+	if species in COAT_SKIP or root == null:
+		return
+	var coat := Army.coat_maps(3100 + (abs(species.hash()) % 977))
+	var treated := false
+	for mi in _mesh_instances(root):
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if mat == null:
+				continue
+			var mname := mat.resource_name
+			if mname.begins_with("Eye") or mname == "Nose":
+				if mname.contains("Black") or mname.contains("Pupil") or mname == "Nose":
+					var shiny := mat.duplicate() as StandardMaterial3D
+					shiny.roughness = 0.12
+					shiny.clearcoat_enabled = true
+					shiny.clearcoat = 0.65
+					shiny.clearcoat_roughness = 0.25
+					mi.set_surface_override_material(i, shiny)
+				continue
+			var is_fur := false
+			for f in FUR_SURFACES:
+				if mname == f:
+					is_fur = true
+					break
+			if not is_fur:
+				continue
+			var dup := mat.duplicate() as StandardMaterial3D
+			dup.albedo_texture = coat["albedo"]
+			dup.normal_enabled = true
+			dup.normal_texture = coat["normal"]
+			dup.normal_scale = 0.7
+			dup.uv1_triplanar = true
+			dup.uv1_scale = Vector3(2.2, 2.2, 2.2)
+			dup.roughness = 0.95
+			mi.set_surface_override_material(i, dup)
+			treated = true
+	if treated:
+		set_meta("coat_detail", true)
+
+func _mesh_instances(n: Node) -> Array:
+	var out: Array = []
+	if n is MeshInstance3D and n.mesh != null:
+		out.append(n)
+	for c in n.get_children():
+		out.append_array(_mesh_instances(c))
+	return out
 
 func interact_label() -> String:
 	return "Pet the dog"
