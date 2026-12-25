@@ -48,6 +48,29 @@ var touch_run := false
 var in_interior := false
 var driving := false
 
+# --- detail pass: transit + real-world events (runtime, not saved) ---
+var player_position := Vector3.ZERO # main.gd refreshes this every frame
+var riding_train = null            # ArmyTransit.ArmyTrain while riding, else null
+var in_subway := false             # player is in the underground halls
+var flood_heights: Dictionary = {} # district id -> current flood depth (m)
+var evacuated_districts: Array = [] # districts NPCs/traffic have cleared out of
+var _alert: Dictionary = {}        # {title, body, urgent} — HUD polls this
+
+func flood_height_at(pos: Vector3) -> float:
+	var d := district_at(pos)
+	if d.is_empty():
+		return 0.0
+	return float(flood_heights.get(str(d.get("id", "")), 0.0))
+
+func show_alert(title: String, body: String, urgent: bool = true) -> void:
+	_alert = {"title": title, "body": body, "urgent": urgent}
+
+func clear_alert() -> void:
+	_alert = {}
+
+func alert_data() -> Dictionary:
+	return _alert
+
 var loaded_save := false
 var rng := RandomNumberGenerator.new()
 

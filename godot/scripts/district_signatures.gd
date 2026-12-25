@@ -162,18 +162,9 @@ static func _railyard(root: Node, center: Vector3) -> void:
 # ------------------------------------------------------------------ liberty
 static func _liberty(root: Node, body: StaticBody3D, center: Vector3) -> void:
 	var steel := Army.plain(Color(0.30, 0.33, 0.38), 0.45, 0.7)
-	var z := -22.0
-	# elevated train: pillars + beam + a three-car train, over the avenue
-	for i in range(-4, 5):
-		Army.box(root, Vector3(0.9, 7.0, 0.9), Vector3(i * 17.0, 3.5, z), steel)
-	Army.box(root, Vector3(150, 1.1, 4.4), Vector3(0, 7.4, z), steel)
-	Army.collide(body, Vector3(150, 1.0, 4.4), Vector3(0, 7.4, z))
-	for i in 3:
-		var car := Node3D.new()
-		car.position = Vector3(-24 + i * 17.5, 9.3, z)
-		root.add_child(car)
-		Army.box(car, Vector3(15.5, 3.0, 3.4), Vector3(0, 0, 0), Army.plain(Color(0.62, 0.65, 0.70), 0.35, 0.6))
-		Army.box(car, Vector3(15.5, 0.9, 3.45), Vector3(0, 0.5, 0), Army.emissive(Color(1.0, 0.85, 0.55), 0.9))
+	# The elevated line itself (structure, stations, the rideable train) is
+	# built by ArmyTransit now — the old static slab + parked "train" boxes
+	# that Solo called out are gone. What stays here is the harbour bridge.
 	# suspension bridge towers at the north water edge
 	for sx in [-14.0, 14.0]:
 		Army.box(root, Vector3(2.6, 26, 2.6), Vector3(sx, 13, -78), steel)
@@ -206,10 +197,10 @@ static func _westside(root: Node, ctx: DistrictBuilder.Ctx, center: Vector3) -> 
 
 # ----------------------------------------------------------------- mangrove
 static func _mangrove(root: Node, center: Vector3, small: bool) -> void:
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.10, 0.28, 0.30)
-	water.metallic = 0.35
-	water.roughness = 0.12
+	# the sawgrass channels run the shared animated water shader now —
+	# green-brown swamp water that actually moves
+	var water := Army.water_mat(Color(0.05, 0.16, 0.10, 0.92), Color(0.30, 0.45, 0.32, 0.92),
+		0.7, 0.22, 0.02, 0.4)
 	# sawgrass channels cutting the district
 	for i in 3:
 		Army.box(root, Vector3(150, 0.07, 7 + i * 2.0), Vector3(0, 0.045, -34 + i * 30), water)
