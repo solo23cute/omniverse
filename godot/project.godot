@@ -1,0 +1,33 @@
+; Engine configuration file.
+; Armyverse: No Limits — Godot proof of look (Neon Reach district).
+; Single-player only. Original implementation; no GTA assets or names.
+
+config_version=5
+
+[application]
+
+config/name="Armyverse: No Limits (Godot Proof)"
+config/description="Visual proof for the Godot engine move: one district (Neon Reach) with real photo textures, real human models, and real-engine lighting. Single-player only."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+environment/defaults/default_clear_color=Color(0.05, 0.03, 0.09, 1)
+scaling_3d/scale=1.0
