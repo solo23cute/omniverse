@@ -1,20 +1,30 @@
+class_name ArmyPlayer
 extends CharacterBody3D
-## Third-person player for the Godot proof: the real MakeHuman woman model
-## (CC0, see ASSETS-LICENSE.md in the repo) with Idle / Walk / Run animations.
-## WASD or arrow keys to walk, Shift to run, mouse (click to capture) orbits
-## the camera, Esc releases the mouse. Driving is the next step after the proof.
+## The player: one of the repo's real MakeHuman models (CC0) chosen in the
+## Creator (woman/man), with the Bear Den Gym fitness system — fitness
+## visibly widens the body's build (abs/bulk, PR #27 design) and is driven
+## by GameState.fitness. Third-person orbit camera, top-down homage camera
+## (T), swimming in open water, and a workout state used by gyms.
 
 var model: Node3D
 var anim: AnimationPlayer
 var pivot: Node3D
+var spring: SpringArm3D
 var cam: Camera3D
 var yaw := 0.0
 var pitch := -0.30
-var walk_speed := 3.2
-var run_speed := 6.5
+var walk_speed := 3.4
+var run_speed := 6.8
 var capture_mode := false
+var topdown := false
+var swimming := false
+var working_out := false
+var workout_time := 0.0
+var controls_locked := false   # creator panel / interior menus open
 
 func _ready() -> void:
+	collision_layer = 4
+	collision_mask = 1 | 2
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.32
@@ -22,21 +32,12 @@ func _ready() -> void:
 	cs.shape = cap
 	cs.position.y = 0.85
 	add_child(cs)
-
-	var packed: PackedScene = load("res://assets/models/human-woman.glb")
-	if packed:
-		model = packed.instantiate()
-		add_child(model)
-		anim = _find_animation_player(model)
-		if anim:
-			anim.playback_default_blend_time = 0.25
-			anim.play("Idle")
-
+	_build_model()
 	pivot = Node3D.new()
 	pivot.position.y = 1.55
 	add_child(pivot)
-	var spring := SpringArm3D.new()
-	spring.spring_length = 5.0
+	spring = SpringArm3D.new()
+	spring.spring_length = 5.2
 	spring.margin = 0.3
 	pivot.add_child(spring)
 	cam = Camera3D.new()
@@ -45,13 +46,34 @@ func _ready() -> void:
 	if not capture_mode:
 		cam.current = true
 
-func _find_animation_player(n: Node) -> AnimationPlayer:
+func _build_model() -> void:
+	if model:
+		model.queue_free()
+		model = null
+		anim = null
+	var packed: PackedScene = load("res://assets/models/human-%s.glb" % GameState.model_choice)
+	if packed:
+		model = packed.instantiate()
+		add_child(model)
+		anim = _find_anim(model)
+		if anim:
+			anim.playback_default_blend_time = 0.25
+			anim.play("Idle")
+	apply_fitness()
+
+## Fitness shows on the body: shoulders/torso widen with training.
+func apply_fitness() -> void:
+	if model:
+		var bulk := 0.94 + GameState.fitness * 0.22
+		model.scale = Vector3(bulk, 1.0, bulk)
+
+func _find_anim(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
 		return n
 	for c in n.get_children():
-		var found := _find_animation_player(c)
-		if found:
-			return found
+		var f := _find_anim(c)
+		if f:
+			return f
 	return null
 
 func set_capture_mode(on: bool) -> void:
@@ -59,50 +81,99 @@ func set_capture_mode(on: bool) -> void:
 	if cam:
 		cam.current = not on
 
+func set_topdown(on: bool) -> void:
+	topdown = on
+	if topdown:
+		spring.spring_length = 46.0
+		pitch = -1.45
+	else:
+		spring.spring_length = 5.2
+		pitch = -0.30
+
+func start_workout(seconds: float) -> void:
+	working_out = true
+	workout_time = seconds
+	if anim:
+		anim.play("Run") # on-the-spot training loop
+
 func _unhandled_input(event: InputEvent) -> void:
-	if capture_mode:
+	if capture_mode or controls_locked:
 		return
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed and not GameState.driving:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0032
-		pitch = clampf(pitch - event.relative.y * 0.0032, -1.1, 0.45)
+		if not topdown:
+			pitch = clampf(pitch - event.relative.y * 0.0032, -1.1, 0.45)
 
 func _physics_process(delta: float) -> void:
 	if capture_mode:
 		return
+	if working_out:
+		workout_time -= delta
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y -= 22.0 * delta
+		else:
+			velocity.y = -0.5
+		move_and_slide()
+		if workout_time <= 0.0:
+			working_out = false
+			if anim:
+				anim.play("Idle")
+			GameState.fitness = clampf(GameState.fitness + 0.06, 0.0, 1.0)
+			apply_fitness()
+			GameState.add_combo(40, "workout done — gains!")
+			GameState.stats_changed.emit()
+		return
 	pivot.rotation = Vector3(pitch, yaw, 0.0)
 
 	var input_dir := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
-		input_dir.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
-		input_dir.x += 1.0
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
-		input_dir.y -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
-		input_dir.y += 1.0
-	input_dir = input_dir.normalized()
+	if not controls_locked and not GameState.driving:
+		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+			input_dir.x -= 1.0
+		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+			input_dir.x += 1.0
+		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+			input_dir.y -= 1.0
+		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+			input_dir.y += 1.0
+		input_dir += GameState.touch_move
+		input_dir = input_dir.limit_length(1.0)
+		# on touch devices the camera follows behind the movement direction
+		if GameState.touch_move.length() > 0.1 and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			var want_yaw := atan2(-input_dir.x, input_dir.y) + PI
+			yaw = lerp_angle(yaw, want_yaw, 3.5 * delta)
 
-	var running := Input.is_physical_key_pressed(KEY_SHIFT)
-	var speed := run_speed if running else walk_speed
+	swimming = global_position.y < -0.25
+	var running := (Input.is_action_pressed("sprint") or GameState.touch_run) and not swimming
+	var speed := walk_speed
+	if running:
+		speed = run_speed
+	if swimming:
+		speed = 1.7
 	var basis_yaw := Basis(Vector3.UP, yaw)
-	var dir := (basis_yaw * Vector3(input_dir.x, 0.0, input_dir.y))
+	var dir := basis_yaw * Vector3(input_dir.x, 0.0, input_dir.y)
 
-	if not is_on_floor():
+	if swimming:
+		velocity.y = move_toward(velocity.y, -global_position.y - 0.15, 6.0 * delta)
+	elif not is_on_floor():
 		velocity.y -= 22.0 * delta
 	else:
 		velocity.y = -0.5
+		if Input.is_action_just_pressed("jump") and not controls_locked and not GameState.driving:
+			velocity.y = 8.0
 
-	if dir.length() > 0.05:
+	if dir.length() > 0.05 and not GameState.driving:
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
 		if model:
 			var target_yaw := atan2(dir.x, dir.z)
 			model.rotation.y = lerp_angle(model.rotation.y, target_yaw, 12.0 * delta)
-		if anim:
+		if anim and not swimming:
 			var want := "Run" if running else "Walk"
 			if anim.current_animation != want:
 				anim.play(want)
@@ -111,8 +182,4 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, speed)
 		if anim and anim.current_animation != "Idle":
 			anim.play("Idle")
-
 	move_and_slide()
-	# Proof bounds: keep the player on the Neon Reach street.
-	position.x = clampf(position.x, -9.5, 9.5)
-	position.z = clampf(position.z, -58.0, 58.0)
