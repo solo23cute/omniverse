@@ -123,12 +123,19 @@ outfit or story). Full sheet: `docs/MAIN-CHARACTER.md`. **His name,
 backstory, twin and demon friends are proposals for Solo to approve or
 rename.** Solo's framing of him: *"Half hero, half demon, and half crazy."*
 
+**World rule for the demon layer (Solo): demons are KNOWN here — no
+masquerade, no hiding.** "The whole world is just a different type of
+place": demons live openly among humans, the heir doesn't hide what he
+is, humans aren't afraid of him, and he can have a family and a full life
+like anyone else. His tension is his double life and his brother — never
+secrecy about being a demon.
+
 | Feature | Armyverse version | Status |
 |---|---|---|
-| Blue-Flame Heir origin | A signature **origin** in the character creator: start as the heir — blue-flame power and the sealed sword (drawing it unleashes the flames), torn between a normal life and hunting demons. An origin is a starting identity, **not a locked class**: like every Armyverse life he **can take any job in the world** (doctor, driver, president, mafia — the whole list). | 📋 PLANNED — design in `docs/MAIN-CHARACTER.md` |
+| Blue-Flame Heir origin | A signature **origin** in the character creator: start as the heir — blue-flame power and the sealed sword (drawing it unleashes the flames; the sword seals his *power*, not what he is), torn between a normal life and hunting demons. An origin is a starting identity, **not a locked class**: like every Armyverse life he **can take any job in the world** (doctor, driver, president, mafia — the whole list). | 📋 PLANNED — design in `docs/MAIN-CHARACTER.md` |
 | The undertaker's double life | His starting life is a working **undertaker** (funeral home, a real life-sim job and his cover) — and underneath, **the criminal undertaker**: the one the underworld calls when someone dies. He buries the underworld's dead and their secrets with them, which ties him straight into gangs, mafia and heists as neutral ground everyone owes. | 📋 PLANNED |
 | Demon-incidents thread | Strange **blue-flame incidents** surface across the world; the scanner/social layer reacts (clips, posts, rumors) through the same channels as the events system. Some incidents are his — some are not. The thread keeps finding him whatever life he builds. | 📋 PLANNED |
-| The twin — secondary main character | His **twin brother** is the game's secondary main character — and **the twin is the real criminal**. The undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), so the world suspects the **wrong twin**: the respectable undertaker takes the heat for the criminal twin. That misdirection is the pair's story engine, and the twins anchor lead-switching / the duo system. Single-player only. | 📋 PLANNED — twin's specifics are proposals for Solo |
+| The twin — secondary main character | His **twin brother** is the game's secondary main character — and **the twin is the real criminal**. The brothers are **identical twins, same face**, so witnesses, cameras and cops can't tell them apart: the undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), and the world suspects the **wrong twin** — the respectable undertaker takes the heat. The only visual tells: **one brother has longer hair, the other wears glasses** (which is which: **to confirm with Solo**); otherwise it's manner/style — and the fact that Ciro's demon nature is open while **the twin is a demon who doesn't know he is one**, his power sealed away for years, even from himself. His awakening is a major story beat. The misdirection is the pair's story engine, and the twins anchor lead-switching / the duo system. Single-player only. | 📋 PLANNED — twin's specifics are proposals for Solo |
 | Demon friend circle | His friends are **demons** — all different kinds (original designs), a demon social network of allies and informants alongside the human world, feeding the demon-incidents thread. Specific demon friends are proposals for Solo. | 📋 PLANNED |
 
 ---

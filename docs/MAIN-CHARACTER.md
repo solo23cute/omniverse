@@ -7,6 +7,17 @@ No name, face, outfit, school, family or story is taken from any existing
 show or game. Names and backstory below are **PROPOSALS for Solo to approve
 or rename** — nothing here is final until Solo says so.*
 
+## World rule — demons live openly here
+
+**Demons are KNOWN in this world. There is no masquerade and no hiding.**
+"The whole world is just a different type of place": demons live among
+humans in the open. Ciro does not hide what he is — humans already know,
+and they are **not afraid of him**. He mingles with everyone, and he can
+have a whole family and a full life like anyone else (the family life
+path is wide open to him). So his tension is **never** secrecy about
+being a demon. His tension is the double life below — respectable
+undertaker vs. the underworld's undertaker — and his brother.
+
 ## Who he is
 
 **Proposed name: Ciro Ferreira** — the underworld calls him
@@ -18,13 +29,15 @@ warehouse, and laugh at the wrong moment, sometimes in the same night.
 
 **Proposed backstory (one paragraph):** Ciro grew up above Ferreira & Sons,
 the family funeral home in Casco Viejo, raised by his human grandfather
-after his mother died young. His father was never spoken of — because his
-father was a demon, and Ciro inherited his fire: blue flame that sleeps
-inside a sealed sword (proposed name: **Vela, the Candle Sword** — while it
-stays sheathed, his demonic side stays quiet). He wants an ordinary life:
-run the funeral home, bury the dead with respect, be left alone. The world
-won't let him. Demons keep surfacing in San Aurelio, and every time the
-flames come out, the city notices a little more.
+after his mother died young. His father was a demon who never came back
+for them — in this world that's no scandal, just a sore subject at the
+family table — and Ciro inherited his fire: blue flame that sleeps inside
+a sealed sword (proposed name: **Vela, the Candle Sword** — the sword
+seals his *power*, not what he is; sheathed, the flames sleep). He wants
+an ordinary life: run the funeral home, bury the dead with respect, be
+left alone. The world won't let him. Trouble keeps surfacing in San
+Aurelio, and every time the flames come out, the city notices a little
+more.
 
 ## The double life — undertaker, and the underworld's undertaker
 
@@ -46,9 +59,10 @@ flames come out, the city notices a little more.
 - Choosing the **Blue-Flame Heir origin** in the character creator starts
   you as Ciro: the funeral home in Casco Viejo, Vela on the wall, the
   demon blood quiet — until you draw the sword.
-- **Drawing Vela unleashes the blue flame**: his demon side wakes (power,
-  presence, heat) and the world reacts — NPCs flinch or film, scanner
-  chatter spikes, wanted attention follows the spectacle.
+- **Drawing Vela unleashes the blue flame**: his full power wakes
+  (presence, heat) and the world reacts the way it reacts to any public
+  spectacle — people film it, scanner chatter spikes, and wanted
+  attention follows what he *does* with the fire, never what he is.
 - The tension is the game: every life path stays open (family, jobs,
   empire, president, hero…), but the demon thread keeps pulling at
   whichever life he builds.
@@ -78,15 +92,33 @@ demonkind alongside — and often against — the human one.
 **Proposed name: Ruy Ferreira** — Ciro's twin brother, the game's
 **secondary main character**.
 
+**The brothers are IDENTICAL twins — they look just alike.** Same face.
+That is exactly why the wrong-twin suspicion works: witnesses, cameras
+and cops cannot tell them apart, so the undertaker twin takes heat for
+the criminal twin's crimes. The only visual tells are small ones: **one
+brother has longer hair, the other wears glasses** — *which brother has
+which is **to confirm with Solo**, not guessed here.* Beyond that, you
+tell them apart by manner and style — and by the deepest difference of
+all: Ciro's demon nature is open, Ruy's is hidden.
+
 **Proposed take (for Solo to approve):** Ruy is the polished twin —
 charming, clean-cut, the brother everyone trusts. And **Ruy is the real
 criminal.** His crimes move through other people's hands; his own never
 get dirty. What Ruy leaves behind, Ciro buries — the undertaker's double
 life is tangled directly in his brother's crimes. Which means the world
-suspects the **wrong twin**: the strange half-demon undertaker with the
-blue fire takes the heat for the respectable brother's work. That
+suspects the **wrong twin**: the half-demon undertaker with the blue
+fire takes the heat for the respectable brother's work. That
 misdirection — heat on Ciro, hands clean on Ruy, and a brother's loyalty
 that keeps Ciro holding the shovel — is the story engine of the pair.
+
+**The twist: Ruy is a demon — and Ruy doesn't know it.** His power has
+been hidden, sealed away for years, *even from himself*, while he lives
+as a human criminal. The contrast is the heart of the pair: in a world
+where demons live openly, Ciro is a demon out loud — and his own twin
+has no idea what he is. The **awakening** — Ruy finding out what he
+really is — is a major story beat for the brothers. (How the seal breaks
+and how the reveal plays are proposals for Solo to approve.)
+
 The twins anchor the lead-switching / duo systems: two brothers, one
 face, opposite sides of the law — **single-player only**, as always.
 
