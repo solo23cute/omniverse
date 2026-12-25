@@ -124,5 +124,14 @@ and how the reveal plays are proposals for Solo to approve.)
 The twins anchor the lead-switching / duo systems: two brothers, one
 face, opposite sides of the law — **single-player only**, as always.
 
+## Quality requirement — they must look like real people (Solo)
+
+When the twins are modeled, they must look like **real, realistic
+people** — real proportions, detailed faces, real hair (Ciro's long hair
+with its blue streaks included) — **not cartoonish, not blocky**. This is
+the same quality bar Solo set for Armyverse's people overall (the
+detailed-models pass), and the twins are held to it **first**, as the
+game's main characters. Design note only — no modeling in this pass.
+
 *Status: 📋 PLANNED — design recorded; name, backstory, twin and demon
 friends are proposals awaiting Solo's approval.*

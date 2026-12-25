@@ -130,6 +130,12 @@ is, humans aren't afraid of him, and he can have a family and a full life
 like anyone else. His tension is his double life and his brother — never
 secrecy about being a demon.
 
+**Quality bar (Solo):** when the twins are modeled they must look like
+**real, realistic people** — real proportions, detailed faces, real hair
+(blue streaks included) — not cartoonish or blocky. Same bar as the
+detailed-models pass for all Armyverse people, and the twins are held
+to it first.
+
 | Feature | Armyverse version | Status |
 |---|---|---|
 | Blue-Flame Heir origin | A signature **origin** in the character creator: start as the heir — blue-flame power and the sealed sword (drawing it unleashes the flames; the sword seals his *power*, not what he is), torn between a normal life and hunting demons. An origin is a starting identity, **not a locked class**: like every Armyverse life he **can take any job in the world** (doctor, driver, president, mafia — the whole list). | 📋 PLANNED — design in `docs/MAIN-CHARACTER.md` |
