@@ -500,6 +500,38 @@
    "name": "Demon friend circle",
    "priority": "P2",
    "status": "planned"
+  },
+  {
+   "armyverse": "Puddles, lakes and ponds placed where they belong, extending per_district_wetness (Solo's 'water in its place' rule): puddles form in a district while it is raining and during/after storms (ties into tropical_weather and world_events_system), then dry out under the sun; lakes sit in the Westside Basin country; ponds dot Mangrove Flats, the Solara/Marisma fields and the suburban park districts. Never a flooded-looking default. Shallow water is for wading, not swimming (see swim_dive).",
+   "from": "Solo",
+   "id": "scattered_waters",
+   "name": "Puddles, lakes & ponds — scattered waters",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Wild animals live in the waters and wild lands and are genuinely dangerous: alligators in the Mangrove channels, swamps and lake edges can attack the player in or near the water; wild hogs in woods and fields charge and can run the player over (a real knockdown). Animals behave as wildlife — territory, warning signs, fleeing, attacking when threatened, cornered or surprised — not decorations. Proposed regional roster (PROPOSAL for Solo to approve): alligators, water snakes, herons, turtles (wetlands and lakes); wild hogs, deer, raccoons, rabbits (woods and fields); coyotes, jackrabbits, rattlesnakes, roadrunners (desert); bobcats, hawks (hills and canyons); gulls, pelicans, crabs (coast, harmless flavour). Real-world animals, original implementation.",
+   "from": "Solo",
+   "id": "dangerous_wildlife",
+   "name": "Dangerous wildlife — gators, hogs & more",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The player can hunt the different wild animals across the regions — the grown-up version of the hunting named under Activities everywhere. Tracks, habitats and seasons per species; the hunt is the dangerous_wildlife roster experienced from the other side. Specific hunting mechanics are a PROPOSAL for Solo to approve.",
+   "from": "Solo",
+   "id": "wildlife_hunting",
+   "name": "Hunting wild animals",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Wild animals can instead be tamed and become the player's pets — the wild-animal front end of animal_tamer_path, feeding the existing pet system (22 animal species + puffle pets; a tamed animal follows the pet rules: follow-at-heel, sit/wait, a home in the player's Den). Taming approach per species is a PROPOSAL for Solo to approve; apex animals like alligators are the expert tier.",
+   "from": "Solo",
+   "id": "wild_taming",
+   "name": "Tame wild animals → pets",
+   "priority": "P2",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
