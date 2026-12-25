@@ -53,6 +53,11 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
    gets clearcoat, sun runs a slow day cycle with warm morning/evening light. */
 var QP=new URLSearchParams(location.search);
 var MOBILE=QP.get('mobile')==='1'||((window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width||9999,screen.height||9999)<900);
+/* Quality (Solo, Dec 25): Auto picks HD on capable devices so a good phone
+   gets the crisp look by default; Mobile keeps phones smooth.
+   ?quality=auto|hd|mobile, cycled by the Q button in the HUD. */
+var QPARAM=QP.get('quality')||'auto';
+var HDQ=QPARAM==='hd'||(QPARAM==='auto'&&!MOBILE)||(QPARAM==='auto'&&MOBILE&&(devicePixelRatio||1)>=2.5);
 var PHOTO=!!window.PHOTO_TEX;
 function photoTexSet(key,rx,ry,srgb){
  var P=window.PHOTO_TEX[key];if(!P)return null;
@@ -135,12 +140,24 @@ function themeFor(d){
  if(d.id==='frost'){t=Object.assign({},t,{ground:0xeaf4fa,walk:0xffffff,tree:0x2e5e6e})}
  if(d.id==='dust'||d.id==='ceniza'){t=Object.assign({},t,{ground:0xe0bc82,road:0xa8885e})}
  if(d.id==='playa_sol'||d.id==='los_cayos'){t=Object.assign({},t,{ground:0xf0dcA8})}
+ // Solo's district identity system (Dec 25): every core district carries a
+ // look - palette, architecture, signage, lighting accent - applied here so
+ // districts contrast hard instead of blurring into one city.
+ if(d.look){var L=d.look;t=Object.assign({},t,{
+   arch:L.arch||null,coast:!!L.coast,
+   signBg:L.signBg||null,signFg:L.signFg||null,lightCol:L.light||null,
+   gridlock:!!L.gridlock});
+  if(L.build)t.build=L.build;
+  if(L.roof!==undefined)t.roof=L.roof;
+  if(L.accent!==undefined)t.accent=L.accent;
+  if(L.accent2!==undefined)t.accent2=L.accent2;
+  if(L.ground!==undefined)t.ground=L.ground}
  return t;
 }
 
 /* ---------- three setup ---------- */
 var renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.5:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,HDQ?2:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 if(THREE.ACESFilmicToneMapping!==undefined)renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.92;
@@ -151,7 +168,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWi
 addEventListener('resize',resize);resize();
 var hemi=new THREE.HemisphereLight(0xcfe6ff,0x46543a,0.72);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffe3b3,1.35);sun.position.set(70,95,35);sun.castShadow=true;
-sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);var SHB=MOBILE?62:115;sun.shadow.camera.left=-SHB;sun.shadow.camera.right=SHB;sun.shadow.camera.top=SHB;sun.shadow.camera.bottom=-SHB;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
+sun.shadow.mapSize.set(HDQ?2048:1024,HDQ?2048:1024);var SHB=HDQ?115:62;sun.shadow.camera.left=-SHB;sun.shadow.camera.right=SHB;sun.shadow.camera.top=SHB;sun.shadow.camera.bottom=-SHB;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
 
 var matCache={};
 function mat(color,opts){var k=color+JSON.stringify(opts||{});if(!matCache[k]){var c=new THREE.Color(color);if(c.convertSRGBToLinear)c.convertSRGBToLinear();matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.82,metalness:0.04},opts||{}))}return matCache[k]}
@@ -1473,6 +1490,7 @@ var world=null,district=null,theme=null;
 var buildings=[],npcs=[],cars=[],props=[],dinos=[],colliders=[],animals=[];
 var portal=null,interior=null,marker=null;
 var WORLD_R=118;
+var roadXs=[-72,-36,0,36,72]; // shared: buildWorld + district scenery
 function clearWorld(){
  if(world){scene.remove(world)}
  world=new THREE.Group();scene.add(world);
@@ -1526,9 +1544,26 @@ function buildWorld(d){
  clearWorld();district=d;theme=themeFor(d);
  var r=rng(hash(d.id));var era=d.era||(d.planet?'alien':'present');
  scene.background=new THREE.Color(theme.sky);
- scene.fog=new THREE.Fog(theme.fog,MOBILE?48:85,MOBILE?165:320);
+ scene.fog=new THREE.Fog(theme.fog,S.weather==='storm'?(MOBILE?36:60):(MOBILE?48:85),S.weather==='storm'?(MOBILE?120:200):(MOBILE?165:320));
  hemi.intensity=theme.night?0.5:0.68;sun.intensity=theme.night?0.55:1.18;
  sun.color.set(theme.night?0xbcd4ff:0xffe3b3);
+ // ATMOSPHERE SYSTEM (Solo, Dec 25): lighting + weather are one system.
+ // Golden hour collapses into sunken tropical storms; wet avenues mirror.
+ var atmo=(d.look&&d.look.atmo)||['golden','clear','storm'][hash(d.id)%3];
+ if(theme.night||theme.ancient)atmo='clear';
+ S.weather=atmo;window.__rain=null;
+ if(atmo==='golden'&&!theme.night){
+   theme=Object.assign({},theme,{sky:0xef9a5c,fog:0xf2b183});
+   sun.position.set(-95,34,55);sun.color.set(0xffab5e);sun.intensity=1.25;hemi.intensity=0.6;
+ }else if(atmo==='storm'&&!theme.night){
+   theme=Object.assign({},theme,{sky:0x59687a,fog:0x6d7f92});
+   sun.position.set(40,80,20);sun.color.set(0xc8d4de);sun.intensity=0.5;hemi.intensity=0.5;
+   var rainGeo=new THREE.BufferGeometry();var rpts=[];
+   for(var ri=0;ri<(HDQ?700:380);ri++)rpts.push(rand(-120,120),rand(0,55),rand(-120,120));
+   rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(rpts,3));
+   var rainPts=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfd8ea,size:0.55,transparent:true,opacity:0.55}));
+   world.add(rainPts);window.__rain=rainPts;
+ }else{sun.position.set(70,95,35)}
  // gradient sky dome + sun/moon glow + drifting clouds + distant skyline
  var skyTex=canvasTex(64,256,function(g,w,h){var gr=g.createLinearGradient(0,0,0,h);
    var top='#'+new THREE.Color(theme.sky).multiplyScalar(theme.night?0.55:0.72).getHexString();
@@ -1564,9 +1599,12 @@ function buildWorld(d){
  var water=new THREE.Mesh(new THREE.CircleGeometry(WORLD_R+130,48),
    new THREE.MeshStandardMaterial({color:0x1478b8,transparent:true,opacity:0.9,roughness:0.14,metalness:0.35}));
  water.rotation.x=-Math.PI/2;water.position.y=-0.55;world.add(water);
- var roadXs=[-72,-36,0,36,72];
+ roadXs=[-72,-36,0,36,72];
  var asphaltMat=photoMat(TEXSET.asphalt,2,30,null,0.95)||new THREE.MeshStandardMaterial({map:asphaltTexture(theme,era),roughness:0.94});
  var walkMat=photoMat(TEXSET.concrete,8,8,null,0.97)||new THREE.MeshStandardMaterial({map:sidewalkTexture(theme),roughness:0.96});
+ if(S.weather==='storm'){ // wet avenues turn into mirrors
+   asphaltMat.roughness=0.18;asphaltMat.metalness=0.5;
+   walkMat.roughness=0.3;walkMat.metalness=0.35}
  roadXs.forEach(function(x){
    var rd=box(11,0.06,WORLD_R*2,theme.road,x,0.03,0,world);rd.material=asphaltMat;rd.castShadow=false;
    var rd2=box(WORLD_R*2,0.06,11,theme.road,0,0.035,x,world);rd2.material=asphaltMat;rd2.castShadow=false;
@@ -1628,6 +1666,7 @@ function buildWorld(d){
  [-90,90].forEach(function(x){[-54,-18,18,54].forEach(function(z){spots.push([x,z]);spots.push([z,x])})});
  spots.forEach(function(sp,idx){
    if(Math.abs(sp[0])<20&&Math.abs(sp[1])<20)return;
+   if(theme.arch==='causeway'&&Math.abs(sp[0])>20)return; // buildings hug the causeway deck, open water either side
    var bx=sp[0]+(r()-0.5)*4,bz=sp[1]+(r()-0.5)*4;
    var type=buildingTypeFor(seedBase+idx*131,d.id);
    var name=buildingNameFor(seedBase+idx*131,type,d.id);
@@ -1655,6 +1694,30 @@ function buildWorld(d){
    if(tall>13){var tier=new THREE.Mesh(new THREE.BoxGeometry(w*0.68,tall*0.34,dep*0.68),bmat);
      tier.position.set(bx,tall+tall*0.17,bz);tier.castShadow=true;tier.receiveShadow=true;world.add(tier)}
    box(w+0.7,0.55,dep+0.7,theme.roof,bx,tall+0.2,bz,world); // cornice
+   // NEON REACH Art Deco dressing: stepped crown fin, glowing cornice strip,
+   // perpendicular neon blade sign, and a gritty service alley behind
+   if(theme.arch==='deco'){
+     var fin=new THREE.Mesh(new THREE.BoxGeometry(w*0.3,2.6,dep*0.3),bmat);
+     fin.position.set(bx,tall+1.6,bz);fin.castShadow=true;world.add(fin);
+     var strip=box(w+0.85,0.22,dep+0.85,theme.accent,bx,tall-1.1,bz,world);
+     strip.material=mat(theme.accent,{emissive:theme.accent,emissiveIntensity:1.5});strip.castShadow=false;
+     if(idx%2===0){var blade=new THREE.Mesh(new THREE.PlaneGeometry(1.5,5.2),
+       new THREE.MeshBasicMaterial({map:signTexture(name.split(' ')[0],theme.signBg||'#12082e',theme.signFg||'#ff8ad7'),side:THREE.DoubleSide}));
+      blade.rotation.y=Math.PI/2;blade.position.set(bx+w/2+0.9,7.6,doorZ-1);world.add(blade);
+      var bglow=box(0.12,5.4,1.7,theme.accent2||0x2affc8,bx+w/2+0.85,7.6,doorZ-1,world);
+      bglow.material=mat(theme.accent2||0x2affc8,{emissive:theme.accent2||0x2affc8,emissiveIntensity:1.2});bglow.castShadow=false}
+     if(idx%3!==0){streetProp('dumpster',bx+w/2-1,bz-dep/2-2.2,0.3,theme,era,d);
+      box(0.9,0.9,0.9,0x8a6e4a,bx-w/2+1.4,0.45,bz-dep/2-2.0,world);
+      box(0.7,0.7,0.7,0x6e5638,bx-w/2+2.3,0.35,bz-dep/2-2.1,world)}
+   }
+   // OLD DISTRICT retro dressing: neon outline edges, top-down homage
+   if(theme.arch==='retro'){
+     var oc=idx%2?theme.accent:(theme.accent2||0xffd23f);
+     var oe=box(w+0.8,0.2,dep+0.8,oc,bx,tall+0.45,bz,world);
+     oe.material=mat(oc,{emissive:oc,emissiveIntensity:1.6});oe.castShadow=false;
+     var oe2=box(w+0.8,0.16,0.16,oc,bx,3.6,bz+dep/2+0.42,world);
+     oe2.material=oe.material;oe2.castShadow=false;
+   }
    // balconies with rails on the street face
    if(!theme.ancient&&tall>10)for(var bf=0;bf<Math.min(4,Math.floor(tall/6));bf++){
      var by=6.4+bf*5.6;if(by>tall-2)break;
@@ -1693,7 +1756,9 @@ function buildWorld(d){
    streetProp('planter',bx-w/2+1.2,doorZ+1.7,0,theme,era,d);
    if(r()<0.55)streetProp(r()<0.5?'bike':'trash',bx+w/2-1.3,doorZ+1.6,rand(-0.5,0.5),theme,era,d);
    var sign=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.65),
-     new THREE.MeshBasicMaterial({map:signTexture(name,theme.night?'#141033':'#fff7e8',theme.night?'#5ff2ff':'#7a2a3a')}));
+     new THREE.MeshBasicMaterial({map:signTexture(name,
+       theme.signBg||(theme.night?'#141033':'#fff7e8'),
+       theme.signFg||(theme.night?'#5ff2ff':'#7a2a3a'))}));
    sign.position.set(bx,4.7,doorZ+0.1);world.add(sign);
    buildings.push({x:bx,z:bz,w:w,d:dep,h:tall,type:type,name:name,doorX:bx,doorZ:doorZ+1.2,owned:false,price:400+idx*90,mesh:b});
    addBoxCollider(bx,bz,w/2,dep/2); // true building footprint, no corner clipping
@@ -1730,6 +1795,7 @@ function buildWorld(d){
  streetProp('stall',-13,11,2.4,theme,era,d);
  streetProp('bench',9,13.5,Math.PI,theme,era,d);
  streetProp('bench',-9,-13.5,0,theme,era,d);
+ buildDistrictScenery(d,theme,era,r);
  buildGym(theme);
  if(theme.dino){var dinoIds=['apatosaurus','triceratops','stegosaurus','parasaurolophus','trex','raptor'];
   for(var di=0;di<dinoIds.length;di++){var dn=makeRealAnimal(dinoIds[di]);
@@ -1771,15 +1837,19 @@ function buildWorld(d){
  }
  // cars: parked, traffic, job vehicles, police (no cars in ancient eras)
  if(!theme.ancient){
-   var carCols=[0xe23b3b,0x2a6eff,0xf5f5f5,0x222831,0xffd23f,0x37b06b,0xff7ab8,0x7a3aff];
-   for(var ci2=0;ci2<(MOBILE?8:12);ci2++){
-     var opts={hover:!!theme.hover,classic:!!theme.classic};
+   // mixed-era traffic (Solo, Dec 25): 90s lowriders, yellow cabs,
+   // vintage exotics and modern sports cars share the same asphalt
+   var carCols=[0xe23b3b,0x2a6eff,0xf5f5f5,0x222831,0xffd23f,0x37b06b,0xff7ab8,0x7a3aff,0xffc81a,0xffc81a];
+   var nCars=(MOBILE?8:12)+(theme.gridlock?6:0); // Neon Reach gridlock: more cars, crawling
+   for(var ci2=0;ci2<nCars;ci2++){
+     var opts={hover:!!theme.hover,classic:!!theme.classic||ci2%4===1};
      var car=makeCar(pick(carCols),opts);
      var lane=pick(roadXs),along=rand(-95,95),vert=ci2%2===0;
      if(vert){car.position.set(lane+2.7,opts.hover?1.1:0,along);car.rotation.y=0}
      else{car.position.set(along,opts.hover?1.1:0,lane-2.7);car.rotation.y=Math.PI/2}
      world.add(car);
-     cars.push({g:car,traffic:ci2<7,vert:vert,lane:lane,dir:vert?1:-1,speed:rand(7,13),parked:ci2>=7});
+     cars.push({g:car,traffic:ci2<7,vert:vert,lane:lane,dir:vert?1:-1,
+       speed:theme.gridlock?rand(2.5,5):rand(7,13),parked:ci2>=7});
    }
    // job + police vehicles near plaza
    [['taxi',10,10],['ambulance',16,10],['fire',-14,12],['police',-10,-8]].forEach(function(j){
@@ -1792,6 +1862,197 @@ function buildWorld(d){
  $('place').textContent=d.name;
  $('vibe').textContent=d.vibe;
  $('districtSel').value=d.id;
+}
+
+/* ---------- district scenery: the identity you can SEE ----------
+   Solo (Dec 25): strong contrast between districts, every district
+   with its own glamour. Coastal Florida-like world direction:
+   neon beachfront, causeway over water to the keys, swamps and
+   wetlands, beaches, glamour next to grit. All original. */
+function makePalmTree(r){
+ var g=new THREE.Group();
+ var lean=rand(-0.06,0.06);
+ for(var seg=0;seg<3;seg++){var t=cyl(0.26-seg*0.06,0.32-seg*0.06,1.7,0x6e5138,lean*seg*seg,0.85+seg*1.7,0,g,9);
+  t.rotation.z=lean}
+ var tx=lean*4;
+ for(var i=0;i<9;i++){var a=i/9*Math.PI*2+r()*0.4;
+  for(var fs=0;fs<3;fs++){var fr=box(0.13-fs*0.03,0.035,1.05,fs%2?0x2e8d46:0x37a854,
+    tx+Math.sin(a)*(0.55+fs*0.82),5.35-fs*fs*0.20,Math.cos(a)*(0.55+fs*0.82),g);
+   fr.rotation.y=a;fr.rotation.x=0.18+fs*0.38}}
+ sph(0.16,0x6e4a2e,tx,4.95,0.2,g);sph(0.14,0x6e4a2e,tx+0.25,4.9,-0.15,g);
+ return g;
+}
+function makeBoat(r,hullCol){
+ var g=new THREE.Group();
+ var hull=box(2.2,0.7,5.2,hullCol,0,0.45,0,g);hull.scale.set(1,1,1);
+ box(1.9,0.5,2.2,0xf2f2f2,0,0.95,-0.6,g);
+ box(0.5,0.9,0.5,0x2a3038,0,1.15,1.7,g); // outboard
+ cyl(0.05,0.05,2.6,0x8a8f96,0,1.8,-1.9,g,7); // mast / pole
+ return g;
+}
+function makeMangroveTree(r){
+ var g=new THREE.Group();
+ for(var rt=0;rt<5;rt++){var ra=rt/5*Math.PI*2;
+  var root=cyl(0.05,0.07,1.5,0x4a3826,Math.sin(ra)*0.55,0.55,Math.cos(ra)*0.55,g,7);
+  root.rotation.z=Math.sin(ra)*0.5;root.rotation.x=-Math.cos(ra)*0.5}
+ cyl(0.22,0.34,2.2,0x54402a,0,1.9,0,g,9);
+ for(var c=0;c<16;c++){var th=r()*Math.PI*2,ph=r()*Math.PI*0.6;
+  sph(rand(0.4,0.65),pick([0x3f7031,0x4c7d35,0x5d8a3c]),
+    Math.sin(ph)*Math.cos(th)*1.25,3.35+Math.cos(ph)*0.7,Math.sin(ph)*Math.sin(th)*1.25,g,1.2,0.8,1.2)}
+ return g;
+}
+function buildDistrictScenery(d,theme,era,r){
+ var arch=theme.arch;
+ // sandy beach ring where the land meets the water (coastal districts)
+ if(theme.coast){
+  var sand=new THREE.Mesh(new THREE.RingGeometry(WORLD_R+1,WORLD_R+46,48),
+    new THREE.MeshStandardMaterial({color:0xf0dcA8,roughness:1}));
+  sand.rotation.x=-Math.PI/2;sand.position.y=-0.03;sand.receiveShadow=true;world.add(sand);
+  for(var pm=0;pm<(MOBILE?7:12);pm++){var pa=r()*Math.PI*2,pr2=WORLD_R+rand(4,16);
+   var palm=makePalmTree(r);palm.position.set(Math.sin(pa)*pr2,0,Math.cos(pa)*pr2);
+   palm.rotation.y=r()*6.28;world.add(palm)}
+ }
+ if(arch==='beach'){ // Playa Sol boardwalk + umbrellas on the sand
+  for(var bw=-60;bw<60;bw+=3.1)box(2.9,0.14,2.6,0xa87e52,bw,0.1,WORLD_R-6,world).castShadow=false;
+  for(var um=0;um<5;um++){var ux=-50+um*24,uz=WORLD_R+rand(6,14);
+   cyl(0.05,0.05,2.4,0xd8d2c4,ux,1.2,uz,world,7);
+   cone(1.7,0.7,pick([0xe23b3b,0xff8a1a,0x2a9ed8,0xffd23f]),ux,2.5,uz,world,10)}
+ }
+ if(arch==='deco'){ // Neon Reach glow: three coloured light pools down the strip
+  [[-36,-20,theme.accent],[0,24,theme.accent2||0x2affc8],[36,-30,theme.accent]].forEach(function(L){
+   var pl2=new THREE.PointLight(L[2],1.15,34);pl2.position.set(L[0]+6,6,L[1]);world.add(pl2)});
+ }
+ if(arch==='causeway'){
+  // the causeway itself: a long deck over open water, out to the keys
+  var deck=box(19,0.7,196,0x9aa0a4,0,-0.15,168,world);deck.castShadow=false;
+  var deckRoad=box(11,0.76,196,theme.road,0,-0.12,168,world);deckRoad.material=photoMat(TEXSET.asphalt,2,40,null,0.95)||deckRoad.material;deckRoad.castShadow=false;
+  [-9.2,9.2].forEach(function(gx){box(0.45,0.85,196,0xd8dde2,gx,0.55,168,world).castShadow=false});
+  for(var cz=86;cz<=250;cz+=27){
+   cyl(0.09,0.12,5.0,0x2e3440,7.9,2.5,cz,world,8);
+   var cb=sph(0.28,0xffe9a8,7.9,5.05,cz,world);cb.castShadow=false}
+  for(var bt=0;bt<3;bt++){var boat=makeBoat(r,pick([0xf2f2f2,0x2a9ed8,0xe23b3b]));
+   boat.position.set(bt%2?26:-30,-0.25,120+bt*46);boat.rotation.y=r()*6.28;world.add(boat)}
+  // fishing pier off the deck
+  for(var pp=0;pp<5;pp++)box(1.4,0.16,3.4,0x8a6e4a,13+pp*2.6,0.35,96,world).castShadow=false;
+  [[13,94.5],[23.5,94.5],[13,97.5],[23.5,97.5]].forEach(function(pp2){cyl(0.09,0.09,1.1,0x6e5638,pp2[0],-0.2,pp2[1],world,7)});
+  var ps=textSprite('🎣 CAUSEWAY PIER','#ffffff',0.8);ps.position.set(18,2.6,96);world.add(ps);
+ }
+ if(arch==='fort'){
+  // Fort Aurelio: stone walls, corner towers, cannons, colours flying
+  var stoneM=photoMat(TEXSET.concrete,10,2,0xb8a888,1)||mat(0xb8a888,{roughness:1});
+  var FZ=-80,FS=46;
+  var gravel=new THREE.Mesh(new THREE.CircleGeometry(34,28),new THREE.MeshStandardMaterial({color:0xa08c62,roughness:1}));
+  gravel.rotation.x=-Math.PI/2;gravel.position.set(0,0.02,FZ);gravel.receiveShadow=true;world.add(gravel);
+  function wall(w2,x2,z2,ry){var wm=box(w2,6.5,2.2,0xb8a888,x2,3.25,z2,world);wm.material=stoneM;wm.rotation.y=ry||0;return wm}
+  wall(FS,0,FZ-FS/2);wall(FS,0,FZ+FS/2);
+  wall(FS,-FS/2,FZ);wall(FS,FS/2,FZ);
+  [[-FS/2,-FS/2],[FS/2,-FS/2],[-FS/2,FS/2],[FS/2,FS/2]].forEach(function(cn){
+   cyl(3.1,3.5,10,0xb8a888,cn[0],5,FZ+cn[1],world,12).material=stoneM;
+   cone(3.9,2.8,0x6e4a2e,cn[0],11.4,FZ+cn[1],world,12)});
+  for(var cn2=-1;cn2<=1;cn2++){ // cannons watching the harbor
+   box(1.1,0.6,1.6,0x4a3826,cn2*9,0.35,FZ+FS/2+2.6,world);
+   var bar=cyl(0.16,0.2,2.6,0x23262c,cn2*9,0.95,FZ+FS/2+3.6,world,10);bar.rotation.x=Math.PI/2.25}
+  cyl(0.12,0.16,13,0x8a8f96,0,6.5,FZ,world,9);
+  var flag=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.1),
+   new THREE.MeshBasicMaterial({map:canvasTex(128,76,function(g,w,h){
+     g.fillStyle='#14100e';g.fillRect(0,0,w,h);g.fillStyle='#c9183a';g.fillRect(0,0,w,h/2);
+     g.fillStyle='#ffd9ec';g.font='bold 30px system-ui';g.textAlign='center';g.fillText('🐻',w/2,h/2+22)},1,1),side:THREE.DoubleSide}));
+  flag.position.set(1.85,12,FZ);world.add(flag);
+  var fs2=textSprite('🏰 FORT AURELIO · EST. 1847','#ffd98a',1.0);fs2.position.set(0,8.6,FZ+FS/2+3);world.add(fs2);
+ }
+ if(arch==='strip'){
+  // The Strip: one big hot parking lot out front + a tall pylon sign
+  var lot=new THREE.Mesh(new THREE.BoxGeometry(64,0.07,20),
+   photoMat(TEXSET.asphalt,10,3,null,0.97)||new THREE.MeshStandardMaterial({color:0x3a4048,roughness:0.97}));
+  lot.position.set(0,0.055,26);lot.receiveShadow=true;world.add(lot);
+  for(var ln=-28;ln<=28;ln+=4)box(0.22,0.09,15,0xf7e9a8,ln,0.1,26,world).castShadow=false;
+  for(var pk=0;pk<5;pk++){var pc2=makeCar(pick([0xe23b3b,0x2a6eff,0xf5f5f5,0x222831,0xffd23f]),{});
+   pc2.position.set(-24+pk*11,0,29);pc2.rotation.y=Math.PI;world.add(pc2)}
+  cyl(0.28,0.36,10.5,0x4a505c,-14,5.25,17,world,10);
+  var py=new THREE.Mesh(new THREE.PlaneGeometry(11,4.6),
+   new THREE.MeshBasicMaterial({map:billboardTexture('THE STRIP','#ffb84f','#c9183a'),side:THREE.DoubleSide}));
+  py.position.set(-14,11.6,17);world.add(py);
+  box(11.2,4.8,0.2,0x2e3440,-14,11.6,16.85,world);
+  var py2=textSprite('PAWN · PAYDAY · LAUNDRY · GROCER','#ffd9a8',0.72);py2.position.set(-14,8.6,17);world.add(py2);
+ }
+ if(arch==='retro'){
+  // rail yard: twin tracks, sleepers, freight containers, a switch tower
+  for(var rt2=-1;rt2<=1;rt2+=2){
+   box(0.18,0.12,150,0x8a8f96,-52+rt2*0.8,0.1,-30,world).castShadow=false}
+  for(var sl=-100;sl<44;sl+=3)box(2.6,0.07,0.7,0x5e4a30,-52,0.05,sl,world).castShadow=false;
+  var contCols=[0xb5763f,0x2a6eff,0x37b06b,0x8a2a3a,0x707880];
+  for(var fc=0;fc<6;fc++){var fcb=box(6,2.6,2.4,pick(contCols),-58+(fc%2)*7,1.35,-64+Math.floor(fc/2)*9,world);fcb.rotation.y=0.06*fc}
+  box(3,5,3,0x707880,-44,2.5,-70,world);
+  var rt3=textSprite('🚂 OLD DISTRICT RAIL YARD','#2affc8',0.85);rt3.position.set(-50,6.4,-58);world.add(rt3);
+ }
+ if(arch==='liberty'){
+  // elevated train: pillars + beam + a waiting train, over the avenue
+  for(var ep=-96;ep<=96;ep+=16)cyl(0.32,0.38,7.4,0x4a505c,-11.5,3.7,ep,world,10);
+  box(3.4,0.7,196,0x3a4048,-11.5,7.6,0,world);
+  box(0.14,0.1,196,0x8a8f96,-12.4,8.0,0,world).castShadow=false;
+  box(0.14,0.1,196,0x8a8f96,-10.6,8.0,0,world).castShadow=false;
+  for(var tc=0;tc<3;tc++){var trb=box(2.9,2.6,11,0xb8bec6,-11.5,9.4,-30+tc*11.6,world);
+   box(2.95,0.8,10.6,0x2a5f9e,-11.5,10.1,-30+tc*11.6,world)}
+  // steel suspension bridge towers at the south water edge
+  [-14,14].forEach(function(bx2){box(2.2,17,2.2,0x5a6672,bx2,8.5,104,world);box(2.2,17,2.2,0x5a6672,bx2,8.5,128,world);
+   box(0.5,0.5,26,0x39434e,bx2,15.5,116,world)});
+  box(9,0.7,30,0x4a505c,0,0.4,116,world);
+  var lt=textSprite('🌉 LIBERTY COAST','#ffc81a',0.9);lt.position.set(0,12,100);world.add(lt);
+ }
+ if(arch==='basin'){
+  // hills ringing the basin, mansions on the slopes, lowrider row at the plaza
+  for(var hl=0;hl<10;hl++){var ha=hl/10*Math.PI*2+0.3;
+   var hill=cone(rand(26,40),rand(13,22),hl%2?0x9aa86a:0xb89a68,Math.sin(ha)*150,0,Math.cos(ha)*150,world,18);
+   hill.castShadow=false;
+   if(hl%3===0){box(6,3.5,5,0xf5e9d2,Math.sin(ha)*132,7.5,Math.cos(ha)*132,world);
+    box(6.6,0.5,5.6,0xa85a3a,Math.sin(ha)*132,9.4,Math.cos(ha)*132,world)}}
+  [0xff2a6e,0x7a3aff,0x2affc8].forEach(function(lc,i2){
+   var lr=makeCar(lc,{classic:true});lr.position.set(-8+i2*6,0,20);lr.rotation.y=Math.PI/2;world.add(lr)});
+  var bt2=textSprite('🌇 WESTSIDE BASIN · LOWRIDER ROW','#ffb84f',0.85);bt2.position.set(0,3.4,22);world.add(bt2);
+ }
+ if(arch==='wetland'||arch==='everglades'){
+  // winding water channels cut through the grass
+  var chanM=new THREE.MeshStandardMaterial({color:0x2e6b7a,roughness:0.25,metalness:0.3});
+  [[-40,-30,0.5,64,7],[30,20,-0.4,58,6],[0,64,0.15,70,8],[-64,44,0.9,44,5]].forEach(function(ch){
+   var cw=new THREE.Mesh(new THREE.BoxGeometry(ch[3],0.05,ch[4]),chanM);
+   cw.position.set(ch[0],0.045,ch[1]);cw.rotation.y=ch[2];cw.receiveShadow=true;world.add(cw)});
+  for(var mg=0;mg<(MOBILE?7:12);mg++){var mx=rand(-95,95),mz=rand(-95,95);
+   if(roadXs.some(function(x){return Math.abs(mx-x)<8||Math.abs(mz-x)<8}))continue;
+   var mt=makeMangroveTree(r);mt.position.set(mx,0,mz);mt.rotation.y=r()*6.28;world.add(mt);
+   addCollider(mx,mz,0.8)}
+ }
+ if(arch==='everglades'){
+  // tall sawgrass clumps crowding the channels and backroads
+  var bladeM=mat(0x7a9a3e,{roughness:1}),bladeM2=mat(0x9ab84e,{roughness:1});
+  for(var sg=0;sg<(MOBILE?42:70);sg++){
+   var sx2=rand(-105,105),sz2=rand(-105,105);
+   if(roadXs.some(function(x){return Math.abs(sx2-x)<6.5||Math.abs(sz2-x)<6.5}))continue;
+   if(buildings.some(function(b){return Math.abs(sx2-b.x)<10&&Math.abs(sz2-b.z)<10}))continue;
+   var cl2=new THREE.Group();cl2.position.set(sx2,0,sz2);
+   for(var bl=0;bl<7;bl++){var bd=cone(0.09,rand(1.5,2.4),bl%2?0x7a9a3e:0x9ab84e,
+     rand(-0.55,0.55),0.95,rand(-0.55,0.55),cl2,5);bd.material=bl%2?bladeM:bladeM2;bd.castShadow=false}
+   world.add(cl2)}
+  // muddy off-road tracks: twin dirt ruts wandering off the grid
+  var mudM=new THREE.MeshStandardMaterial({color:0x6b4e2c,roughness:1});
+  [[-58,58,0.7],[58,-52,-0.6],[-20,-78,0.25]].forEach(function(tr){
+   for(var seg2=0;seg2<7;seg2++){[-1.1,1.1].forEach(function(off){
+    var rut=new THREE.Mesh(new THREE.BoxGeometry(7.5,0.05,0.85),mudM);
+    var tt=seg2/6-0.5;
+    rut.position.set(tr[0]+Math.sin(tr[2])*tt*44+Math.cos(tr[2])*off,0.05,
+      tr[1]+Math.cos(tr[2])*tt*44-Math.sin(tr[2])*off);
+    rut.rotation.y=tr[2];rut.receiveShadow=true;world.add(rut)})}});
+  // airboat dock: wooden pier + flat-bottom airboat with its big fan
+  var dk=new THREE.Group();dk.position.set(34,0,58);dk.rotation.y=-0.4;world.add(dk);
+  for(var dp=0;dp<6;dp++)box(3.4,0.16,1.5,0x8a6e4a,0,0.42,dp*1.55-3.8,dk).castShadow=false;
+  [[-1.5,-3.8],[1.5,-3.8],[-1.5,3.9],[1.5,3.9]].forEach(function(dp2){cyl(0.09,0.09,1.2,0x6e5638,dp2[0],-0.1,dp2[1],dk,7)});
+  var ab=new THREE.Group();ab.position.set(0,0.1,10.5);dk.add(ab);
+  box(3.0,0.55,5.6,0xd8d2c4,0,0.3,0,ab);
+  box(2.2,0.5,1.1,0x2a3038,0,1.0,-1.2,ab);
+  var fan=cyl(1.05,1.05,0.22,0x39434e,0,1.75,-2.35,ab,20);fan.rotation.x=Math.PI/2;
+  var cage=new THREE.Mesh(new THREE.TorusGeometry(1.18,0.045,8,24),mat(0x8a8f96));cage.position.set(0,1.75,-2.5);ab.add(cage);
+  for(var fb=-2;fb<=2;fb++){var fbl=cyl(0.035,0.035,2.1,0xb8bec6,fb*0.38,1.75,-2.42,ab,6);fbl.rotation.z=fb*0.42}
+  var ds=textSprite('🌀 AIRBOAT DOCKS','#d8ffa8',0.85);ds.position.set(0,3.1,2);dk.add(ds);
+ }
 }
 
 /* Bear Den Gym: outdoor workout spot by the plaza — mat, bench, dumbbell
@@ -2487,7 +2748,27 @@ function animate(){
  $('mode').textContent=S.inside?'Inside '+S.inside.name:S.inCar?'Driving':S.swimming?'Swimming':S.flying?'Flying':S.transformed?'Transformed':'On foot';
  var pr=currentPrompt();var pe=$('prompt');
  if(pr){pe.textContent=pr;pe.classList.remove('hidden')}else pe.classList.add('hidden');
+ // SOCIAL LAYER (Solo, Dec 25): the world talks back - short-form
+ // livestreams, police-scanner clips and posts that react to chaos.
+ if(S.mode==='play'&&!S.shot){
+  if(S.wanted>(S._lastWanted||0)&&S.wanted>=1){
+   toast(pick(['🚔 Scanner: "Units, suspect making noise in '+district.name+'."',
+     '🚔 Scanner: "All cars, eyes open around '+district.name+'."',
+     '📱 LIVE @AurelioWatch: "something is GOING DOWN in '+district.name+' 👀"']),3600)}
+  S._lastWanted=S.wanted;
+  S._socT=(S._socT||0)+dt;
+  if(S._socT>52){S._socT=0;
+   var posts=['📱 @SanAurelioLocal: golden hour over '+district.name+' tonight, unreal 🌅',
+     '📱 @KeyRunner: causeway is CLEAR, boats out, water like glass',
+     '🎫 City notice: extra patrols posted for '+district.name+' this weekend',
+     '📱 LIVE @BearDenFan: streaming from '+district.name+', come say hi 🐻',
+     '🚔 Scanner: "Quiet night so far. Keep it that way, '+district.name+'."'];
+   if(S.wanted>=2)posts.push('📱 @AurelioWatch: "police everywhere in '+district.name+' rn, filming 🎥"');
+   if(S.weather==='storm')posts.push('📱 @StormWatchSA: tropical storm cell sitting on '+district.name+', streets are mirrors 🌧️');
+   toast(pick(posts),3800)}
+ }
  drawMinimap();
+ if(window.__rain)window.__rain.position.y=-((elapsed*17)%9); // storm rain falls
  if(S.shot)updateShot(dt);
  renderer.render(scene,camera);
  if(params.get('shot')&&!window.__shotReady){window.__shotReady=true;document.title='SHOT-READY'}
@@ -2503,6 +2784,11 @@ function drawMinimap(){
  if(S.mission)dot(S.mission.x,S.mission.z,'#37e08b',4.5);
  dot(player.position.x,player.position.z,'#ff2a2a',4);
  g.fillStyle='#fff';g.font='bold 10px system-ui';g.textAlign='center';g.fillText('N',66,14);
+ // district identity on the map: accent ring + name label (Solo, Dec 25)
+ if(district){var ac='#'+new THREE.Color(theme&&theme.accent!==undefined?theme.accent:0xffd23f).getHexString();
+  g.strokeStyle=ac;g.lineWidth=2.5;g.beginPath();g.arc(66,66,62,0,7);g.stroke();
+  g.fillStyle=ac;g.font='bold 8.5px system-ui';
+  g.fillText(district.name.toUpperCase(),66,124)}
 }
 
 
@@ -2566,6 +2852,45 @@ function setupShot(kind){
   $('hud').classList.remove('hidden');$('minimap').classList.remove('hidden');
   shotPeople.push(player);
   S.shotCam={x:6.4,y:1.35,z:19.5,lx:-0.5,ly:1.1,lz:9};
+ }else if(kind==='dstreet'){
+  // district identity shot: framed per district so Solo can judge the look
+  S.mode='play';$('creator').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('minimap').classList.remove('hidden');
+  shotPeople.push(player);
+  if(district.id==='causeway'){
+   player.position.set(2.5,0.35,150);player.rotation.y=Math.PI;
+   if(pet)pet.position.set(3.8,0.35,149);
+   S.shotCam={x:3,y:3,z:118,lx:0,ly:1.2,lz:210};
+  }else if(district.id==='fort'){
+   player.position.set(2,groundHeightAt(2,-30),-30);player.rotation.y=Math.PI;
+   if(pet)pet.position.set(3.6,groundHeightAt(3.6,-29),-29);
+   S.shotCam={x:12,y:4.5,z:-28,lx:0,ly:4,lz:-80};
+  }else if(district.id==='mangrove'||district.id==='marisma'){
+   player.position.set(2.2,groundHeightAt(2.2,44),44);player.rotation.y=Math.PI+0.3;
+   if(pet)pet.position.set(3.4,groundHeightAt(3.4,43),43);
+   S.shotCam={x:10,y:2.6,z:28,lx:34,ly:1.2,lz:58};
+  }else if(district.id==='old_district'){
+   player.position.set(2.2,groundHeightAt(2.2,14),14);player.rotation.y=Math.PI+0.35;
+   if(pet)pet.position.set(3.4,groundHeightAt(3.4,13),13);
+   S.shotCam={x:-30,y:2.2,z:-16,lx:-52,ly:2.5,lz:-56};
+  }else if(district.id==='liberty'){
+   player.position.set(2.2,groundHeightAt(2.2,14),14);player.rotation.y=Math.PI+0.35;
+   if(pet)pet.position.set(3.4,groundHeightAt(3.4,13),13);
+   S.shotCam={x:4,y:1.8,z:26,lx:-11.5,ly:6.5,lz:-24};
+  }else if(district.id==='westside'){
+   player.position.set(2.2,groundHeightAt(2.2,14),14);player.rotation.y=Math.PI+0.35;
+   if(pet)pet.position.set(3.4,groundHeightAt(3.4,13),13);
+   S.shotCam={x:8,y:2.0,z:30,lx:-4,ly:2.0,lz:20};
+  }else if(district.id==='strip'){
+   player.position.set(2.2,groundHeightAt(2.2,14),14);player.rotation.y=Math.PI+0.35;
+   if(pet)pet.position.set(3.4,groundHeightAt(3.4,13),13);
+   S.shotCam={x:7,y:1.8,z:24,lx:-8,ly:2.2,lz:16};
+  }else{
+   player.position.set(2.2,groundHeightAt(2.2,14),14);player.rotation.y=Math.PI+0.35;S.yaw=0.35;
+   if(pet)pet.position.set(3.4,groundHeightAt(3.4,13),13);
+   var sc2=makeCar(0xff4fd8,{});sc2.position.set(-2.7,0,4);sc2.rotation.y=0;world.add(sc2);
+   S.shotCam={x:6.4,y:1.35,z:19.5,lx:-0.5,ly:1.1,lz:9};
+  }
  }else if(kind==='mdrive'){
   S.mode='play';$('creator').classList.add('hidden');
   $('hud').classList.remove('hidden');$('minimap').classList.remove('hidden');
@@ -2606,4 +2931,11 @@ window.Armyverse3D={scene:scene,player:function(){return player},pet:function(){
  groundHeightAt:groundHeightAt,resolveCollisions:resolveCollisions,collidesAt:collidesAt,
  makeCar:makeCar,makeTree:makeTree,look:look,startMission:startMission};
 animate();
+(function(){var qb=document.getElementById('qBtn');if(!qb)return;
+ function lbl(){return 'Q: '+(QPARAM==='auto'?(HDQ?'Auto·HD':'Auto·Mobile'):QPARAM.toUpperCase())}
+ qb.textContent=lbl();
+ qb.addEventListener('click',function(){var order=['auto','hd','mobile'];
+  var nxt=order[(order.indexOf(QPARAM)+1)%3];var u=new URL(location.href);
+  u.searchParams.set('quality',nxt);location.href=u.toString()});
+})();
 })();

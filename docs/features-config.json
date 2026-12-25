@@ -1,0 +1,347 @@
+{
+ "designSpine": {
+  "coreLoop": "GTA 1/2 score combo multiplier + respect",
+  "hudLayer": "GTA 5/6 lead switching + live social feed",
+  "progression": "Vice City / San Andreas businesses + customization"
+ },
+ "features": [
+  {
+   "armyverse": "Jobs/stunts feed a combo multiplier that decays when idle; converts to money + respect.",
+   "from": "GTA 1/2",
+   "id": "score_combo",
+   "name": "Score + multiplier progression",
+   "priority": "P0",
+   "status": "new"
+  },
+  {
+   "armyverse": "Per-faction respect meters over the existing gang-territory data.",
+   "from": "GTA 1/2",
+   "id": "respect_meters",
+   "name": "Respect system",
+   "priority": "P0",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Old District payphones + fixer pager offers.",
+   "from": "GTA 1/2",
+   "id": "payphone_pager",
+   "name": "Payphone & pager missions",
+   "priority": "P0",
+   "status": "new"
+  },
+  {
+   "armyverse": "Timed Bear Frenzy chaos challenges at marked spots.",
+   "from": "GTA 1/2",
+   "id": "bear_frenzies",
+   "name": "Kill frenzies / rampages",
+   "priority": "P1",
+   "status": "new"
+  },
+  {
+   "armyverse": "Respray clears wanted + repaints; garages store cars per district.",
+   "from": "GTA 1/2",
+   "id": "respray_garages",
+   "name": "Garages & respray shops",
+   "priority": "P0",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Homage top-down camera over the same 3D world and missions; Old District styled for it.",
+   "from": "GTA 1/2",
+   "id": "topdown_mode",
+   "name": "Top-down camera view mode",
+   "priority": "P0",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Homes/businesses purchasable; property counters already in game state.",
+   "from": "GTA 1/2",
+   "id": "buyable_property",
+   "name": "Buyable property & assets",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Take compounds, choose the business, upgrade it, defend it from NPC crews. Offline.",
+   "from": "GTA 1/2 + VC Stories",
+   "id": "empire_building",
+   "name": "Empire building",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "4289 enterable buildings across 49 districts.",
+   "from": "GTA 3",
+   "id": "open_city_3d",
+   "name": "3D open city, every building enterable",
+   "priority": "P0",
+   "status": "have"
+  },
+  {
+   "armyverse": "Marked ramps with slow-mo landing score into the combo.",
+   "from": "GTA 3",
+   "id": "stunt_jumps",
+   "name": "Stunt jumps",
+   "priority": "P1",
+   "status": "new"
+  },
+  {
+   "armyverse": "100 hidden Bear Tokens; every 10 grants a permanent upgrade.",
+   "from": "GTA 3",
+   "id": "hidden_packages",
+   "name": "Hidden packages",
+   "priority": "P1",
+   "status": "new"
+  },
+  {
+   "armyverse": "Career ladders granting permanent upgrades; built on the jobs system.",
+   "from": "GTA 3/VC",
+   "id": "side_careers",
+   "name": "Emergent side careers (Vigilante/Paramedic/Firefighter/Taxi/Pizza)",
+   "priority": "P2",
+   "status": "new"
+  },
+  {
+   "armyverse": "Car's era tunes its station from RADIO_STATIONS; original tracks only.",
+   "from": "GTA 3/VC",
+   "id": "period_radio",
+   "name": "Period radio per vehicle",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "San Aurelio 1985 era + Neon Reach Deco strip; ownable businesses pay daily.",
+   "from": "Vice City",
+   "id": "neon_80s",
+   "name": "Neon 80s district + businesses",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "Each owned asset grows a mission chain raising its payout.",
+   "from": "Vice City",
+   "id": "asset_missions",
+   "name": "Asset mission chains",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Old District / Liberty Coast / Westside Basin & Hills / Beyond Reach; seamless stitching is the next world pass.",
+   "from": "San Andreas",
+   "id": "state_map",
+   "name": "Full state map (4 seamless regions)",
+   "priority": "P0",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Bear Den Gym workouts grow abs/fitness; creator fitness slider.",
+   "from": "San Andreas",
+   "id": "body_progression",
+   "name": "Character stats, body & skill progression",
+   "priority": "P0",
+   "status": "have"
+  },
+  {
+   "armyverse": "Creator wardrobe + hair have; barber storefront partial; tattoos new.",
+   "from": "San Andreas",
+   "id": "customization_deep",
+   "name": "Clothing, barber, tattoos",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Garage mod menu; garages exist as workplaces.",
+   "from": "San Andreas",
+   "id": "vehicle_mods",
+   "name": "Full vehicle mods (hydraulics, nitro, rims, paint)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Hoodrat chapters hold district turf (gang field); block-by-block takeover vs NPC chapters.",
+   "from": "San Andreas",
+   "id": "turf_wars",
+   "name": "Turf wars & gangs",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Swimming state exists; diving for tokens/wrecks planned.",
+   "from": "San Andreas",
+   "id": "swim_dive",
+   "name": "Swimming & diving",
+   "priority": "P2",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Late-game toys; Old District freight yard built for the train.",
+   "from": "San Andreas",
+   "id": "bikes_quads_etc",
+   "name": "Bicycles, quads, jetpack, planes, trains",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "Driving-model + ragdoll pass.",
+   "from": "GTA 4",
+   "id": "physics_ragdoll",
+   "name": "Physics, inertia & ragdoll",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Gym-trained block/counter/dodge on top of existing punch.",
+   "from": "GTA 4",
+   "id": "melee_brawling",
+   "name": "Melee brawling: blocks & counters",
+   "priority": "P2",
+   "status": "new"
+  },
+  {
+   "armyverse": "Social feed toasts are v1; phone hub UI next.",
+   "from": "GTA 4",
+   "id": "phone_internet",
+   "name": "Cell phone + in-game internet",
+   "priority": "P2",
+   "status": "partial"
+  },
+  {
+   "armyverse": "NPC contact activities unlock perks (backup, discounts, safehouses).",
+   "from": "GTA 4",
+   "id": "friend_activities",
+   "name": "Friend/relationship activities & perks",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "Mid-mission checkpoints; replay for medal scores.",
+   "from": "GTA 4",
+   "id": "mission_replay",
+   "name": "Mission checkpoints + replay scoring",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "Leads with own home, account, special ability. NOT multiplayer.",
+   "from": "GTA 5",
+   "id": "lead_switching",
+   "name": "Multi-protagonist switching (single-player)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Hero/empire/vigilante/president/mafia paths; hero & takeover counters exist.",
+   "from": "GTA 5 + Solo",
+   "id": "life_paths",
+   "name": "Multiple life paths + rebirth",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Loud vs Smart approach, setups, NPC crew skill vs cut %, payout split.",
+   "from": "GTA 5",
+   "id": "heist_planning",
+   "name": "Multi-stage heist planning",
+   "priority": "P2",
+   "status": "new"
+  },
+  {
+   "armyverse": "Camera toggle on foot and in cars.",
+   "from": "GTA 5",
+   "id": "camera_toggle",
+   "name": "First-person / third-person toggle",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Aurelio Exchange moves with mission outcomes.",
+   "from": "GTA 5",
+   "id": "stock_market",
+   "name": "Stock market reacting to missions",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "Bear Den Sandbox: spawns, weather/time, chaos modifiers. Offline.",
+   "from": "GTA 5",
+   "id": "director_mode",
+   "name": "Director Mode / sandbox modifiers",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "Two bonded leads; trust meter changes dialogue/endings. Single-player.",
+   "from": "GTA 6",
+   "id": "duo_trust",
+   "name": "Dual-protagonist duo: shared inventory + trust",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Realistic carry loadout; rest stored in car trunk. 40 weapons exist.",
+   "from": "GTA 6",
+   "id": "weapon_limits_trunk",
+   "name": "Carried-weapon limits + trunk storage",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "NPCs react to look, respect and wanted level.",
+   "from": "GTA 6",
+   "id": "npc_context",
+   "name": "Contextual NPC greetings / intimidation",
+   "priority": "P2",
+   "status": "new"
+  },
+  {
+   "armyverse": "Crouch/cover/quiet takedowns as a trainable skill.",
+   "from": "GTA 6",
+   "id": "stealth",
+   "name": "Stealth upgrades",
+   "priority": "P3",
+   "status": "new"
+  },
+  {
+   "armyverse": "Golden hour -> sunken tropical storms; wet mirror avenues (atmosphere system).",
+   "from": "GTA 6",
+   "id": "tropical_weather",
+   "name": "Tropical weather systems",
+   "priority": "P0",
+   "status": "have"
+  },
+  {
+   "armyverse": "Livestream/scanner/post toasts react to chaos (v1); phone UI next.",
+   "from": "GTA 6",
+   "id": "social_layer",
+   "name": "Real-time social media / scanner layer",
+   "priority": "P0",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Persistent crew/business progression as SINGLE-PLAYER systems run by NPC crews. No server, no online.",
+   "from": "GTA Online",
+   "id": "online_adapted",
+   "name": "Online-style crews/businesses, adapted offline",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "id": "hd_presentation",
+   "from": "Solo",
+   "name": "HD presentation pass + quality settings",
+   "status": "partial",
+   "priority": "P1",
+   "armyverse": "Q button cycles Auto/HD/Mobile (auto = HD on capable devices incl. high-density phones). HD: pixelRatio 2, 2048 shadows; Mobile: 1.5/1024 for a stable frame rate and sharp phone UI. Real photo textures + real human models + lighting = 'real style' at our scale, NOT AAA photorealism. Higher-res texture sets planned for the PC build."
+  }
+ ],
+ "game": "Armyverse: No Limits",
+ "radio": "See RADIO_STATIONS in js/districts.js - stations per decade, original tracks only, no licensed music.",
+ "regions": "See REGIONS in js/districts.js and docs/DISTRICT-MAP.md.",
+ "rule": "SINGLE-PLAYER ONLY. No multiplayer, no server, no online requirement. Anything that was online in another game is adapted as an offline single-player version with NPC crews and NPC-run businesses. Multi-protagonist switching is switching between the player's own single-player leads.",
+ "statusKey": [
+  "have",
+  "partial",
+  "planned",
+  "new"
+ ]
+}
