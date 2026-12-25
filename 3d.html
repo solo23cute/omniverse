@@ -30,7 +30,33 @@ button{cursor:pointer;font-weight:700}button:hover{background:#2a3763}.primary{b
 #touchBtns{position:fixed;right:150px;bottom:24px;z-index:6;display:none;gap:8px}
 @media(pointer:coarse){#joy{display:block}#touchBtns{display:flex}#help{display:none}#minimap{width:104px;height:104px}}
 @media(max-width:700px){#hud{min-width:160px}#topbar{left:12px;right:auto;top:104px}#creator{top:150px}}
+
+/* ===== MOBILE PREVIEW (unmerged): phone-first layout, big thumbs, safe areas ===== */
+body.mobile #hud{left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 10px);min-width:0;max-width:47vw;padding:9px 12px}
+body.mobile #hud b{font-size:18px}body.mobile #hud .sub{font-size:13px}
+body.mobile #paths{display:none}
+body.mobile #topbar{background:none;border:none;box-shadow:none;backdrop-filter:none;padding:0;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(10px,env(safe-area-inset-right))}
+body.mobile #topbar select,body.mobile #btnClassic{display:none}
+body.mobile #btnCreator{min-width:58px;min-height:58px;border-radius:999px;font-size:15px;background:rgba(10,14,28,.85)}
+body.mobile #minimap{width:84px;height:84px;right:max(10px,env(safe-area-inset-right));bottom:auto;top:calc(env(safe-area-inset-top,0px) + 80px)}
+body.mobile #joy{display:block;width:134px;height:134px;left:max(14px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+body.mobile #knob{width:58px;height:58px;left:38px;top:38px}
+body.mobile #touchBtns{display:grid;grid-template-columns:66px 66px;gap:11px;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+body.mobile #touchBtns button{min-width:66px;min-height:66px;border-radius:50%;font-size:13px;padding:4px;background:rgba(16,22,42,.82)}
+body.mobile #help{display:none}
+body.mobile #toast{bottom:196px;font-size:16px}
+body.mobile #prompt{bottom:246px;font-size:16px;padding:10px 16px}
+body.mobile #objective{font-size:15px}
+body.mobile #creator{top:0;right:0;width:100%;max-height:none;height:100%;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);font-size:16px}
+body.mobile #creator h1{font-size:30px}
+body.mobile #creator .opt{min-height:48px;font-size:16px;padding:10px 14px}
+body.mobile #creator .sw{width:44px;height:44px}
+body.mobile #creator input[type=text]{font-size:17px;padding:13px}
+body.mobile #creator .primary{min-height:58px;font-size:19px}
+body.mobile #creator .row button{min-height:52px}
+@media (orientation:portrait){body.mobile #hud{max-width:64vw}body.mobile #minimap{width:72px;height:72px}body.mobile #topbar{top:calc(env(safe-area-inset-top,0px) + 162px)}}
 </style></head><body>
+<script>if(/[?&]mobile=1/.test(location.search)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<900))document.body.classList.add("mobile")</script>
 <canvas id="c"></canvas>
 <div id="hud" class="panel"><b id="place">Centro</b><div class="sub" id="vibe"></div>
 <div class="bar"><i id="hp"></i></div><div class="sub"><span id="money">$500</span> · <span id="clock">10:00</span> · <span id="mode">On foot</span> · <span id="stars" style="color:#ffd23f"></span><div class="sub" id="paths"></div></div></div>
@@ -77,5 +103,6 @@ button{cursor:pointer;font-weight:700}button:hover{background:#2a3763}.primary{b
 <script src="js/models/animals-b.js"></script>
 <script src="js/gangs.js"></script>
 <script src="js/districts.js"></script>
-<script src="js/armyverse3d.js?v=2"></script>
+<script src="js/textures/photo-textures.js"></script>
+<script src="js/armyverse3d.js?v=3"></script>
 </body></html>
