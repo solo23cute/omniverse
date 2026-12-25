@@ -468,6 +468,38 @@
    "name": "Water that looks like water",
    "priority": "P1",
    "status": "have"
+  },
+  {
+   "armyverse": "Signature ORIGIN in the character creator: an original half-demon young man whose blue-flame power sleeps in a sealed sword; drawing the sword unleashes the flames. Torn between a normal life and hunting demons. Solo's framing: 'Half hero, half demon, and half crazy.' His starting life is a working UNDERTAKER (funeral home in Casco Viejo — a real life-sim job and his cover), and underneath he is the CRIMINAL UNDERTAKER: the one the underworld calls when someone dies, burying their dead and their secrets with them — his natural tie into gangs, mafia and heists. The origin is a starting identity, NOT a class lock: he can take any job or career in the world (doctor, driver, president, mafia — the whole list). Proposed name Ciro Ferreira, 'the Blue Undertaker' — name and backstory are PROPOSALS for Solo to approve or rename. Full sheet: docs/MAIN-CHARACTER.md.",
+   "from": "Solo",
+   "id": "blue_flame_heir_origin",
+   "name": "Main character: Blue-Flame Heir origin (undertaker's double life)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A story thread anchored on the main character: strange blue-flame incidents surface across the world (dock fires that burn blue, graveyard lights, sightings) and the scanner/social layer reacts in-world, through the same channels as the events system. Some incidents are his; some belong to something else with blue fire. The thread keeps finding him whatever life path he is living.",
+   "from": "Solo",
+   "id": "demon_incidents_thread",
+   "name": "Demon-incidents thread (blue-flame incidents)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The main character's TWIN BROTHER is the game's secondary main character — and the twin is the REAL criminal. The undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), so the world suspects the WRONG twin: the respectable undertaker takes the heat for the criminal twin. That misdirection is the pair's core story engine and anchors lead-switching / the duo system. Single-player only. Proposed name Ruy Ferreira; the twin's specifics are PROPOSALS for Solo to approve.",
+   "from": "Solo",
+   "id": "twin_brother",
+   "name": "The twin — secondary main character (the real criminal)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The main character's friend circle is DEMONKIND: all different kinds of demons (original designs) as his friends, allies and informants — a demon social network alongside the human world, feeding the demon-incidents thread and giving the half-demon origin its own social layer. Proposed examples: a grave-digger imp, a lantern demon, a tide demon at Los Muelles, an ash-cat demon in the hearse. Specific demon friends are PROPOSALS for Solo to approve.",
+   "from": "Solo",
+   "id": "demon_friend_circle",
+   "name": "Demon friend circle",
+   "priority": "P2",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",

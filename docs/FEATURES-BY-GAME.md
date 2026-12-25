@@ -114,6 +114,25 @@ exists) · 📋 PLANNED (designed, on the roadmap) · 🆕 NEW (added by this li
 
 ---
 
+## The Main Character — the Blue-Flame Heir (Solo, Dec 25)
+
+Armyverse's signature main character: an **original** half-demon young man
+whose blue-flame power sleeps in a sealed sword — inspired only by the
+*type* Solo named, invented fresh for this game (no copied name, face,
+outfit or story). Full sheet: `docs/MAIN-CHARACTER.md`. **His name,
+backstory, twin and demon friends are proposals for Solo to approve or
+rename.** Solo's framing of him: *"Half hero, half demon, and half crazy."*
+
+| Feature | Armyverse version | Status |
+|---|---|---|
+| Blue-Flame Heir origin | A signature **origin** in the character creator: start as the heir — blue-flame power and the sealed sword (drawing it unleashes the flames), torn between a normal life and hunting demons. An origin is a starting identity, **not a locked class**: like every Armyverse life he **can take any job in the world** (doctor, driver, president, mafia — the whole list). | 📋 PLANNED — design in `docs/MAIN-CHARACTER.md` |
+| The undertaker's double life | His starting life is a working **undertaker** (funeral home, a real life-sim job and his cover) — and underneath, **the criminal undertaker**: the one the underworld calls when someone dies. He buries the underworld's dead and their secrets with them, which ties him straight into gangs, mafia and heists as neutral ground everyone owes. | 📋 PLANNED |
+| Demon-incidents thread | Strange **blue-flame incidents** surface across the world; the scanner/social layer reacts (clips, posts, rumors) through the same channels as the events system. Some incidents are his — some are not. The thread keeps finding him whatever life he builds. | 📋 PLANNED |
+| The twin — secondary main character | His **twin brother** is the game's secondary main character — and **the twin is the real criminal**. The undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), so the world suspects the **wrong twin**: the respectable undertaker takes the heat for the criminal twin. That misdirection is the pair's story engine, and the twins anchor lead-switching / the duo system. Single-player only. | 📋 PLANNED — twin's specifics are proposals for Solo |
+| Demon friend circle | His friends are **demons** — all different kinds (original designs), a demon social network of allies and informants alongside the human world, feeding the demon-incidents thread. Specific demon friends are proposals for Solo. | 📋 PLANNED |
+
+---
+
 ## Travel — one world of cities (Solo's framing, Dec 25)
 
 Solo's rule: *"anything you could do in the world you could do in my game."*
@@ -193,6 +212,7 @@ any real game's map or any copyrighted design. Current flavour map:
 - [ ] Side careers (Vigilante/Paramedic/Fire/Food/Taxi) with permanent upgrades
 - [ ] Heist planning v1 (Loud/Smart, NPC crew, payout split)
 - [ ] Lead switching v1 (two leads, own homes/accounts, special abilities)
+- [ ] Blue-Flame Heir origin + demon-incidents thread; the twin as second lead (see `docs/MAIN-CHARACTER.md`)
 - [ ] Phone hub UI (contacts, social feed, web)
 - [ ] Ragdoll + driving-physics pass; melee block/counter
 
