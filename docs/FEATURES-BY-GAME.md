@@ -184,6 +184,30 @@ never a default texture: everyday roads stay dry.
 | Earthquake | A short, scary shake in the basin; aftershock warnings. | 📋 PLANNED (catalog) |
 | City events | Blackouts (city goes dark, neon dies), parades/festivals (streets close, crowds gather). | 📋 PLANNED (catalog) |
 
+## Wildlife waters & wild animals (Solo, Dec 25)
+
+Solo: *"Add puddles and lakes and ponds and different areas... so you can
+get attacked by alligators and different stuff. You could get run over by
+a hog. And different things — hunt 100% different things. Where you could
+tame them. And they could become your pets if necessary."* Real-world
+animals and habitats, implemented originally — the wild side of Solo's
+"water in its place" rule.
+
+| Feature | Armyverse version | Status |
+|---|---|---|
+| Puddles, lakes & ponds | **Scattered waters** extend the per-district wetness rule: **puddles** form in streets and lots while a district is raining and during/after storms (tying into tropical weather and the real-world events system), then dry out under the sun; **lakes** sit in the Westside Basin country; **ponds** dot Mangrove Flats, the Solara/Marisma fields and the suburban park districts. Water lives where it belongs — never a flooded-looking default. Shallow water: wading, not swimming. | 📋 PLANNED |
+| Dangerous wildlife | The waters and wild lands are **inhabited — and genuinely dangerous**. **Alligators** in the Mangrove channels, swamps and lake edges can attack you in or near the water; **wild hogs** in woods and fields charge and can **run you over** (a real knockdown). Animals behave like wildlife — territory, warning signs, fleeing, attacking when threatened, cornered or surprised — never decorations. | 📋 PLANNED |
+| Hunting | You can **hunt the wild animals** across the regions — the grown-up version of the hunting named under Activities everywhere. Tracks, habitats and seasons per species (specific mechanics are a proposal for Solo). | 📋 PLANNED |
+| Taming → pets | Or don't hunt them: **tame wild animals and they become your pets** — the wild-animal front end of the **ANIMAL TAMER life path**, feeding the existing **pet system** (see `animal_tamer_path` in the config: 22 animal species + puffle pets; a tamed animal follows the pet rules — follow-at-heel, sit/wait, a home in your Den). Taming approach per species is a proposal for Solo; apex animals like alligators are the expert tier. | 📋 PLANNED — builds on the ANIMAL TAMER path + pet system |
+
+**Proposed regional roster (proposal for Solo to approve):** Mangrove
+Flats & the lakes — alligators, water snakes, herons, turtles · woods &
+fields (Solara, Marisma, suburban edges) — wild hogs, deer, raccoons,
+rabbits · desert (Westside, Dust, Ceniza) — coyotes, jackrabbits,
+rattlesnakes, roadrunners · hills & canyons — bobcats, hawks · coast —
+gulls, pelicans, crabs (harmless flavour). All real-world animals,
+original models and behaviour.
+
 ## World flavour — "we're building a world, it's No Limits" (standing principle)
 
 As districts get their detail passes, each one borrows its character from
@@ -226,6 +250,7 @@ any real game's map or any copyrighted design. Current flavour map:
 - [ ] Heist planning v1 (Loud/Smart, NPC crew, payout split)
 - [ ] Lead switching v1 (two leads, own homes/accounts, special abilities)
 - [ ] Blue-Flame Heir origin + demon-incidents thread; the twin as second lead (see `docs/MAIN-CHARACTER.md`)
+- [ ] Wildlife waters (puddles/lakes/ponds) + dangerous wildlife; hunting, and wild taming → pets (ANIMAL TAMER path)
 - [ ] Phone hub UI (contacts, social feed, web)
 - [ ] Ragdoll + driving-physics pass; melee block/counter
 
