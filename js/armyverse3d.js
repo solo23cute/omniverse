@@ -45,6 +45,31 @@ var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
 function rng(seed){var s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 
+/* ---------- MOBILE PREVIEW pass (UNMERGED, awaiting Solo's verdict) ----------
+   Mobile-first when ?mobile=1 or a coarse-pointer small screen: closer phone
+   camera, fewer NPCs/cars/trees, shorter fog/draw distance, capped pixel
+   ratio + shadow size. PHOTO pass: real ambientCG CC0 photo/PBR textures
+   (asphalt/concrete/brick/grass) replace the canvas-painted ones, car paint
+   gets clearcoat, sun runs a slow day cycle with warm morning/evening light. */
+var QP=new URLSearchParams(location.search);
+var MOBILE=QP.get('mobile')==='1'||((window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width||9999,screen.height||9999)<900);
+var PHOTO=!!window.PHOTO_TEX;
+function photoTexSet(key,rx,ry,srgb){
+ var P=window.PHOTO_TEX[key];if(!P)return null;
+ function load(u){var im=new Image();var t=new THREE.Texture(im);im.onload=function(){t.needsUpdate=true};
+  im.src=u;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+ var m=load(P.color);if(srgb!==false&&THREE.sRGBEncoding)m.encoding=THREE.sRGBEncoding;
+ return {map:m,rough:load(P.rough),normal:load(P.normal)}}
+var TEXSET={};
+if(PHOTO){TEXSET.asphalt=photoTexSet('asphalt',2,30);TEXSET.concrete=photoTexSet('concrete',8,8);
+ TEXSET.brick=photoTexSet('brick',1,1);TEXSET.grass=photoTexSet('grass',46,46)}
+function photoMat(set,rx,ry,tint,rough){
+ if(!set)return null;
+ function clone(t){var c=t.clone();c.repeat.set(rx,ry);c.needsUpdate=true;return c}
+ var m=new THREE.MeshStandardMaterial({map:clone(set.map),roughnessMap:clone(set.rough),
+  normalMap:clone(set.normal),normalScale:new THREE.Vector2(0.65,0.65),roughness:rough||1});
+ if(tint)m.color.set(tint);return m}
+
 /* ---------- creator data (Sims-style, original) ---------- */
 var SKINS=['#ffe0c7','#f7cfa5','#eab086','#d99a68','#c07a4a','#9c5a33','#74401f','#4e2a14','#b8e6c8','#8ad7ff','#c9a7ff','#ff9ecb'];
 var HAIR_COLS=['#17110d','#2b1a10','#4a2c17','#7a4a22','#b07a3f','#e8c87a','#f2ead8','#9a9a9a','#e23b3b','#ff7a1a','#ffd23f','#2affc8','#3fa9ff','#7a3aff','#ff4fd8'];
@@ -115,18 +140,18 @@ function themeFor(d){
 
 /* ---------- three setup ---------- */
 var renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 if(THREE.ACESFilmicToneMapping!==undefined)renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.92;
 /* keep legacy encoding: sRGB output washed colours out in screenshots */
 var scene=new THREE.Scene();
-var camera=new THREE.PerspectiveCamera(58,1,0.1,600);
+var camera=new THREE.PerspectiveCamera(MOBILE?64:58,1,0.1,MOBILE?280:600);
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 var hemi=new THREE.HemisphereLight(0xcfe6ff,0x46543a,0.72);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffe3b3,1.35);sun.position.set(70,95,35);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
+sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);var SHB=MOBILE?62:115;sun.shadow.camera.left=-SHB;sun.shadow.camera.right=SHB;sun.shadow.camera.top=SHB;sun.shadow.camera.bottom=-SHB;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
 
 var matCache={};
 function mat(color,opts){var k=color+JSON.stringify(opts||{});if(!matCache[k]){var c=new THREE.Color(color);if(c.convertSRGBToLinear)c.convertSRGBToLinear();matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.82,metalness:0.04},opts||{}))}return matCache[k]}
@@ -1136,7 +1161,7 @@ function randomLook(r,era){
 function makeCar(color,opts){
  opts=opts||{};var g=new THREE.Group();
  var bodyCol=opts.police?'#f2f4f8':opts.taxi?'#ffd23f':opts.ambulance?'#ffffff':opts.fire?'#d92323':color;
- var paintMat=new THREE.MeshStandardMaterial({color:new THREE.Color(bodyCol),metalness:0.55,roughness:0.32});
+ var paintMat=PHOTO?new THREE.MeshPhysicalMaterial({color:new THREE.Color(bodyCol),metalness:0.25,roughness:0.34,clearcoat:0.8,clearcoatRoughness:0.22}):new THREE.MeshStandardMaterial({color:new THREE.Color(bodyCol),metalness:0.55,roughness:0.32});
  var glassMat=new THREE.MeshStandardMaterial({color:0x16283c,metalness:0.65,roughness:0.12});
  var trimMat=new THREE.MeshStandardMaterial({color:0x1c2028,roughness:0.7});
  function B(w,h,d,x,y,z,m){var b=box(w,h,d,bodyCol,x,y,z,g);if(m)b.material=m;return b}
@@ -1501,7 +1526,7 @@ function buildWorld(d){
  clearWorld();district=d;theme=themeFor(d);
  var r=rng(hash(d.id));var era=d.era||(d.planet?'alien':'present');
  scene.background=new THREE.Color(theme.sky);
- scene.fog=new THREE.Fog(theme.fog,85,320);
+ scene.fog=new THREE.Fog(theme.fog,MOBILE?48:85,MOBILE?165:320);
  hemi.intensity=theme.night?0.5:0.68;sun.intensity=theme.night?0.55:1.18;
  sun.color.set(theme.night?0xbcd4ff:0xffe3b3);
  // gradient sky dome + sun/moon glow + drifting clouds + distant skyline
@@ -1534,14 +1559,14 @@ function buildWorld(d){
    sil.rotation.y=sa;sil.castShadow=false;sil.receiveShadow=false}
  // ground, roads, sidewalks, water edge (swim)
  var ground=new THREE.Mesh(new THREE.CircleGeometry(WORLD_R+46,48),
-   new THREE.MeshStandardMaterial({map:groundTexture(theme,era),roughness:1}));
+   photoMat(TEXSET.grass,46,46,null)||new THREE.MeshStandardMaterial({map:groundTexture(theme,era),roughness:1}));
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
  var water=new THREE.Mesh(new THREE.CircleGeometry(WORLD_R+130,48),
    new THREE.MeshStandardMaterial({color:0x1478b8,transparent:true,opacity:0.9,roughness:0.14,metalness:0.35}));
  water.rotation.x=-Math.PI/2;water.position.y=-0.55;world.add(water);
  var roadXs=[-72,-36,0,36,72];
- var asphaltMat=new THREE.MeshStandardMaterial({map:asphaltTexture(theme,era),roughness:0.94});
- var walkMat=new THREE.MeshStandardMaterial({map:sidewalkTexture(theme),roughness:0.96});
+ var asphaltMat=photoMat(TEXSET.asphalt,2,30,null,0.95)||new THREE.MeshStandardMaterial({map:asphaltTexture(theme,era),roughness:0.94});
+ var walkMat=photoMat(TEXSET.concrete,8,8,null,0.97)||new THREE.MeshStandardMaterial({map:sidewalkTexture(theme),roughness:0.96});
  roadXs.forEach(function(x){
    var rd=box(11,0.06,WORLD_R*2,theme.road,x,0.03,0,world);rd.material=asphaltMat;rd.castShadow=false;
    var rd2=box(WORLD_R*2,0.06,11,theme.road,0,0.035,x,world);rd2.material=asphaltMat;rd2.castShadow=false;
@@ -1612,7 +1637,17 @@ function buildWorld(d){
    var col=theme.build[idx%theme.build.length];
    var colHex='#'+new THREE.Color(col).getHexString();
    var tex=facadeTexture(colHex,theme.glow,era);tex.repeat.set(1,Math.max(1,Math.round(tall/13)));
-   var bmat=new THREE.MeshStandardMaterial({map:tex,roughness:0.88,emissive:theme.glow?col:0x000000,emissiveIntensity:theme.glow?0.18:0});
+   var bmat;
+   if(PHOTO&&!theme.ancient){var reps=Math.max(1,Math.round(tall/13));
+     bmat=photoMat(TEXSET.brick,Math.max(1,Math.round(w/6)),reps,col,0.92);
+     // real window insets: dark glass planes slightly proud of the brick face
+     var winMat=mat(0x2a3c50,{roughness:0.12,metalness:0.55,emissive:theme.night?0xffc86e:0x101c28,emissiveIntensity:theme.night?0.7:0.35});
+     for(var wy=3.4;wy<tall-1.6;wy+=3.1)for(var wx=-w/2+1.6;wx<w/2-1.2;wx+=2.35){
+       box(1.25,1.7,0.07,0x2a3c50,bx+wx,wy,bz+dep/2+0.05,world).material=winMat;
+       box(1.25,1.7,0.07,0x2a3c50,bx+wx,wy,bz-dep/2-0.05,world).material=winMat;
+       box(0.07,1.7,1.25,0x2a3c50,bx+w/2+0.05,wy,bz+wx,world).material=winMat;
+       box(0.07,1.7,1.25,0x2a3c50,bx-w/2-0.05,wy,bz+wx,world).material=winMat}}
+   if(!bmat)bmat=new THREE.MeshStandardMaterial({map:tex,roughness:0.88,emissive:theme.glow?col:0x000000,emissiveIntensity:theme.glow?0.18:0});
    var b=new THREE.Mesh(new THREE.BoxGeometry(w,tall,dep),bmat);
    b.position.set(bx,tall/2,bz);b.castShadow=true;b.receiveShadow=true;world.add(b);
    // sidewalk pad + setback upper tier + cornice (not one flat box)
@@ -1664,7 +1699,7 @@ function buildWorld(d){
    addBoxCollider(bx,bz,w/2,dep/2); // true building footprint, no corner clipping
  });
  // trees, lamps, era props
- for(var i=0;i<70;i++){
+ for(var i=0;i<(MOBILE?40:70);i++){
    var px=rand(-WORLD_R,WORLD_R),pz=rand(-WORLD_R,WORLD_R);
    if(roadXs.some(function(x){return Math.abs(px-x)<8||Math.abs(pz-x)<8}))continue;
    if(buildings.some(function(b){return Math.abs(px-b.x)<11&&Math.abs(pz-b.z)<11}))continue;
@@ -1685,7 +1720,7 @@ function buildWorld(d){
  // lived-in street props along sidewalks + market stalls near plaza
  var propKinds=theme.ancient?['bench','planter','stall','trash']:
    ['bench','trash','hydrant','mailbox','planter','dumpster','bike','bench','planter'];
- for(var pi=0;pi<46;pi++){
+ for(var pi=0;pi<(MOBILE?28:46);pi++){
    var prx=pick(roadXs)+pick([-7.1,7.1]),prz=rand(-100,100);
    if(pi%2){var t2=prx;prx=prz;prz=t2}
    if(Math.hypot(prx,prz)<15)continue;
@@ -1703,7 +1738,7 @@ function buildWorld(d){
  if(era==='sun_kingdom'){var big=cone(20,26,0xe8c87a,-86,13,-86,world,4);big.rotation.y=Math.PI/4}
  // people
  var eraKey=era;
- for(var ni=0;ni<14;ni++){
+ for(var ni=0;ni<(MOBILE?8:14);ni++){
    var L=randomLook(r,eraKey);
    var person=makePerson(L);
    var sx=pick(roadXs)+pick([-7.5,7.5]),sz=rand(-95,95);
@@ -1737,7 +1772,7 @@ function buildWorld(d){
  // cars: parked, traffic, job vehicles, police (no cars in ancient eras)
  if(!theme.ancient){
    var carCols=[0xe23b3b,0x2a6eff,0xf5f5f5,0x222831,0xffd23f,0x37b06b,0xff7ab8,0x7a3aff];
-   for(var ci2=0;ci2<12;ci2++){
+   for(var ci2=0;ci2<(MOBILE?8:12);ci2++){
      var opts={hover:!!theme.hover,classic:!!theme.classic};
      var car=makeCar(pick(carCols),opts);
      var lane=pick(roadXs),along=rand(-95,95),vert=ci2%2===0;
@@ -1807,7 +1842,7 @@ function buildInteriorShell(){
 /* ---------- player & game state ---------- */
 var player=null,pet=null;
 var S={mode:'creator',districtId:'centro',money:500,hp:100,wanted:0,hero:0,takeover:0,businesses:0,properties:0,
-  yaw:0.6,pitch:0.34,camDist:9,velY:0,onGround:true,transformed:false,flying:false,swimming:false,
+  yaw:0.6,pitch:0.34,camDist:MOBILE?6.4:9,velY:0,onGround:true,transformed:false,flying:false,swimming:false,
   inCar:null,inside:null,mission:null,clock:10*60,ability:'Super Speed',punchT:0,robCd:0,workout:null,pets:['shiba']};
 try{var gs=JSON.parse(localStorage.getItem('armyverse3d-state')||'null');if(gs)Object.assign(S,gs,{mode:'creator',inCar:null,inside:null,mission:null,workout:null})}catch(e){}
 function saveState(){try{localStorage.setItem('armyverse3d-state',JSON.stringify({money:S.money,hero:S.hero,takeover:S.takeover,businesses:S.businesses,properties:S.properties,districtId:S.districtId,pets:S.pets}));
@@ -2336,7 +2371,7 @@ function animate(){
      n.hp-=45;n.state='flee';n.t=5;n.g.position.x+=Math.sin(c.g.rotation.y)*4;n.g.position.z+=Math.cos(c.g.rotation.y)*4;
      addWanted(2,'You ran someone over!');S.takeover+=2;checkEndings()}});
    player.position.copy(c.g.position);
-   var back=11+Math.abs(u.speed)*0.12;
+   var back=(MOBILE?8:11)+Math.abs(u.speed)*0.12;
    camera.position.set(c.g.position.x-Math.sin(c.g.rotation.y+S.yaw*0)*back,4.6+c.g.position.y,c.g.position.z-Math.cos(c.g.rotation.y)*back);
    // smooth follow behind car unless user dragged
    camera.position.x=lerp(camera.position.x,c.g.position.x-Math.sin(c.g.rotation.y)*back,0.12);
@@ -2444,6 +2479,11 @@ function animate(){
  $('paths').textContent='🦸 Hero '+Math.floor(S.hero)+' · 👑 Takeover '+Math.floor(S.takeover)+' · 💪 Fitness '+(look.fitness||0)+' · 🐾 '+(S.pets?S.pets.length:1)+'/'+ANIMAL_SPECIES.length+' pets';
  var hh=Math.floor(S.clock/60),mm=Math.floor(S.clock%60);
  $('clock').textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+ // realistic day cycle: sun angle + warm dawn/dusk, cool night (photo pass)
+ if(PHOTO&&!theme.night){var dayFrac=(S.clock%(24*60))/(24*60),sunA=(dayFrac-0.25)*Math.PI*2;
+  var elev=Math.sin(sunA);sun.position.set(Math.cos(sunA)*90,Math.max(14,elev*95),38);
+  var warm=elev<0.32?0xff9a4a:0xffe3b3;sun.color.set(warm);
+  sun.intensity=clamp(0.35+elev*1.05,0.3,1.35);hemi.intensity=clamp(0.34+elev*0.4,0.3,0.72)}
  $('mode').textContent=S.inside?'Inside '+S.inside.name:S.inCar?'Driving':S.swimming?'Swimming':S.flying?'Flying':S.transformed?'Transformed':'On foot';
  var pr=currentPrompt();var pe=$('prompt');
  if(pr){pe.textContent=pr;pe.classList.remove('hidden')}else pe.classList.add('hidden');
@@ -2517,6 +2557,22 @@ function setupShot(kind){
   var hawk=animalAt('hawk',5.5,6,0.6);hawk.position.y=3.4;
   player.position.set(40,0,40);if(pet)pet.position.set(42,0,42);
   S.shotCam={x:0,y:2.3,z:16.2,lx:0,ly:0.95,lz:6};
+ }else if(kind==='mstreet'){
+  // close-up street: low camera at the kerb, player + car + facades in frame
+  S.mode='play';$('creator').classList.add('hidden');
+  player.position.set(2.2,groundHeightAt(2.2,14),14);player.rotation.y=Math.PI+0.35;S.yaw=0.35;
+  if(pet)pet.position.set(3.4,groundHeightAt(3.4,13),13);
+  var sc=makeCar(0x2a6eff,{});sc.position.set(-2.7,0,4);sc.rotation.y=0;world.add(sc);
+  $('hud').classList.remove('hidden');$('minimap').classList.remove('hidden');
+  shotPeople.push(player);
+  S.shotCam={x:6.4,y:1.35,z:19.5,lx:-0.5,ly:1.1,lz:9};
+ }else if(kind==='mdrive'){
+  S.mode='play';$('creator').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('minimap').classList.remove('hidden');
+  var dc=makeCar(0xe23b3b,{});dc.position.set(2.7,0,20);dc.rotation.y=0;world.add(dc);
+  S.inCar={g:dc,traffic:false,parked:false,vert:true,lane:0,dir:1,speed:0,damage:0};cars.push(S.inCar);
+  player.visible=false;player.position.copy(dc.position);
+  S.shot=null;S.shotCam=null;
  }else if(kind==='creator'){
   S.mode='creator';$('creator').classList.remove('hidden');
   player.position.set(4,groundHeightAt(4,8),8);player.rotation.y=0.4;S.yaw=0.4;
@@ -2537,7 +2593,11 @@ buildWorld(districtForMap(startDistrict)||DISTRICTS[5]);
 player.position.set(4,0,8);player.rotation.y=0.4;
 refreshCreator();
 if(params.get('play')){S.mode='play';$('creator').classList.add('hidden');
- player.position.set(7,groundHeightAt(7,17),17);player.rotation.y=Math.PI+0.5;S.yaw=0.5;S.pitch=0.30;S.camDist=10.5}
+ player.position.set(7,groundHeightAt(7,17),17);player.rotation.y=Math.PI+0.5;S.yaw=0.5;S.pitch=0.30;S.camDist=MOBILE?6.4:10.5}
+if(params.get('mgym')){S.mode='play';$('creator').classList.add('hidden');
+ player.position.set(gymSpot.x,groundHeightAt(gymSpot.x,gymSpot.z),gymSpot.z);player.rotation.y=0.7;
+ look.fitness=Math.max(look.fitness||0,72);applyFitness(player,look.fitness);
+ S.workout={kind:'push-ups',t:0.4,dur:9999,reps:0,atGym:true};S.yaw=0.7+Math.PI;S.camDist=MOBILE?5.2:8}
 if(params.get('shot'))setupShot(params.get('shot'));
 if(params.get('people')){S.mode='creator';$('creator').classList.remove('hidden');S.yaw=0.25}
 window.Armyverse3D={scene:scene,player:function(){return player},pet:function(){return pet},state:S,travelTo:travelTo,
