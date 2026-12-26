@@ -25,7 +25,7 @@ var sandbox = { console: console }; vm.createContext(sandbox);
 ['js/gangs.js', 'js/districts.js'].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 });
-assert.strictEqual(sandbox.DISTRICTS.length, 42, 'all 42 districts/eras available to 3D');
+assert.strictEqual(sandbox.DISTRICTS.length, 49, 'all 49 districts/eras available to 3D');
 var jobsBlock = js.slice(js.indexOf('var JOBS='), js.indexOf('var jobState'));
 ['Taxi Driver','Paramedic','Firefighter','Police Officer','Mechanic','Clinic Nurse','Lifeguard','Farmer'].forEach(function (t) {
   assert.ok(jobsBlock.indexOf(t) >= 0, 'real-world job: ' + t);
@@ -117,4 +117,4 @@ assert.ok(lic.indexOf('Quaternius') >= 0 && lic.indexOf('CC-BY 3.0') >= 0 &&
 assert.ok(js.indexOf("model.position.y=0.03") < 0, 'models no longer float 0.03 above ground');
 assert.ok(js.indexOf('Math.max(w,dep)*0.62') < 0, 'oversized circle building collider removed');
 
-console.log('armyverse3d.test.js: all assertions passed (42 districts, jobs, creator, systems, Sims-reference people/pets)');
+console.log('armyverse3d.test.js: all assertions passed (49 districts, jobs, creator, systems, Sims-reference people/pets)');

@@ -30,6 +30,48 @@ var THEMES = {
     tree: '#1f6b5a', tree2: '#2b8a72', parking: '#1d2030',
     bld: ['#3b2f6b', '#5a2f7a', '#2f4a7a', '#7a2f6b', '#2f6b7a', '#4a3a8a', '#8a3a7a', '#2a2f5a'], win: '#5ff2ff', darkMin: 0.55
   },
+  causeway: {
+    label: 'Causeway over water', ground: '#8d927a', road: '#3c4047', line: '#aef2ff', sidewalk: '#b7b2a2',
+    beach: '#f0dcA8', water: '#1478b8', water2: '#3fa3cc', park: '#5f9a54', park2: '#4d8646',
+    tree: '#2f6b3a', tree2: '#3f844c', parking: '#585c63',
+    bld: ['#f2ecd8', '#d8ecf4', '#fff6da', '#c8e0d0', '#e8dcc8', '#b8d4e4', '#f7e8d8', '#d9e8dc'], win: '#fff0b8', darkMin: 0
+  },
+  fort: {
+    label: 'Historic fort', ground: '#9a8a62', road: '#4a4640', line: '#ffd98a', sidewalk: '#b8a888',
+    beach: '#cbb98f', water: '#2e6f8f', water2: '#4a93b5', park: '#6e8a58', park2: '#5c7a4a',
+    tree: '#35683c', tree2: '#457a4b', parking: '#5e5a54',
+    bld: ['#cfc3a5', '#bfae8e', '#d9cfb0', '#c2b498', '#a89878', '#bfb094', '#d0c4a6', '#b3a284'], win: '#ffd98a', darkMin: 0.05
+  },
+  mangrove: {
+    label: 'Everglades flats', ground: '#55662e', road: '#5e4f36', line: '#d8ffa8', sidewalk: '#7a7a52',
+    beach: '#8a8552', water: '#2e6b7a', water2: '#3f8a94', park: '#4c7d35', park2: '#3f7031',
+    tree: '#3f7031', tree2: '#5d8a3c', parking: '#6b5a3a',
+    bld: ['#b0a284', '#97a06b', '#c4b696', '#8a7a5e', '#a89a72', '#7d8a58', '#bfb49a', '#94865e'], win: '#ffe9a8', darkMin: 0.1
+  },
+  strip: {
+    label: 'Strip malls', ground: '#a8a08c', road: '#3a3e45', line: '#ffd9a8', sidewalk: '#c2bcae',
+    beach: '#cbb98f', water: '#2e6f8f', water2: '#4a93b5', park: '#7a9a5e', park2: '#6a8a52',
+    tree: '#3c6e3e', tree2: '#4c7f4f', parking: '#4d5157',
+    bld: ['#d8cfb8', '#c9bda6', '#e0d6c2', '#bfb49c', '#d0c2a2', '#c4b394', '#ddd2ba', '#b8a888'], win: '#ffd9a8', darkMin: 0.05
+  },
+  old_district: {
+    label: 'Retro valley grid', ground: '#2c3049', road: '#1d2030', line: '#2affc8', sidewalk: '#3a3f55',
+    beach: '#2c2f48', water: '#12203a', water2: '#1f3a66', park: '#2f5a52', park2: '#28504a',
+    tree: '#1f6b5a', tree2: '#2b8a72', parking: '#1d2030',
+    bld: ['#3a4a6e', '#4a3a5e', '#2e4a5e', '#5e4a3a', '#36486a', '#503a5e', '#2a4458', '#584636'], win: '#ffd23f', darkMin: 0.4
+  },
+  liberty: {
+    label: 'Industrial harbor', ground: '#6e6a62', road: '#33373d', line: '#ffc81a', sidewalk: '#8a8578',
+    beach: '#9a927e', water: '#24506e', water2: '#3a7194', park: '#5c7050', park2: '#4e6244',
+    tree: '#3d5f46', tree2: '#4c7156', parking: '#43474d',
+    bld: ['#8a5a48', '#74503e', '#96704f', '#6e4a3a', '#7d5a44', '#5f4234', '#a3744f', '#684838'], win: '#ffe2a0', darkMin: 0.2
+  },
+  westside: {
+    label: 'Sunlit basin', ground: '#c9b183', road: '#454a52', line: '#fff1c2', sidewalk: '#ddd2ba',
+    beach: '#e8d3a0', water: '#2f8fae', water2: '#4ab2cc', park: '#7fae62', park2: '#6d9c54',
+    tree: '#3f844c', tree2: '#4f9c5c', parking: '#5e6266',
+    bld: ['#f2e4c8', '#e8d0a8', '#d8e4ee', '#ffe8cc', '#e5cfa5', '#d5e2ea', '#f5e9d2', '#ecd9b8'], win: '#fff3c0', darkMin: 0
+  },
   /* ---- San Aurelio district looks (from the manifest) ---- */
   casco: {
     label: 'Old town', ground: '#9b8f7a', road: '#4a4640', line: '#e8d9a8', sidewalk: '#c2b59b',
@@ -159,7 +201,7 @@ var MAPS = [
     ]
   },
   {
-    id: 'neon', name: 'Neon Bay', theme: 'neon', safe: [1, 1], spray: [1, 6],
+    id: 'neon', name: 'Neon Reach', theme: 'neon', safe: [1, 1], spray: [1, 6],
     bizAt: [[4, 1], [6, 2], [3, 5], [7, 6]],
     rows: [
       'bbbbbbbb',
@@ -171,6 +213,77 @@ var MAPS = [
       'bbpkbkbb',
       'bbbbbbbb'
     ]
+  },
+  {
+    id: 'causeway', name: 'The Causeway', theme: 'causeway', safe: [1, 1], spray: [6, 2],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: [
+      'wwbbbbww',
+      'wwbkbbww',
+      'wwbbbbww',
+      'wwbppbww',
+      'wwbbbbww',
+      'wwbbkbww',
+      'wwbbbbww',
+      'wwbbbpww'
+    ]
+  },
+  {
+    id: 'fort', name: 'Fort Aurelio', theme: 'fort', safe: [1, 1], spray: [6, 5],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: [
+      'bbbbbbbb',
+      'bbpbbkbb',
+      'bbbbbbpb',
+      'bkbbbkbb',
+      'bbbbpbbb',
+      'bpbbbbkb',
+      'bbbkbbbb',
+      'bbbbbbpb'
+    ]
+  },
+  {
+    id: 'mangrove', name: 'Mangrove Flats', theme: 'mangrove', safe: [1, 1], spray: [6, 2],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: [
+      'ppbbbbpp',
+      'pbkbbpbp',
+      'ppbbppbb',
+      'bbppbkpp',
+      'pbkbbppb',
+      'ppbbppbb',
+      'pbpbbkpp',
+      'ppbbbbpp'
+    ]
+  },
+  {
+    id: 'strip', name: 'The Strip', theme: 'strip', safe: [1, 1], spray: [6, 2],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: [
+      'bbbbbbbb',
+      'bbbbbbbb',
+      'kkkkkkkk',
+      'bbbbbbbb',
+      'bbbbbbbb',
+      'kkkkkkkk',
+      'bbbbbbbb',
+      'bbbbpbbb'
+    ]
+  },
+  {
+    id: 'old_district', name: 'Old District', theme: 'old_district', safe: [1, 1], spray: [6, 2],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: ['bbbbbbbb','bbkbbpbb','bbbbbbbb','bpbbbbkb','bbbbbbbb','bbpbbkbb','bbbbbbbb','bbbkbbbb']
+  },
+  {
+    id: 'liberty', name: 'Liberty Coast', theme: 'liberty', safe: [1, 1], spray: [6, 5],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: ['bbbbbbbw','bbkbbpbw','bbbbbbbw','bpbbkbbw','bbbbbbbw','bbpbbkbw','bbbbbbbw','wbbbbbbw']
+  },
+  {
+    id: 'westside', name: 'Westside Basin', theme: 'westside', safe: [1, 1], spray: [6, 2],
+    bizAt: [[3, 1], [5, 3], [2, 5], [6, 6]],
+    rows: ['pbbbbbbp','bbkbbpbb','pbbbbbbp','bbpbbkbb','pbbbbbbp','bbkbbpbb','pbbbbbbp','bbbbbbbb']
   },
   /* ---- San Aurelio: the 12 districts from the manifest ---- */
   {

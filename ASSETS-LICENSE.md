@@ -92,3 +92,19 @@ rather than faked. The Quaternius CC0 animals are low-poly with flat
 fur colours and no fur texture (the models have no UVs); they are real
 rigged animal models with ears/tails/legs/paws and idle/walk/gallop/eat
 animation, not photoreal animals.
+
+## Photo/PBR textures — CC0 (mobile preview branch, unmerged)
+
+Real photographed PBR texture sets from **ambientCG** (https://ambientcg.com),
+all released under **CC0 1.0 Universal (public domain)**. Downloaded as
+1K-JPG sets, downscaled to 512px (Color + Roughness + NormalGL) and embedded
+in `js/textures/photo-textures.js` for offline/mobile use:
+
+- **Asphalt031** — road asphalt (color/roughness/normal)
+- **Concrete034** — sidewalk / plaza concrete
+- **Bricks086** — building facade brick (tinted per building in-engine)
+- **Grass004** — ground grass
+
+No GTA or other game assets are used; the city, buildings and layout remain
+original Armyverse work. ambientCG asset pages:
+https://ambientcg.com/view?id=Asphalt031 · ?id=Concrete034 · ?id=Bricks086 · ?id=Grass004
