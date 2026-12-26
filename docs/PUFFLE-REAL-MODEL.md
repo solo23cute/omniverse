@@ -84,7 +84,9 @@ Processing applied to Solo's originals (disclosed, geometry-faithful):
   ~1M triangles, 13–21 MB each, Draco-compressed) were Draco-decoded and
   decimated to ~90K triangles each with positions/normals/UVs averaged
   per cluster. Same treatment for white (276K → 90K) and for
-  confetti/glitter after decompression.
+  confetti/glitter after decompression. **⚠️ SUPERSEDED — this cluster
+  decimation is what broke the textures; see "Texture repair" at the
+  end of this document. The models were re-imported faithfully.**
 - sprite/confetti/glitter use `KHR_mesh_quantization` (+ meshopt
   compression on the latter two), which Godot's runtime GLTFDocument
   rejects outright; their streams were decoded and dequantized to plain
@@ -171,3 +173,99 @@ sides through the game's own loading path and checked:
 
 Smoke after the fix: exit 0, zero script errors, `SMOKE_PUFFLES
 real_model=true visitor=true pets=18/18`.
+
+## Texture repair (2026-12-25, Solo's verdict on the eye-fix captures)
+
+Solo looked at the new `puffle-purple-face` close-up and rejected it:
+the eyes were back, but the texture still looked BROKEN — a cracked,
+mosaic pattern over the whole body, and the eyes read sparkly/mangled
+at close range.
+
+**Diagnosis (proven by a 2×2 isolation render test, same viewer, same
+framing).** The white model was rendered four ways:
+
+- Faithful geometry + original textures → **clean**: smooth fur, big
+  glossy eyes with highlights, purple nose, little mouth. No cracks.
+- The shipped processed model → **cracked everywhere**, eyes mangled.
+- Faithful geometry + the shipped 1024px textures → **clean,
+  indistinguishable from the original** — the texture downscale and
+  the JPEG conversion were NOT the problem.
+- Processed geometry + original 2048px textures → **cracked,
+  identical breakage** — the damage is in the GEOMETRY step.
+
+The first import's density pass (see "How the models ship") reduced
+the scanned models by clustering vertices on position alone and
+averaging. These source models are patchwork atlases — thousands of
+small UV islands (the photogrammetry scans are 8,000–59,000 separate
+shards). Welding/averaging across island seams makes neighbouring
+triangles sample across the atlas, which is exactly the cracked,
+crazy-paving look Solo saw, and it shredded the painted eyes. The same
+damage was present, to varying degrees, in every decimated model:
+white, the seven scans, confetti, glitter. (Sprite was also affected
+differently: its source textures are WebP, which Godot's runtime
+GLTFDocument cannot decode at all.)
+
+**The repair — pipeline fix, no repainting.** All 11 affected models
+were re-imported from the untouched Puffle Rush originals:
+
+- Lossless decode of every source stream: Draco (via DracoPy),
+  meshopt, and KHR_mesh_quantization dequantization — including the
+  interleaved attribute buffers in sprite/confetti/glitter, where
+  honouring each bufferView's byteStride is essential (ignoring it
+  explodes the geometry into shards).
+- Reduction with an **attribute-aware simplifier**
+  (meshoptimizer `simplifyWithAttributes`, UV weight 8, normal
+  weight 1) that prices UV error into every collapse, so UV islands
+  survive instead of being welded. Triangle counts: white 276K→85K,
+  scans ~1M→50–80K, confetti/glitter ~270–297K→74–87K. The two
+  shard-heavy scans have a hard floor (crystal_creature 55.6K,
+  galaxy_ram 106K triangles) — below that the simplifier can only
+  delete whole shards.
+- Textures re-encoded from the ORIGINALS at working resolution:
+  scans 4096→2048 (galaxy_ram 1280, its geometry dominates its file),
+  white/confetti/glitter at 1024–2048, sprite's WebP decoded
+  losslessly to PNG at full 2048. Godot material/filtering was
+  checked and needed no change — with correct UVs the stock material
+  renders the faces exactly as the source does.
+- Nothing was repainted, redrawn, or faked. The eyes in game are the
+  models' own painted eyes, sampled at the coordinates the models
+  themselves specify.
+
+**Shipping size.** The GitHub push path refuses requests above
+~5 MB, so each `.glb.b64` must stay ≲4.5 MB of text. Nine models fit
+as single files as before. crystal_creature (6.4 MB of base64) and
+galaxy_ram (11.2 MB) cannot — their shard structure sets a geometry
+floor no honest reduction can cross — so they ship as concatenated
+base64 parts (`<key>.glb.b64.part0`, `.part1`, …) which
+`puffle.gd:_state_for` joins before decoding. Same bytes, split for
+transport only. (The push path cannot delete files, so the two old
+single `.glb.b64` files for these models still exist in the branch;
+the loader checks for parts FIRST, so the stale files are shadowed
+and never read.)
+
+**Audit — the new standard.** Every re-imported model was rendered in
+a neutral viewer at face framing, side by side with a faithful render
+of its untouched source (full geometry + the same shipped textures):
+
+- Match the source (10): white, blue_puffle, crystal_creature,
+  donut_sphere, fluffy_creature, penguin, cute_penguin, confetti,
+  glitter, sprite — faces clean, eyes exactly as painted, no crackle.
+- galaxy_ram: face, eyes and galaxy texture match; the fur silhouette
+  is a touch softer than the full-geometry source at extreme
+  close-up (its 106K-triangle floor). In game, at pet distance, it
+  reads the same. Stated plainly: this is the one place the shipped
+  model is not pixel-identical to the source, and the reason is the
+  model's own shard structure, not the textures.
+- Untouched and verified clean (6): puffle (render byte-identical to
+  its source render), puffle2, puffle_copy, puffle_new, bunny,
+  pink_fluffy — these were never decimated (or carry no texture), so
+  they needed no repair.
+
+**Evidence for Solo.** `puffle-purple-source-vs-game.png` puts the
+untouched source model and the repaired Armyverse import side by side
+at the same tight face framing — they match. `puffle-purple-face.png`,
+`puffle-closeup`, `puffle-with-ciro` and `puffle-lineup` were re-shot
+in game with the repaired models.
+
+Smoke after the repair: exit 0, zero script errors, `SMOKE_PUFFLES
+real_model=true visitor=true pets=18/18`, all other stages green.
