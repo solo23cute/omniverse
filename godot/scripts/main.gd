@@ -1044,6 +1044,9 @@ func _run_smoke() -> void:
 		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
 		" deer_coat=", sc_deer != null and sc_deer.has_meta("coat_detail"),
 		" twins_feet_y=", snappedf(sc_ciro.global_position.y, 0.01) if sc_ciro else -1.0)
+	# ---- character pass: both twins carry the skin system ----
+	print("SMOKE_CHARACTER ciro_humanized=", sc_ciro != null and sc_ciro.has_meta("humanized"),
+		" rio_humanized=", sc_rio != null and sc_rio.has_meta("humanized"))
 	# ---- building pass: the showcase districts got the facade treatment ----
 	print("SMOKE_BUILDING detailed=", ctx.detailed_buildings,
 		" frames=", ctx.win_frame_xf.size(), " sills=", ctx.win_sill_xf.size(),
@@ -1129,6 +1132,8 @@ func _run_capture() -> void:
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
+	if "--character-only" in OS.get_cmdline_user_args():
+		await _capture_character(out_dir)
 	if "--building-only" in OS.get_cmdline_user_args():
 		await _capture_building(out_dir)
 		print("CAPTURE_DONE")
@@ -1280,6 +1285,10 @@ func _capture_realism(out_dir: String) -> void:
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
 
+## Character pass captures: the twins again, from EXACTLY the realism
+## pass's R3/R4/R5 camera setups, so Solo can compare before/after
+## directly. Saved under the review names (no size suffix).
+func _capture_character(out_dir: String) -> void:
 ## Building pass captures: the grain fix + facade treatment, shot from
 ## the SAME angles as earlier passes so Solo can compare directly —
 ## B1 is the realism pass's El-street camera, B5 is the detail pass's
@@ -1291,6 +1300,22 @@ func _capture_building(out_dir: String) -> void:
 	GameState.in_subway = false
 	transit.el_train.debug_goto_station(0)
 	player.visible = false
+	_set_showcase_labels(false)
+	# Ciro close first (same setup as realism R4), then Rio (R5), then
+	# the twins (R3) — close-ups are the point of this pass.
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	_set_showcase_labels(true)
+	player.visible = true
+
+func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, path: String) -> void:
+	var d: Dictionary = GameState.district_by_id[district_id]
+	var c := Vector3(float(d["x"]), 0, float(d["z"]))
+	player.global_position = c + player_off
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, c + cam_pos, c + look, path)
 	# B1 — Liberty street under the El, realism R2's exact camera
 	await _shot_at("liberty", Vector3(-38.0, 0.2, 6.0), Vector3(-47.5, 1.9, 7.5), Vector3(-30.5, 3.4, -8.0), out_dir, "building-street")
 	# B2 — close on a tenement facade: brick at world scale, framed
