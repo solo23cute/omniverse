@@ -1244,6 +1244,126 @@
    "name": "In-game media — TV, cinemas & the clubs' stages",
    "priority": "P3",
    "status": "planned"
+  },
+  {
+   "armyverse": "The twins' real progression system: neither twin lacks POWER — both lack CONTROL, and control is what the player levels. Each twin climbs a ladder of control stages; a stage never makes his element stronger, only more obedient, and each stage unlocks attack modes (twin_attack_modes) whose skills can only be learned inside them. CIRO'S LADDER is a sword being drawn (Vela): Stage 0 Sheathed (flame sleeps, undertaker's life) → Stage 1 Stirred (flame wakes uninvited in danger or grief — wisps he cannot aim) → Stage 2 Half-Drawn (deliberate partial draw, controlled bursts, live flare risk) → Stage 3 Fully Drawn (flame on command, full modes) → Stage 4 Mastered, the Steady Hand (flame obeys thought not temper; mastery is measured by how completely he can NOT burn). RIO'S LADDER is a seal breaking, and it FORKS (Solo's arc): Stage 0 Dormant (he does not know what he is) → Stage 1 Cracking (the seal leaks; recreating the one specific situation that first woke his ice is what stirs it again — frost accidents, involuntary) → Stage 2 THE FORK: (a) the FORCED BREAK — Rio shatters the seal himself to take the power now, chasing strength over his brother; strong, wild, imprecise, frost creeping on his own body; or (b) the LEARNED THAW — the seal loosened a crack at a time with help, each crack understood; weaker at first, precise from day one, and still growing in control after the forced path hits its ceiling → Stage 3 Mastered, Still Water (ice exactly where he points it and nowhere else; from the forced path he must first rebuild by hand the control he smashed — his redemption work). Overreach is mechanical throughout: push a half-controlled power and it acts on its own (Ciro flares, Rio leaks onto friends and loot); mastery empties the meter. HARD RULE (Solo): Rio's ice at any stage can never surpass Ciro's blue flame — you can't break a blue flame; ice wins by control, never by burn. Full design: docs/ATTACK-MODES.md Part 1. Cross-links: twin_attack_modes, blue_flame_heir_origin, twin_brother, twin_bond_pets.",
+   "from": "Solo",
+   "id": "power_control_progression",
+   "name": "Power control progression — control is the level, not power",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The framework that turns the twins' powers into playable stances. ONE MODE AT A TIME: a mode is how a twin is holding his power right now; switching is free out of combat and takes a vulnerable beat in combat (mastery shortens it to a thought). MODES GATE POWER SKILLS ONLY — driving, shooting, fists, jobs, school skills and the whole human game stay available in every mode; a sealed mode is a choice, not a nerf. SHARED VS EXCLUSIVE: most skills live inside one mode (they are ways of holding the power); a few CARRY SKILLS earned at mastery (Ciro's Gentle Bank, Rio's Thaw) cross modes because the lesson has become part of the man. WANTED/HEAT INTERPLAY (gta_wanted_heat_system): power is a signature — blue fire is a unique Criminal Profile marker and feeds demon_incidents_thread; frost in a heatwave is nearly as loud; the quiet modes (Candlekeeper, Coldhand) commit ordinary crimes with NO demon signature, so the system constantly prices power against identifiability; Whiteout inverts it (descriptions wiped, incidents spiked). NPCs and demon friends are UNAFFECTED: modes are twin-only, born of two sealed powers; demon friends have fixed natures and take no modes or stages. BROTHER INTERPLAY: Ciro's Smother eats lesser fire but not ice; Rio's ice can slow a fire's spread but never quench blue flame; together (lead-switching beats) the twins share one trick that belongs to neither list — a steam burst, flame meeting ice at a point both choose — and on the Forced Break path Rio cannot hold his half of it. Ten modes total: five per twin (ciro_mode_*, rio_mode_*). Full design: docs/ATTACK-MODES.md Part 2. Cross-links: power_control_progression, gta_wanted_heat_system, demon_incidents_thread.",
+   "from": "Solo",
+   "id": "twin_attack_modes",
+   "name": "Attack modes — the twins' stance system",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Ciro's Stage 0 mode, always available: Vela sheathed and sleeping, the undertaker's working stance — quiet, precise, invisible; the mode of the double life. SKILLS: Wick Sense (sense recent death, demon traces, disturbed ground — the sleeping flame still smells); Steady Hands (the funeral-home calm: accuracy and nerve, fear and provocation slide off); Grave Muffle (near-silent movement — the world expects an undertaker to be unobtrusive); Last Rites (quiet non-lethal finishing takedown — no body, no fire, no killing heat); Candle's Patience (hold still and build focus, the longer the patience the stronger the next action). STRENGTHS: stealth, zero demon signature, no overreach, works anywhere. WEAKNESSES: no flame at all — against real demons he is a man with a sheathed sword and good manners. Full design: docs/ATTACK-MODES.md §3.1. Cross-links: power_control_progression, twin_attack_modes, blue_flame_heir_origin, ciro_pet_brasa.",
+   "from": "Solo",
+   "id": "ciro_mode_candlekeeper",
+   "name": "Ciro mode — Candlekeeper (sheathed)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Ciro's Stage 2 mode: Vela drawn partway, blue flame licking the exposed edge — the learning mode, real power with young control. SKILLS: Ember Arc (short flame wave off the blade's edge, the first skill he ever aims); Blue Brand (leave a small smouldering flame-mark on a target or what they touched — it tracks, and later modes can spend it); Wick Dash (a short flame-step burst of speed along the ground); Blue Smoke Veil (burn low to fill a space with blue-tinged smoke cover); Banked Heat (hold flame in the blade and spend it all in the next strike). STRENGTHS: balanced, the bridge between the man and the fire. WEAKNESSES: overreach is live — long fights push the half-drawn blade toward a full draw he didn't choose. Full design: docs/ATTACK-MODES.md §3.2. Cross-links: power_control_progression, ciro_mode_pyrebrand, ciro_pet_brasa.",
+   "from": "Solo",
+   "id": "ciro_mode_emberdraw",
+   "name": "Ciro mode — Emberdraw (half-drawn)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Ciro's Stage 3 signature mode: Vela all the way out, blue flame at full song — the demon-slayer, the mode the incidents thread is named for. SKILLS: Pyrebrand Combo (extended flame-sword chains, blue afterimages that keep burning a breath after the cut); Cinderfall (leaping downward strike landing in a ring of blue fire — his area answer); Flame Ward (a standing wall of blue fire; lesser demons will not cross it at all); Ashen Step (step through his own flame to a Blue Brand mark — Emberdraw lays the marks, Pyrebrand spends them; modes are built to be switched between); Second Sunrise (signature radial burst of blue flame visible across a district — everyone knows, and that's the cost). STRENGTHS: highest damage in Ciro's kit, the anti-demon mode. WEAKNESSES: total visibility — maximum wanted-description value (gta_wanted_heat_system), heavy stamina burn, unusable anywhere subtlety matters. Full design: docs/ATTACK-MODES.md §3.3. Cross-links: power_control_progression, demon_incidents_thread, ciro_mode_emberdraw.",
+   "from": "Solo",
+   "id": "ciro_mode_pyrebrand",
+   "name": "Ciro mode — Pyrebrand (fully drawn)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Ciro's second Stage 3 mode: flame not as a weapon but as a place — veils, walls, lines on the ground; the undertaker standing between the living and the fire. SKILLS: Veil of Cinders (personal shield of slow-drifting embers that catch incoming harm); Hearth Line (a held line of blue flame on the ground that warns and burns what crosses uninvited — Brasa can anchor it, ciro_pet_brasa); Ashfall Field (drifting ash that slows an area and makes the invisible visible — footprints, shapes, the unseen); Kindred Warmth (turn the flame outward as shelter — shield and steady allies; the skill of a man whose good ending is a family he protects); Smother (blue flame eats lesser fire — extinguish fires, smother explosions; does nothing to Rio's ice, per the brother-interplay rule). STRENGTHS: defence, crowd control, protecting others, battlefield shaping. WEAKNESSES: low single-target burst — a wall does not chase. Full design: docs/ATTACK-MODES.md §3.4. Cross-links: power_control_progression, twin_attack_modes.",
+   "from": "Solo",
+   "id": "ciro_mode_cinderveil",
+   "name": "Ciro mode — Cinderveil (flame as a place)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Ciro's Stage 4 mastered form, named for the last light the dying see and the candle on the undertaker's table: quiet, total, almost never raised — Lastlight is mostly the absence of everything that made the earlier modes costly. SKILLS: Lastlight Strike (one perfectly controlled cut — flame exactly where he wills it and nowhere else, no spread, no scorch beyond the blade's line); Candle in the Storm (nothing can force his flame out of his control — immune to provocation, flare triggers and wild-power interference; the direct answer to a brother's forced break, and he knows it); Gentle Bank (CARRY SKILL — return to zero flame instantly from any mode: no lingering burn, no smoke, no evidence); Undertaker's Promise (once per fight, bring a downed ally back to their feet — the mode's heart is the choice not to abandon anyone, Rio first of all); Blue Requiem (the full-stop: a massive, perfectly precise area finish that ends a fight outright — rare, and the world notices: incidents thread, story flags). STRENGTHS: everything Ciro does without the costs. WEAKNESSES: none mechanical — gated by the story of becoming the man who doesn't need it. Full design: docs/ATTACK-MODES.md §3.5. Cross-links: power_control_progression, demon_incidents_thread.",
+   "from": "Solo",
+   "id": "ciro_mode_lastlight",
+   "name": "Ciro mode — Lastlight (mastered)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Rio's Stage 0 mode: the human criminal, no ice he can name — a man whose hands never shake, whose presence cools a room, whose luck with locks in winter is a running joke among people who don't know it's not a joke. SKILLS: Cold Read (read a room, a mark, a lie — flags who is afraid and of what); Steady Nerves (lockpicking, grip, aim — hands that never tremble, even before he knows why); Slippery (escape holds, shed pursuers, talk his way out — hard to hold in every sense); Chilling Presence (lean on a room until conversations cool — the circle who KNOW Rio recognise this for what it is; Rio thinks he's just intimidating); Frost Accident (the seal leaking: a worried lock freezes and snaps, a drink frosts in his hand mid-argument — involuntary, unusable on purpose, and evidence if anyone thinks to look). STRENGTHS: the full criminal toolkit with no demon signature. WEAKNESSES: no real power, and the one power-flavoured skill fires when IT wants. Full design: docs/ATTACK-MODES.md §4.1. Cross-links: power_control_progression, twin_brother, rio_pet_neve.",
+   "from": "Solo",
+   "id": "rio_mode_coldhand",
+   "name": "Rio mode — Coldhand (dormant)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Rio's Stage 1 mode: the seal leaking under stress — ice that arrives like a panic response, unaimed and unchosen, strongest exactly when Rio is frightened, hurt or cornered; a man being ambushed by his own nature. SKILLS: Frostbite Touch (melee contact freezes what he grabs, spreading further than he meant, every time); Panic Glaze (hurt or overwhelmed, the ground around him sheets with ice — hazard to pursuers, allies and Rio alike); Numb (he stops feeling pain and fights through damage that should stop him — and stops receiving the warnings; he can bleed out politely); Cold Snap (involuntary radial freeze burst at peak stress — ends the moment, starts the questions); Brittle Grip (what he seizes in a panic freezes through and shatters — doors, weapons, evidence, occasionally the thing he was trying to save). STRENGTHS: raw, surprising, genuinely powerful bursts. WEAKNESSES: involuntary triggers, friendly fire, and frost in summer is a signed confession (demon_incidents_thread). Full design: docs/ATTACK-MODES.md §4.2. Cross-links: power_control_progression, rio_pet_neve.",
+   "from": "Solo",
+   "id": "rio_mode_frostbite",
+   "name": "Rio mode — Frostbite (cracking)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Rio's Stage 2 mode on the FORCED BREAK path only — mutually exclusive with Gravefrost per playthrough, because the mode IS the choice. The seal smashed open by Rio's own hands to take the power now and chase his brother: all the power, none of the understanding; terrifying the way a burst dam is terrifying, and Rio's body pays the pressure. SKILLS: Shatterborn Rush (ice-armoured charge that freezes and breaks what it meets; the armour is crude because the control is); Glacier Break (huge area freeze-and-shatter, the ground itself coming up in ice — no aim worth the name, a district notices); Howling Field (a standing storm of ice shards that chews everything inside it, Rio included if he lingers); Frostbite Armour (thick, fast, ugly ice plating — strong defence that slows him, cracks audibly, and leaves his skin frost-bitten underneath: the mode named for what it does to HIM); Break the World (desperation move — freeze everything in a wide radius once, at a price: frost creeps visibly over his own body and the story remembers he reached for it; the world-takeover fork in a single skill). STRENGTHS: the highest raw ice output Rio ever has. WEAKNESSES: unstable, imprecise, self-harming, maximum evidence — and the hard ceiling: it STILL cannot break blue flame; Ciro's fire melts through Shatterborn's best work, and that failure is a designed story beat, not a balance bug. Neve will not come near him while it is active (rio_pet_neve). Full design: docs/ATTACK-MODES.md §4.3. Cross-links: power_control_progression, twin_brother, rio_mode_gravefrost.",
+   "from": "Solo",
+   "id": "rio_mode_shatterborn",
+   "name": "Rio mode — Shatterborn (the forced break)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Rio's Stage 2 mode on the LEARNED THAW path only — mutually exclusive with Shatterborn per playthrough. The seal loosened a crack at a time, each crack understood: frost that lies exactly where it is put — quiet, precise, chosen. Named for the family trade and for control as a form of care. SKILLS: Gravefrost Needles (surgical ice shards — a lock frozen from inside, a weapon frozen to a hand, a wound frozen shut; lethal or merciful at his discretion); Stillstep (move over his own hair-thin ice in complete silence — no sound, no prints, no trace; Neve pairs with it, rio_pet_neve); Cold Preservation (freeze a thing exactly as it is and hold it — a bleeding wound, a burning fuse, a crime scene, a door against a crowd: the undertaker's brother, preserving instead of burying); Glass Calm (perfect stillness as a skill — focus and precision climb the longer he holds; his growth made mechanical, the mirror of Candle's Patience); Thaw (un-freeze his own ice WITHOUT damage — undo a freeze cleanly, warm a room back, let a held thing go; becomes a CARRY SKILL at mastery; the smallest skill on either list and the whole point of the path: control is the power to reverse). STRENGTHS: precision, stealth, reversibility, near-zero evidence. WEAKNESSES: deliberately lower raw output than Shatterborn — Rio traded force for aim, and the mode asks patience of the player exactly as the path asked it of him. Full design: docs/ATTACK-MODES.md §4.4. Cross-links: power_control_progression, rio_mode_shatterborn, rio_pet_neve.",
+   "from": "Solo",
+   "id": "rio_mode_gravefrost",
+   "name": "Rio mode — Gravefrost (the learned thaw)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Rio's Stage 3 mastered form, reachable from either fork — the skills are the same, the man using them is the difference, and NPCs who knew the old Rio say so. From the Learned Thaw, Whiteout is serenity; from the Forced Break, it is what remains after he rebuilt his seal by hand and learned to hold the storm instead of being it. SKILLS: Whiteout (the signature — a local blizzard with Rio untouched at its heart: inside it enemies lose sight, sound and tracking; afterwards nobody can describe anyone — wanted descriptions wiped — while the incidents thread lights up about impossible weather); Winter's Ledger (mark targets with frost he can later shatter OR thaw at will, at range — control kept like accounts: every debt callable, every debt forgivable); Permafrost Prison (encase a target completely — a capture, not a kill, unless he chooses otherwise: mercy as a mastered skill); Deep Cold (freeze machines, vehicles and locks solid in seconds — the criminal toolkit perfected by the power he once feared); First Snow (the peaceful signature — a gentle deliberate snowfall over a small area, out of combat entirely: beauty as proof of control; on the good fork, the skill he shows his kids). STRENGTHS: total area control, unmatched escape, non-lethal mastery. WEAKNESSES: the blue-flame rule still binds — Whiteout hides Rio from anything except his brother's fire, which burns through weather itself; and a private blizzard is never unnoticed. Full design: docs/ATTACK-MODES.md §4.5. Cross-links: power_control_progression, gta_wanted_heat_system, demon_incidents_thread.",
+   "from": "Solo",
+   "id": "rio_mode_whiteout",
+   "name": "Rio mode — Whiteout (mastered)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Solo's addition (2026-12-25): each twin gets his OWN special pet that helps him with his powers. Bond pets are NOT part of the general pet system (the 22 animal species, puffle pets and wild_taming): those are wide and collectible — found, tamed, kept, swapped. Bond pets are the opposite in every way. UNIQUE: exactly two exist in the world — Brasa (ciro_pet_brasa) and Neve (rio_pet_neve) — they cannot be bought, bred, traded, tamed in the wild or collected; they ARRIVE, bound to their twin, as story beats. BOUND TO THE POWER, NOT THE SPECIES: each is tied to its twin's element and seal — it senses the power stirring, reacts to the control stages, and grows when the twin's CONTROL grows (its progression is the control ladder, power_control_progression, not pet XP). CHARACTERS: they have behaviour instead of dialogue — where they will and won't go, whom they trust; on Rio's forced path, Neve's refusal to approach IS the path indicator. THEY CANNOT DIE: in danger a bond pet withdraws — into ember or frost — and returns when safe; they can be hurt, scared and lost for a while (story stakes), never permanently killed. WHAT THEY DO: steady control (slow overreach, absorb or bleed off one loss-of-control per fight at mastery), extend skills (carry flame or frost beyond the twin's reach), and sense what the twin cannot (demon traces, a seal about to leak). THE RULE HOLDS THROUGH THEM: a bond pet's help is control, warning and reach — never ceiling; nothing Neve does lets Rio's ice surpass blue flame. Full design: docs/ATTACK-MODES.md Part 5. Cross-links: power_control_progression, twin_attack_modes, wild_taming.",
+   "from": "Solo",
+   "id": "twin_bond_pets",
+   "name": "Bond pets — one special pet per twin, bound to the power",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Ciro's bond pet (twin_bond_pets): a small hound-shaped creature of living ember and soft ash, long-eared, with a candle-flame tail — found as a spark-pup in the funeral home's hearth the winter Ciro's power first stirred, unexplained beyond what demonkind says: the flame keeps a dog. ORIGINAL Armyverse creature. HOW SHE HELPS: (1) A CONTROL GAUGE YOU CAN SEE — her tail-flame IS Ciro's control state: low steady blue when calm, guttering under strain, flaring wild as overreach nears; the grounding technique predates any teacher — watch the tail, breathe, hold — and in play her presence slows overreach build in Emberdraw and Pyrebrand. (2) SKILL ASSISTS — she carries a mouthful of flame to a marked target (extending Blue Brand's reach), sits as the anchor of a Hearth Line (ciro_mode_cinderveil), and her own ember-sense doubles Wick Sense's range when they work a room together. (3) HOW SHE GROWS — spark-pup (orange, smoky, hiccups embers) at Sheathed → coat ash-grey, flame bluing at the edges as Ciro climbs → at the Steady Hand her whole tail burns steady blue and she can BANK A SPARE FLAME: once per fight she absorbs a flare that would have taken his control, or re-lights a mode he was forced out of. Full design: docs/ATTACK-MODES.md §5.1. Cross-links: twin_bond_pets, power_control_progression, ciro_mode_candlekeeper, ciro_mode_emberdraw.",
+   "from": "Solo",
+   "id": "ciro_pet_brasa",
+   "name": "Brasa, the Wickhound — Ciro's ember pet",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Rio's bond pet (twin_bond_pets): a small, silent hare of pale frost-fur with long ears tipped in living ice crystal — she came to Rio BEFORE the cracking (she knew; hares like her always know), slipping into his life so quietly that for years he half believed she was a stray someone else was feeding. ORIGINAL Armyverse creature. HOW SHE HELPS: (1) SHE SENSES THE SEAL — her ear-crystals frost and chime faintly, like glass in cold water, when Rio's power stirs: an early-warning system that gives the player a beat of notice before Frost Accidents and Cold Snaps fire — and the reason some of the circle who watch Rio started watching the hare. (2) SHE STEADIES THE THAW — on the Learned Thaw path she is Rio's grounding: she BLEEDS OFF A MISFIRE, drawing a leaking freeze into her own crystal ears to hold it safely, extending his control in Frostbite and Gravefrost. On the FORCED BREAK path she WILL NOT COME NEAR HIM while Shatterborn is active — no assists, no warnings: the pet's refusal is a mechanic and the story's clearest signal of what that path costs; she returns when he thaws something — anything — on purpose. (3) SKILL ASSISTS — she pairs with Stillstep (two sets of no footprints), slips under doors and through grates to scout, and carries a thread of frost to extend Cold Preservation to what Rio cannot touch. (4) HOW SHE GROWS — her ear-crystals mirror his road: jagged on the forced path, smooth clear ice on the learned one; at Still Water she can HOLD A SPARE THAW: once per fight she undoes one of Rio's freezes for him, including one he didn't mean. THE RULE HOLDS THROUGH HER: her help is control, warning and reach — never ceiling; her oldest instinct is to go very still when Ciro's flame is drawn. Full design: docs/ATTACK-MODES.md §5.2. Cross-links: twin_bond_pets, power_control_progression, rio_mode_frostbite, rio_mode_gravefrost, rio_mode_shatterborn.",
+   "from": "Solo",
+   "id": "rio_pet_neve",
+   "name": "Neve, the Glazehare — Rio's frost pet",
+   "priority": "P2",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
