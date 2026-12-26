@@ -120,3 +120,54 @@ the idle life (breathing bob, hops, look-around), the name label and
 
 Supersedes PR #42 (the rejected code-built puffle), which is left
 untouched. Do not merge without Solo's screenshot verdict.
+
+## Eye fix (2026-12-25, Solo's verdict on the captures above)
+
+Solo: one of the models has no eyes — "the purple one has eyes in its
+skin, but they don't have them" — pinpointed as **the one with the ears
+and the swirl in the front**. That is the `white` model (the Puffle Rush
+visitor, and the base of the Violet / Mint / Pink variants): its own
+texture is lavender-purple, and it is the same model in both of Solo's
+descriptions.
+
+**Cause.** The white source (`white_mesh2.glb`) is KHR_mesh_quantization
+data. The conversion stored its TEXCOORD_0 values as raw quantized
+integers in float attributes — 208…65455 instead of 0…1 — so the GPU
+sampled the atlas at effectively scrambled coordinates. The broad
+purple fur still read as purple fur, but every fine painted feature —
+above all the big shiny eyes painted in its skin — was destroyed. Its
+POSITION values were stored on the same integer scale (harmless: the
+fit-to-ground step rescales uniformly, so the shape always looked
+right). The processed texture itself was verified intact — the eyes
+were in the file the whole time; only the UVs were wrong.
+
+**Fix.** Data-only repair of `white.glb.b64`: TEXCOORD_0 and POSITION
+divided by 65535 (the exact inverse of the quantization scale), with
+accessor min/max recomputed. No geometry, texture, or code changes;
+the tint system is untouched (dark eyes stay dark through the Violet /
+Mint / Pink tints). Verified by re-render: both eyes, highlights and
+all, sit exactly on the model's moulded eye bumps, and a new capture
+(P4, `puffle-purple-face`) frames the restored face.
+
+**All-models eye audit.** Every one of the 17 models (+ the 3 tint
+variants, which share the white model's fix) was re-rendered from four
+sides through the game's own loading path and checked:
+
+- Eyes present and showing (12): puffle, puffle2, puffle_copy,
+  blue_puffle, crystal_creature, fluffy_creature (small eyes deep in
+  the fluff, as in its source), galaxy_ram, penguin, cute_penguin,
+  sprite, confetti, glitter.
+- Eyes restored by this fix (1 model, 4 on-screen puffles): white —
+  the visitor + Violet / Mint / Pink variants.
+- No eyes exist in the source GLB to restore (4): bunny, pink_fluffy
+  and puffle_new ship in Puffle Rush as untextured models (their game
+  colours them with its palette system and draws their eyes in code),
+  and donut_sphere is a faceless sprinkle ball in its file — it is the
+  one pet Puffle Rush flags `gameEyes`, i.e. its eyes are drawn by
+  that game's code, not stored in the model. Nothing was lost for
+  these four in conversion; giving them eyes would mean porting
+  Puffle Rush's code-drawn eye system, which is a separate decision
+  for Solo — no eyes were bolted on here.
+
+Smoke after the fix: exit 0, zero script errors, `SMOKE_PUFFLES
+real_model=true visitor=true pets=18/18`.

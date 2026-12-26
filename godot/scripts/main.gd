@@ -1294,6 +1294,9 @@ func _capture_puffle_model(out_dir: String) -> void:
 	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
 	# P3 — the pet lineup along the platform, seen from its east end
 	await _shot_at("liberty", Vector3(-38.0, 8.3, -4.15), Vector3(-31.5, 8.75, -3.1), Vector3(-44.0, 8.10, -4.3), out_dir, "puffle-lineup")
+	# P4 — tight face shot of the purple (white-model) visitor, the
+	# ears-and-swirl puffle whose painted eyes the eye-fix pass restored
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.5, 8.24, -4.52), Vector3(-48.5, 8.13, -5.4), out_dir, "puffle-purple-face")
 	_set_showcase_labels(true)
 	player.visible = true
 
