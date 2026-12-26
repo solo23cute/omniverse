@@ -25,13 +25,10 @@ extends Node3D
 ## Everything is procedural (code only); no new binaries.
 
 var _t := 0.0
-var _base_y := 0.0
 var _hop_at := 5.0
 var _hop_t := -1.0
-var _blink_at := 2.6
-var _blink_t := -1.0
-var _eyes: Array = []
 var _body: Node3D
+var _held := false
 var _rng := RandomNumberGenerator.new()
 
 ## body_col is the type's fluff colour; tuft_col its contrasting tuft /
@@ -48,7 +45,6 @@ static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78
 
 func _build_body(body_col: Color, tuft_col: Color) -> void:
 	_rng.randomize()
-	_base_y = position.y
 	_body = Node3D.new()
 	add_child(_body)
 	# ---- coat: fine grain only — detail without the fuzz-ball silhouette
@@ -126,25 +122,23 @@ func _eye_mat(c: Color, rough: float) -> StandardMaterial3D:
 	m.clearcoat_roughness = 0.25
 	return m
 
-func _ball(parent: Node, r: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = r
-	sm.height = r * 2.0
-	sm.radial_segments = 20
-	sm.rings = 14
-	mi.mesh = sm
-	mi.position = pos
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+## Captures hold the puffle still, facing front.
+func hold_still() -> void:
+	_held = true
+	if _body != null:
+		_body.position.y = 0.0
+		_body.rotation.y = 0.0
+		_body.scale.y = 1.0
 
-## Idle life: breathing bob, a blink every few seconds, a happy hop now
-## and then, and a slow look around — a creature, not a statue.
+## Idle life: breathing bob, a happy hop now and then, and a slow look
+## around — a creature, not a statue. (The old code puffle blinked by
+## scaling built eye nodes; the real models carry their eyes in their
+## atlas, so the blink went with the code body. The life that remains is
+## the same motion the code puffle had.)
 func _process(delta: float) -> void:
-	_t += delta
-	if _body == null:
+	if _held or _body == null:
 		return
+	_t += delta
 	var hop := 0.0
 	if _hop_t >= 0.0:
 		_hop_t += delta
@@ -159,16 +153,3 @@ func _process(delta: float) -> void:
 	_body.position.y = hop + sin(_t * 2.1) * 0.006
 	_body.scale.y = 1.0 + sin(_t * 2.1) * 0.012
 	_body.rotation.y = sin(_t * 0.35) * 0.22
-	if _blink_t >= 0.0:
-		_blink_t += delta
-		var b := _blink_t / 0.16
-		if b >= 1.0:
-			_blink_t = -1.0
-			_blink_at = _t + _rng.randf_range(2.2, 4.5)
-			for e in _eyes:
-				(e as Node3D).scale.y = 1.0
-		else:
-			for e in _eyes:
-				(e as Node3D).scale.y = 1.0 - sin(b * PI) * 0.88
-	elif _t >= _blink_at:
-		_blink_t = 0.0
