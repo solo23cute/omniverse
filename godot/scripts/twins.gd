@@ -1,26 +1,52 @@
 class_name ArmyTwins
-## The Ferreira twins — Armyverse's main characters (docs/MAIN-CHARACTER.md),
-## built for the realism pass as the showcase pair for the game's people.
+## The Ferreira twins — Armyverse's main characters (docs/MAIN-CHARACTER.md).
 ##
-## Both brothers are the SAME MakeHuman man (CC0 — see ASSETS-LICENSE.md):
-## identical faces, identical build, exactly as the design demands. They
-## differ only by the tells Solo specified:
-##   CIRO — longer hair with BLUE STREAKS (his demon side, worn openly),
-##          near-black undertaker suit, and Vela, the Candle Sword, carried
-##          sealed in its scabbard on his back.
-##   RIO  — GLASSES, short hair with no streaks, slate-blue suit. (His own
-##          demon nature is sealed away — even from him.)
-## Everything beyond the base model is procedural and built in code here:
-## the streaks are painted onto a copy of the hair texture, the long hair
-## is panelled geometry on the Head bone, the glasses and the sword are
-## modelled from primitives on the Head / Spine2 bones — so the twins need
-## no new binary assets, per the repo's no-committed-binaries rule.
+## REAL-PEOPLE PROOF (docs/REAL-PEOPLE-PROOF.md): the code-built MakeHuman
+## twins are replaced by a real, artist-made 3D human model — Grab3D's
+## "Man in T-Shirt and Jeans", CC0 1.0, downloaded free with no account
+## (see ASSETS-LICENSE.md). Both brothers are the SAME model, identical
+## face and build, exactly as the design demands. They differ only by the
+## tells Solo specified:
+##   CIRO — longer hair with BLUE STREAKS (his demon side, worn openly):
+##          a hair shell derived from the model's own hair geometry,
+##          stretched down at the back and sides, with the streaks baked
+##          into its texture (assets/models/ciro-hair.glb, CC0 derivative);
+##          and Vela, the Candle Sword, carried sealed on his back.
+##   RIO  — GLASSES, the model's own short hair, no streaks. (His demon
+##          nature is sealed away — even from him.)
+## The model's only clips are walk and run, so the showcase holds the
+## most natural standing frame of the walk cycle (t = 0.25 s, picked by
+## scanning the skeleton for the passing pose with feet closest and arms
+## most relaxed). The glasses, hair shell and Vela are parented under
+## small "gear" nodes whose transforms are the head / spine pose deltas
+## at that exact frame (computed from the model's own animation data),
+## so every accessory sits exactly where the posed body puts it.
+##
+## V2 (Solo, 2026-12-25): the twins load derived bodies
+## (assets/models/twins-ciro.glb / twins-rio.glb, built by
+## make_twins_body.py from the same CC0 model) with a stronger athletic
+## build (broader shoulders, bigger arms, fuller lifted chest), an
+## upright no-slouch stance baked into the clips, and dark undertaker
+## suits re-painted on the model's own atlas — told apart by tie colour
+## (Ciro royal blue, Rio ice-silver) on top of the usual tells. The gear
+## deltas below are recomputed for the corrected clips.
+##
+## V3 (Solo, 2026-12-25, make_twins_v3.py): the V2 shots read BALD ON
+## TOP — the source model's hair is a sparse shell (135 of 169 crown
+## ray-test points hit bare scalp first). The derived bodies now carry
+## a HAIR CAP inside the same skinned mesh: the head's hair-region
+## triangles duplicated ~5 mm off the scalp, hair-textured from the
+## model's own atlas, so both twins have real hair covering the crown
+## with a proper hairline; Ciro's blue streaks are re-painted onto the
+## cap. The outfit also changed per Solo: GANGSTER, not tux — open-
+## collar dark shirts (Ciro royal blue + gold chain, Rio charcoal +
+## silver chain), no ties, heavier near-black jackets, all painted on
+## the model's own atlas as in V2.
 
-const MAN_PATH := "res://assets/models/human-man.glb"
-
-## Surface order of the Ara/MakeHuman export, used when a surface's
-## material name does not survive the import.
-const SURFACE_FALLBACK := {"Skin": 0, "Eyes": 2, "Shoes": 7, "Outfit": 8, "Hair": 9}
+const CIRO_PATH := "res://assets/models/twins-ciro.glb"
+const RIO_PATH := "res://assets/models/twins-rio.glb"
+const HAIR_PATH := "res://assets/models/ciro-hair.glb"
+const STAND_T := 0.25 # seconds into "walk" — the natural standing frame
 
 static func build(parent: Node, pos: Vector3, kind: String, facing: float) -> Node3D:
 	var root := Node3D.new()
@@ -28,13 +54,26 @@ static func build(parent: Node, pos: Vector3, kind: String, facing: float) -> No
 	root.position = pos
 	root.rotation.y = facing
 	parent.add_child(root)
-	var packed: PackedScene = load(MAN_PATH)
+	var packed: PackedScene = load(CIRO_PATH if kind == "ciro" else RIO_PATH)
 	if packed == null:
 		return root
 	var model := packed.instantiate()
 	root.add_child(model)
 	var anim := _find_anim(model)
 	if anim:
+		anim.playback_default_blend_time = 0.0
+		anim.play("walk")
+		anim.seek(STAND_T, true)
+		anim.speed_scale = 0.0 # hold the standing frame
+	if kind == "ciro":
+		var hair := (load(HAIR_PATH) as PackedScene).instantiate()
+		_headgear(root).add_child(hair)
+		_vela(root)
+		root.set_meta("has_vela", true)
+		root.set_meta("has_long_hair", true)
+	else:
+		_glasses(root)
+		root.set_meta("has_glasses", true)
 		anim.playback_default_blend_time = 0.25
 		anim.play("Idle")
 	var mi := _find_mesh(model)
@@ -74,50 +113,38 @@ static func _find_anim(n: Node) -> AnimationPlayer:
 			return f
 	return null
 
-static func _find_skeleton(n: Node) -> Skeleton3D:
-	if n is Skeleton3D:
-		return n
-	for c in n.get_children():
-		var f := _find_skeleton(c)
-		if f:
-			return f
-	return null
+## Pose deltas of the held walk frame, in model space (metres), computed
+## from the model's own animation channels: delta = pose * rest^-1 for
+## the Head and Spine02 bones at STAND_T. Accessory groups parented under
+## a node with this transform track the posed body exactly.
+static func _head_delta() -> Transform3D:
+	return Transform3D(
+		Basis(Vector3(0.99664, -0.06336, -0.05180),
+			Vector3(0.04768, 0.96394, -0.26181),
+			Vector3(0.06653, 0.25847, 0.96373)),
+		Vector3(-0.0365, 0.0503, 0.4572))
 
-static func _find_mesh(n: Node) -> MeshInstance3D:
-	if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 1:
-		return n
-	for c in n.get_children():
-		var f := _find_mesh(c)
-		if f:
-			return f
-	return null
+static func _spine_delta() -> Transform3D:
+	return Transform3D(
+		Basis(Vector3(0.99979, -0.00270, -0.02011),
+			Vector3(0.00344, 0.99930, 0.03725),
+			Vector3(0.02000, -0.03731, 0.99910)),
+		Vector3(0.0227, -0.0241, 0.0419))
 
-static func _surface(mi: MeshInstance3D, mat_name: String) -> int:
-	for i in mi.mesh.get_surface_count():
-		var m := mi.mesh.surface_get_material(i)
-		if m != null and m.resource_name == mat_name:
-			return i
-	return int(SURFACE_FALLBACK.get(mat_name, -1))
-
-static func _dup_surface_mat(mi: MeshInstance3D, mat_name: String) -> StandardMaterial3D:
-	var i := _surface(mi, mat_name)
-	if i < 0 or i >= mi.mesh.get_surface_count():
-		return null
-	var base := mi.mesh.surface_get_material(i) as StandardMaterial3D
-	if base == null:
-		return null
-	var m := base.duplicate() as StandardMaterial3D
-	mi.set_surface_override_material(i, m)
-	return m
-
-static func _attach(skel: Skeleton3D, bone: String, pos: Vector3) -> BoneAttachment3D:
-	var ba := BoneAttachment3D.new()
-	ba.bone_name = bone
-	skel.add_child(ba)
-	ba.position = pos
-	return ba
+static func _headgear(root: Node3D) -> Node3D:
+	var g := Node3D.new()
+	g.name = "Headgear"
+	g.transform = _head_delta()
+	root.add_child(g)
+	return g
 
 # ------------------------------------------------------------------- styling
+## Rio's glasses, authored in model space on the measured eye line of the
+## real model (eyes at y ~1.645, face plane z ~0.085 at that height, nose
+## tip z 0.132 lower down): round dark frames, real transparent lenses,
+## a bridge and temple arms running back to the ears.
+static func _glasses(root: Node3D) -> void:
+	var head := _headgear(root)
 static func _tint_outfit(mi: MeshInstance3D, tint: Color) -> void:
 	var m := _dup_surface_mat(mi, "Outfit")
 	if m:
@@ -189,7 +216,7 @@ static func _glasses(skel: Skeleton3D) -> void:
 		tm.ring_segments = 10
 		ring.mesh = tm
 		ring.rotation.x = PI * 0.5 # torus axis is Y; face it forward
-		ring.position = Vector3(s * 0.0325, 0, 0.004)
+		ring.position = Vector3(s * 0.0335, 1.645, 0.098)
 		ring.material_override = frame
 		head.add_child(ring)
 		var glass := MeshInstance3D.new()
@@ -200,26 +227,33 @@ static func _glasses(skel: Skeleton3D) -> void:
 		cm.radial_segments = 20
 		glass.mesh = cm
 		glass.rotation.x = PI * 0.5
-		glass.position = Vector3(s * 0.0325, 0, 0.002)
+		glass.position = Vector3(s * 0.0335, 1.645, 0.096)
 		glass.material_override = lens
 		head.add_child(glass)
-		Army.box(head, Vector3(0.006, 0.006, 0.115), Vector3(s * 0.0685, 0.010, -0.052), frame) # temple arm
-	Army.box(head, Vector3(0.018, 0.007, 0.008), Vector3(0, 0.008, 0.004), frame) # bridge
+		Army.box(head, Vector3(0.006, 0.006, 0.140), Vector3(s * 0.0705, 1.655, 0.028), frame) # temple arm
+	Army.box(head, Vector3(0.018, 0.007, 0.008), Vector3(0, 1.653, 0.098), frame) # bridge
 
 ## Vela, the Candle Sword — carried SEALED: scabbard across Ciro's back,
 ## hilt rising over his right shoulder, blue gem in the pommel. Drawing it
-## is a story beat, not a default pose (docs/MAIN-CHARACTER.md).
-static func _vela(skel: Skeleton3D) -> void:
-	var back := _attach(skel, "Spine2", Vector3(0.030, 0.055, -0.150))
-	back.rotation = Vector3(-0.10, 0.0, 0.40)
-	var leather := Army.plain(Color(0.13, 0.09, 0.07), 0.78)
-	var steel := Army.plain(Color(0.62, 0.65, 0.70), 0.28, 0.9)
-	Army.box(back, Vector3(0.058, 0.72, 0.030), Vector3(0, -0.085, 0), leather)              # scabbard
+## is a story beat, not a default pose (docs/MAIN-CHARACTER.md). Authored
+## in model space against the real model's back (torso rear at z -0.154),
+## parented under the Spine02 pose-delta gear node.
+static func _vela(root: Node3D) -> void:
+	var gear := Node3D.new()
+	gear.name = "Spinegear"
+	gear.transform = _spine_delta()
+	root.add_child(gear)
+	var back := Node3D.new()
+	back.position = Vector3(0.035, 1.335, -0.199) # torso is thicker now; same standoff from the back surface as before
+	back.rotation = Vector3(-0.06, 0.0, 0.40)
+	gear.add_child(back)
+	var leather := Army.plain(Color(0.25, 0.18, 0.12), 0.78)
+	var steel := Army.plain(Color(0.62, 0.65, 0.70), 0.38, 0.55)
+	Army.box(back, Vector3(0.052, 0.72, 0.030), Vector3(0, -0.085, 0), leather)              # scabbard
 	Army.box(back, Vector3(0.062, 0.07, 0.034), Vector3(0, -0.415, 0), steel)               # chape
 	Army.box(back, Vector3(0.064, 0.05, 0.036), Vector3(0, 0.255, 0), steel)                # locket
-	var grip := Army.cyl(back, 0.0165, 0.0165, 0.135, Vector3(0, 0.345, 0),
-		Army.plain(Color(0.07, 0.08, 0.14), 0.6))
-	grip.rotation.x = 0.0
+	Army.cyl(back, 0.0165, 0.0165, 0.135, Vector3(0, 0.345, 0),
+		Army.plain(Color(0.07, 0.08, 0.14), 0.6))                                          # grip
 	Army.box(back, Vector3(0.185, 0.026, 0.046), Vector3(0, 0.272, 0), steel)               # crossguard
 	var pommel := MeshInstance3D.new()
 	var sm := SphereMesh.new()

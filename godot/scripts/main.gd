@@ -1132,6 +1132,8 @@ func _run_capture() -> void:
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
+	if "--real-people-only" in OS.get_cmdline_user_args():
+		await _capture_real_people(out_dir)
 	if "--puffle-fix" in OS.get_cmdline_user_args():
 		await _capture_puffle_fix(out_dir)
 	if "--vehicles-only" in OS.get_cmdline_user_args():
@@ -1289,6 +1291,11 @@ func _capture_realism(out_dir: String) -> void:
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
 
+## Real-people proof captures: the twins again, from EXACTLY the realism
+## pass's R3/R4/R5 camera setups, so Solo can compare the real model
+## against the old MakeHuman twins directly. Saved under the review
+## names (no size suffix), same as the character pass.
+func _capture_real_people(out_dir: String) -> void:
 ## Puffle fix captures: the rebuilt puffle at the realism pass's exact
 ## portrait framing (R6), plus a two-shot beside Ciro for scale.
 func _capture_puffle_fix(out_dir: String) -> void:
@@ -1346,6 +1353,21 @@ func _capture_building(out_dir: String) -> void:
 	GameState.in_subway = false
 	transit.el_train.debug_goto_station(0)
 	player.visible = false
+	_set_showcase_labels(false)
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	# V3 crown views: high three-quarter shots of each twin's head so the
+	# hair covering the crown and the hairline can be judged directly.
+	for key in ["ciro", "rio"]:
+		var tw := showcase.get(key) as Node3D
+		if tw == null:
+			continue
+		var hp := tw.global_position + Vector3(0, 1.70, 0)
+		var fwd := tw.global_transform.basis.z.normalized()
+		var side := tw.global_transform.basis.x.normalized()
+		var cam := hp + fwd * 0.55 + side * 0.30 + Vector3(0, 0.55, 0)
+		await _take(capture_cam, cam, hp, out_dir + "/" + key + "-crown.png")
 	_set_showcase_labels(false) # portraits read better without name billboards
 	# hold the puffle still, facing front, so the portrait shows the design
 	var pf := showcase.get("puffle") as ArmyPuffle
