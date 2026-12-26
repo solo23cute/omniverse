@@ -169,3 +169,71 @@ the ground (`twins_feet_y=7.8`), puffle beside them, full smoke clean.
 - Muscle shaping stretches the photographic texture slightly (a few percent
   at the chest/arms); folds still read naturally at this scale.
 - Same face/hair/animation limits as V1 (one face, walk/run only, no idle).
+
+## V3 — hair on top + gangster look (2026-12-25)
+
+Solo's verdict on the V2 shots: the twins read **bald on top** — no hair
+covering the crown/hairline — and the outfit should read **gangster, not
+tux**. Both are fixed in regenerated `twins-ciro.glb` / `twins-rio.glb`.
+Generator: `tools/make_twins_v3.py` (+ `tools/glb_io.py`,
+`tools/diagnose_hair.py`). Everything from V2 is kept: muscular build,
+raised chest, no-slouch posture, Vela, glasses, feet on the ground.
+
+**Diagnosis.** The source model's hair is a sparse shell over a bare
+scalp. A downward ray test over the crown of the untouched source
+(`tools/diagnose_hair.py`) hits skin-textured scalp first at **135 of
+169** grid points — from any top or three-quarter view the crown is
+mostly bare scalp, which is exactly the bald read Solo flagged.
+
+**The fix — a hair cap from the model's own head.** Every head triangle
+in the hair region (32,202 triangles: the existing hair plus the bare
+crown, grown outward from the hair patches to a natural hairline;
+forehead, brows, ears and beard kept out) is duplicated, lifted ~5 mm
+off the scalp along its normals — tapered to ~0 at the hairline edge —
+and appended to the same skinned mesh with the source vertices' own
+joints/weights, so the cap follows the head through the held pose and
+the posture corrections exactly. Hair triangles keep their own UVs;
+bare-scalp triangles are re-mapped into the densest patch of the model's
+own photographic hair texture, so the crown is real hair geometry with
+the model's real hair texture, not a painted-on flat colour. Underneath,
+the scalp texels in the hair region are painted to the model's own hair
+colour (measured mean of its hair texels), so any remaining gap reads as
+hair roots. Ciro's blue streaks are re-painted onto the cap itself (four
+bands over the crown, at the exact texels the cap samples), since the
+cap now sits over the crown part of his long-hair shell; the shell
+still provides the length at the back and sides. New crown cameras
+(`ciro-crown.png`, `rio-crown.png`, high three-quarter views added to
+the capture mode in `godot/scripts/main.gd`) show the result: full hair
+covering the top of both heads, with a proper hairline.
+
+**Gangster, not tux (atlas re-texture, same honest method as V2).** The
+white shirt wedge and both ties are gone. The chest now paints: a wide
+open-collar V of dark shirt, a small triangle of throat skin at the top
+(the model's own measured neck skin tone), and a chain along the collar
+line with a small pendant — Ciro: royal-blue shirt, **gold** chain;
+Rio: charcoal shirt, **silver** chain. The jacket paint went darker and
+heavier (near-black). The brothers are told apart as before — Ciro:
+long hair + blue streaks + Vela; Rio: glasses — plus the shirt/chain
+accents.
+
+**Verification.** Full headless smoke after a fresh import: exit 0,
+zero script errors, `SMOKE_SHOWCASE ciro_vela=true rio_glasses=true
+puffle=true deer_coat=true twins_feet_y=7.8`, `SMOKE_DONE`. All five
+captures re-shot (the three standard views + the two new crown views).
+
+**Honest limits of V3:**
+- The gangster outfit is still *texture on a single-material mesh*:
+  no real collar geometry, no open jacket front in 3D, and the chain is
+  a painted arc with a highlight line — it reads as a chain at showcase
+  distance, but it has no links and no thickness up close. A real
+  open collar / chain would need geometry work on a multi-material
+  model, which this CC0 asset is not.
+- The hair cap is a shell ~5 mm off the scalp: at extreme close-up or
+  grazing angles the cap edge at the hairline can be spotted, and the
+  crown hair is the model's short-hair texture — Ciro's crown reads
+  short under his streaks even though his shell gives him length at the
+  back and sides.
+- The derived GLBs grew to ~27.5 MB each (the builder appends the
+  merged mesh alongside the original buffers rather than repacking).
+  Fine for a two-hero proof; a production pass should repack.
+- Same face/animation limits as V1/V2 (one face, walk/run only).

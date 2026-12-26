@@ -1219,6 +1219,17 @@ func _capture_real_people(out_dir: String) -> void:
 	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
 	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
 	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	# V3 crown views: high three-quarter shots of each twin's head so the
+	# hair covering the crown and the hairline can be judged directly.
+	for key in ["ciro", "rio"]:
+		var tw := showcase.get(key) as Node3D
+		if tw == null:
+			continue
+		var hp := tw.global_position + Vector3(0, 1.70, 0)
+		var fwd := tw.global_transform.basis.z.normalized()
+		var side := tw.global_transform.basis.x.normalized()
+		var cam := hp + fwd * 0.55 + side * 0.30 + Vector3(0, 0.55, 0)
+		await _take(capture_cam, cam, hp, out_dir + "/" + key + "-crown.png")
 	_set_showcase_labels(true)
 	player.visible = true
 

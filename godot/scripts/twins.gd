@@ -30,6 +30,18 @@ class_name ArmyTwins
 ## suits re-painted on the model's own atlas — told apart by tie colour
 ## (Ciro royal blue, Rio ice-silver) on top of the usual tells. The gear
 ## deltas below are recomputed for the corrected clips.
+##
+## V3 (Solo, 2026-12-25, make_twins_v3.py): the V2 shots read BALD ON
+## TOP — the source model's hair is a sparse shell (135 of 169 crown
+## ray-test points hit bare scalp first). The derived bodies now carry
+## a HAIR CAP inside the same skinned mesh: the head's hair-region
+## triangles duplicated ~5 mm off the scalp, hair-textured from the
+## model's own atlas, so both twins have real hair covering the crown
+## with a proper hairline; Ciro's blue streaks are re-painted onto the
+## cap. The outfit also changed per Solo: GANGSTER, not tux — open-
+## collar dark shirts (Ciro royal blue + gold chain, Rio charcoal +
+## silver chain), no ties, heavier near-black jackets, all painted on
+## the model's own atlas as in V2.
 
 const CIRO_PATH := "res://assets/models/twins-ciro.glb"
 const RIO_PATH := "res://assets/models/twins-rio.glb"
