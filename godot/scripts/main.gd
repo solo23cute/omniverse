@@ -1132,6 +1132,8 @@ func _run_capture() -> void:
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
+	if "--puffle-fix" in OS.get_cmdline_user_args():
+		await _capture_puffle_fix(out_dir)
 	if "--vehicles-only" in OS.get_cmdline_user_args():
 		await _capture_vehicles(out_dir)
 	if "--character-only" in OS.get_cmdline_user_args():
@@ -1287,6 +1289,9 @@ func _capture_realism(out_dir: String) -> void:
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
 
+## Puffle fix captures: the rebuilt puffle at the realism pass's exact
+## portrait framing (R6), plus a two-shot beside Ciro for scale.
+func _capture_puffle_fix(out_dir: String) -> void:
 ## Vehicle pass captures: a fixed showcase of cars on Centro's centre-cross
 ## road — same spawns, same cameras every run, so the before/after shots of
 ## the car rebuild compare honestly. Cars are spawned parked (mode stays
@@ -1341,6 +1346,23 @@ func _capture_building(out_dir: String) -> void:
 	GameState.in_subway = false
 	transit.el_train.debug_goto_station(0)
 	player.visible = false
+	_set_showcase_labels(false) # portraits read better without name billboards
+	# hold the puffle still, facing front, so the portrait shows the design
+	var pf := showcase.get("puffle") as ArmyPuffle
+	if pf:
+		pf.set_process(false)
+		var pb := pf.get_child(0) as Node3D # _body, added first in _build_body
+		if pb:
+			pb.rotation.y = 0.0
+			pb.position.y = 0.0
+	# P1 — the puffle close-up: identical framing to realism R6
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "puffle-closeup")
+	# P2 — in the world beside Ciro on the platform, for scale: shot from
+	# the west end (Ciro's front), puffle mid-ground at his side
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
+	_set_showcase_labels(true)
+	player.visible = true
+
 	_set_showcase_labels(false)
 	# Ciro close first (same setup as realism R4), then Rio (R5), then
 	# the twins (R3) — close-ups are the point of this pass.

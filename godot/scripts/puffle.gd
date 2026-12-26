@@ -1,14 +1,28 @@
 class_name ArmyPuffle
 extends Node3D
 ## A puffle — SpriteHollow's alien creature, visiting Armyverse as a pet
-## (the pet system in docs/FEATURES-BY-GAME.md). Built for the realism
-## pass to Solo's creature rule: puffles are ALIEN animals, so this keeps
-## their own round style and gives them real creature detail instead of
-## an Earth-animal look — a grained coat (generated fur texture), a soft
-## fresnel fuzz shell on the silhouette, layered glossy eyes with
-## catchlights that blink, and a breathing / hopping idle life.
+## (the pet system in docs/FEATURES-BY-GAME.md).
 ##
-## Everything is procedural (code + one small shader); no new binaries.
+## PUFFLE FIX (Solo's verdict, 2026-12-25): the realism-pass puffle had
+## drifted into a generic fuzz-ball that didn't read as Solo's puffles.
+## This rebuild follows the established design — the Puffle Rush 3D
+## puffle as built in the Super Bear Rush proof (course.gd
+## _make_puffle_visual), cross-checked against the Puffle Rush face
+## texture (puffle_face.png) and the SpriteHollow collection sheet:
+##   * squashed round body (scale 1, 0.88, 1) resting ON the ground —
+##     no feet, the body itself sits on the floor
+##   * pale cream belly patch on the lower front, whatever the body colour
+##   * THREE tapered tuft spikes on top in a CONTRASTING tuft colour
+##   * small eyes: a white ball with a plain near-black OVAL pupil and
+##     one tiny white highlight dot low in the pupil — no coloured iris,
+##     no anime shine
+##   * NO ears, NO fangs, NO blush cheeks — none of those are puffle parts
+##   * NO fresnel fuzz shell: the silhouette stays clean like the design;
+##     the alien-creature detail lives in a fine coat grain instead
+## Puffles are Solo's ALIEN creatures: their own design, rendered with
+## real detail — never Earth animals, never a generic plush ball.
+##
+## Everything is procedural (code only); no new binaries.
 
 var _t := 0.0
 var _base_y := 0.0
@@ -20,139 +34,96 @@ var _eyes: Array = []
 var _body: Node3D
 var _rng := RandomNumberGenerator.new()
 
-static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78)) -> ArmyPuffle:
+## body_col is the type's fluff colour; tuft_col its contrasting tuft /
+## accent colour (SpriteHollow palettes carry both per type — e.g. the
+## violet puffle wears a yellow tuft, like Charm and Potion on the
+## collection sheet).
+static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78),
+		tuft_col := Color(0.98, 0.80, 0.25)) -> ArmyPuffle:
 	var p := ArmyPuffle.new()
 	p.position = pos
 	parent.add_child(p)
-	p._build_body(body_col)
+	p._build_body(body_col, tuft_col)
 	return p
 
-func _build_body(body_col: Color) -> void:
+func _build_body(body_col: Color, tuft_col: Color) -> void:
 	_rng.randomize()
 	_base_y = position.y
 	_body = Node3D.new()
 	add_child(_body)
-	var light_col := body_col.lightened(0.35)
-	# ---- coat: grained, not flat — generated fur texture over the colour
+	# ---- coat: fine grain only — detail without the fuzz-ball silhouette
 	var coat := Army.coat_maps(5177)
 	var fur := StandardMaterial3D.new()
 	fur.albedo_color = body_col
 	fur.albedo_texture = coat["albedo"]
 	fur.normal_enabled = true
 	fur.normal_texture = coat["normal"]
-	fur.normal_scale = 0.55
-	fur.roughness = 0.94
-	fur.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	fur.normal_scale = 0.32
+	fur.roughness = 0.92
+	fur.uv1_scale = Vector3(2.5, 2.5, 2.5)
+	# ---- body: the squashed round puffle body, resting on the ground
 	var body := MeshInstance3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.30
-	sm.height = 0.60
+	sm.radius = 0.32
+	sm.height = 0.64
 	sm.radial_segments = 36
 	sm.rings = 24
 	body.mesh = sm
-	body.scale = Vector3(1.0, 0.94, 0.96)
-	body.position.y = 0.36
+	body.scale = Vector3(1.0, 0.88, 1.0)
+	body.position.y = 0.282 # bottom of the squash sits at y = 0
 	body.material_override = fur
 	_body.add_child(body)
-	# ---- fuzz shell: soft furry silhouette
-	var shell := MeshInstance3D.new()
-	var shm := SphereMesh.new()
-	shm.radius = 0.315
-	shm.height = 0.63
-	shm.radial_segments = 36
-	shm.rings = 24
-	shell.mesh = shm
-	shell.scale = body.scale
-	shell.position = body.position
-	var fz := ShaderMaterial.new()
-	fz.shader = load("res://shaders/puffle_fuzz.gdshader")
-	fz.set_shader_parameter("tint", body_col.lightened(0.45))
-	shell.material_override = fz
-	_body.add_child(shell)
-	# ---- belly patch (lighter, smoother)
+	# ---- belly patch: pale cream, low on the front, every type
 	var belly := MeshInstance3D.new()
 	var bm := SphereMesh.new()
-	bm.radius = 0.235
-	bm.height = 0.47
+	bm.radius = 0.216
+	bm.height = 0.432
 	bm.radial_segments = 28
 	bm.rings = 18
 	belly.mesh = bm
-	belly.scale = Vector3(0.82, 0.9, 0.55)
-	belly.position = Vector3(0, 0.30, 0.135)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = light_col.lightened(0.25)
-	bmat.roughness = 0.9
-	belly.material_override = bmat
+	belly.scale = Vector3(1.0, 0.85, 0.55)
+	belly.position = Vector3(0, 0.227, 0.205)
+	belly.material_override = Army.plain(Color(0.99, 0.97, 0.92), 0.85)
 	_body.add_child(belly)
-	# ---- eyes: white / iris / pupil / catchlight, glossy clearcoat
+	# ---- eyes: white ball + near-black oval pupil + one low highlight
+	# (the Puffle Rush face texture) — small, centred, no coloured iris
 	for s in [-1.0, 1.0]:
 		var eye := Node3D.new()
-		eye.position = Vector3(s * 0.105, 0.44, 0.245)
+		eye.position = Vector3(s * 0.113, 0.357, 0.263)
 		_body.add_child(eye)
 		_eyes.append(eye)
-		var white := _ball(eye, 0.072, Vector3.ZERO, _eye_mat(Color(0.97, 0.96, 0.94), 0.25))
-		white.scale = Vector3(1.0, 1.12, 0.62)
-		_ball(eye, 0.047, Vector3(0, 0.004, 0.038), _eye_mat(Color(0.30, 0.16, 0.42), 0.12)) # violet iris
-		_ball(eye, 0.026, Vector3(0, 0.004, 0.058), _eye_mat(Color(0.03, 0.02, 0.05), 0.05)) # pupil
-		var cl := _ball(eye, 0.013, Vector3(0.018, 0.026, 0.066), Army.emissive(Color(1, 1, 1), 1.2))
+		_ball(eye, 0.070, Vector3.ZERO, _eye_mat(Color(0.98, 0.97, 0.95), 0.28))
+		var pupil := _ball(eye, 0.036, Vector3(0, 0.004, 0.058),
+			Army.plain(Color(0.05, 0.04, 0.06), 0.25))
+		pupil.scale = Vector3(0.82, 1.3, 0.55) # the tall oval pupil
+		var cl := _ball(eye, 0.011, Vector3(0.0, -0.018, 0.080),
+			Army.emissive(Color(1, 1, 1), 1.0))
 		cl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# ---- cheek blush + tiny fangs (the SpriteHollow lineage look)
-	for s in [-1.0, 1.0]:
-		var blush := _ball(_body, 0.034, Vector3(s * 0.185, 0.335, 0.225),
-			Army.plain(Color(0.92, 0.55, 0.62), 0.9))
-		blush.scale = Vector3(1.0, 0.7, 0.4)
-		var fang := MeshInstance3D.new()
-		var fm := CylinderMesh.new()
-		fm.top_radius = 0.0
-		fm.bottom_radius = 0.011
-		fm.height = 0.035
-		fm.radial_segments = 8
-		fang.mesh = fm
-		fang.position = Vector3(s * 0.045, 0.295, 0.272)
-		fang.rotation.x = PI # point down
-		fang.material_override = Army.plain(Color(0.96, 0.95, 0.92), 0.4)
-		_body.add_child(fang)
-	# ---- ears (little cat-like nubs) + head tuft
-	for s in [-1.0, 1.0]:
-		var ear := MeshInstance3D.new()
-		var em := CylinderMesh.new()
-		em.top_radius = 0.0
-		em.bottom_radius = 0.055
-		em.height = 0.11
-		em.radial_segments = 10
-		ear.mesh = em
-		ear.position = Vector3(s * 0.155, 0.635, 0.0)
-		ear.rotation.z = -s * 0.18
-		ear.material_override = fur
-		_body.add_child(ear)
-		var inner := MeshInstance3D.new()
-		var im := CylinderMesh.new()
-		im.top_radius = 0.0
-		im.bottom_radius = 0.030
-		im.height = 0.07
-		im.radial_segments = 8
-		inner.mesh = im
-		inner.position = Vector3(s * 0.148, 0.625, 0.028)
-		inner.rotation.z = -s * 0.18
-		inner.material_override = Army.plain(Color(0.93, 0.62, 0.70), 0.85)
-		_body.add_child(inner)
-	for i in 3:
-		_ball(_body, 0.045 - i * 0.008, Vector3((i - 1) * 0.05, 0.665, -0.01), fur)
-	# ---- feet
-	for s in [-1.0, 1.0]:
-		var foot := _ball(_body, 0.075, Vector3(s * 0.115, 0.045, 0.10),
-			Army.plain(body_col.darkened(0.35), 0.9))
-		foot.scale = Vector3(1.0, 0.55, 1.35)
-	Army.label3d(self, "Puffle", Vector3(0, 0.86, 0), 56, Color(0.85, 0.80, 1.0), 0.005)
+	# ---- tuft: three tapered spikes in the contrasting tuft colour
+	var tuft_mat := Army.plain(tuft_col, 0.6)
+	for off in [Vector3(0, 0.597, 0), Vector3(0.095, 0.562, 0.03), Vector3(-0.095, 0.562, -0.03)]:
+		var spike := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.014
+		tm.bottom_radius = 0.047
+		tm.height = 0.15
+		tm.radial_segments = 10
+		spike.mesh = tm
+		spike.position = off
+		spike.rotation.z = -off.x * 2.2
+		spike.material_override = tuft_mat
+		_body.add_child(spike)
+	Army.label3d(self, "Puffle", Vector3(0, 0.84, 0), 56, Color(0.85, 0.80, 1.0), 0.005)
 	set_meta("is_puffle", true)
+	set_meta("puffle_design", "puffle-rush-3d")
 
 func _eye_mat(c: Color, rough: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
 	m.clearcoat_enabled = true
-	m.clearcoat = 0.7
-	m.clearcoat_roughness = 0.22
+	m.clearcoat = 0.4
+	m.clearcoat_roughness = 0.25
 	return m
 
 func _ball(parent: Node, r: float, pos: Vector3, mat: Material) -> MeshInstance3D:
