@@ -187,3 +187,152 @@ static func seeded_rng(seed_text: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
 	r.seed = int(abs(hash(seed_text)))
 	return r
+
+# ------------------------------------------------------- realism pass (procedural detail)
+## Everything in this section is generated in code at runtime — no new
+## binary assets. The realism pass (docs/REALISM-PASS.md) needed tactile
+## paving, fur coats for the texture-less Quaternius animals and streaked
+## hair for Ciro, and the repo rule is that binaries are never committed,
+## so the textures are synthesised from seeded noise instead.
+
+static var _coat_cache: Dictionary = {}
+
+## Value-noise heightfield sampled from FastNoiseLite, returned as floats.
+static func _noise_field(size: int, seed_val: int, freq: float, y_stretch: float = 1.0) -> PackedFloat32Array:
+	var n := FastNoiseLite.new()
+	n.seed = seed_val
+	n.noise_type = FastNoiseLite.TYPE_PERLIN
+	n.frequency = freq
+	n.fractal_octaves = 4
+	var out := PackedFloat32Array()
+	out.resize(size * size)
+	for y in size:
+		for x in size:
+			out[y * size + x] = n.get_noise_2d(float(x), float(y) * y_stretch) * 0.5 + 0.5
+	return out
+
+static func _height_to_normal(field: PackedFloat32Array, size: int, strength: float) -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	for y in size:
+		for x in size:
+			var xl := field[y * size + maxi(x - 1, 0)]
+			var xr := field[y * size + mini(x + 1, size - 1)]
+			var yu := field[maxi(y - 1, 0) * size + x]
+			var yd := field[mini(y + 1, size - 1) * size + x]
+			var v := Vector3((xl - xr) * strength, (yu - yd) * strength, 1.0).normalized()
+			img.set_pixel(x, y, Color(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5, v.z * 0.5 + 0.5))
+	return img
+
+## Fur-coat maps for the Quaternius animals: they ship with NO UVs and flat
+## vertex colours, which is exactly why they read as plastic toys. A bright
+## mottled albedo (multiplied over the vertex colour, so each species keeps
+## its own colours) plus a matching normal map, projected triplanar, gives
+## the coat visible grain and strand streaks. Returns {albedo, normal} as
+## ImageTextures, generated once and shared.
+static func coat_maps(seed_val: int) -> Dictionary:
+	if _coat_cache.has(seed_val):
+		return _coat_cache[seed_val]
+	var size := 256
+	# strands: noise stretched vertically so the grain runs in streaks
+	var field := _noise_field(size, seed_val, 0.055, 0.35)
+	var fine := _noise_field(size, seed_val + 7, 0.35, 0.6)
+	var alb := Image.create(size, size, true, Image.FORMAT_RGB8)
+	for i in size * size:
+		var v := clampf(0.80 + (field[i] - 0.5) * 0.38 + (fine[i] - 0.5) * 0.16, 0.55, 1.05)
+		alb.set_pixel(i % size, i / size, Color(v, v, v))
+	alb.generate_mipmaps()
+	var maps := {
+		"albedo": ImageTexture.create_from_image(alb),
+		"normal": ImageTexture.create_from_image(_height_to_normal(field, size, 2.2)),
+	}
+	_coat_cache[seed_val] = maps
+	return maps
+
+## A tactile-paving strip (truncated-dome bumps) built as one MultiMesh —
+## the platform-edge warning surface real stations have. Bumps run in two
+## rows along +x from `origin`, in the parent node's local space.
+static func tactile_strip(parent: Node, origin: Vector3, length: float, mat: Material) -> MultiMeshInstance3D:
+	var bump := CylinderMesh.new()
+	bump.top_radius = 0.028
+	bump.bottom_radius = 0.042
+	bump.height = 0.018
+	bump.radial_segments = 8
+	var per_row := int(length / 0.30)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = bump
+	mm.instance_count = per_row * 2
+	var idx := 0
+	for r in 2:
+		for i in per_row:
+			var t := Transform3D(Basis.IDENTITY, origin + Vector3(0.15 + i * 0.30, 0.0, -0.09 + r * 0.18))
+			mm.set_instance_transform(idx, t)
+			idx += 1
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	if mat:
+		mmi.material_override = mat
+	parent.add_child(mmi)
+	return mmi
+
+## Paint blue streaks onto a copy of the man's hair texture (Ciro's demon
+## streaks, per docs/MAIN-CHARACTER.md). Wavy vertical bands, soft edges,
+## following the strand direction of the MakeHuman hair sheet.
+static func streaked_hair(base: Texture2D) -> Texture2D:
+	if base == null:
+		return null
+	var img := base.get_image()
+	if img == null:
+		return null
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var h := img.get_height()
+	var blue := Color(0.16, 0.45, 1.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20251225
+	for s in 7:
+		var cx := rng.randf_range(0.08, 0.92) * float(w)
+		var width := rng.randf_range(5.0, 11.0)
+		var phase := rng.randf_range(0.0, 6.28)
+		for y in h:
+			var sway := sin(phase + float(y) / float(h) * 5.0) * 3.0
+			for dx in range(-int(width), int(width) + 1):
+				var x := int(cx + sway) + dx
+				if x < 0 or x >= w:
+					continue
+				var a := clampf(1.0 - absf(float(dx)) / width, 0.0, 1.0) * 0.62
+				var p := img.get_pixel(x, y)
+				img.set_pixel(x, y, p.lerp(blue, a))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+## Strand texture for Ciro's long-hair panels: near-black strands with the
+## same blue streaks, generated so the panels match the streaked base hair.
+static func hair_panel_texture() -> Texture2D:
+	if _coat_cache.has("hair_panel"):
+		return _coat_cache["hair_panel"]
+	var size := 256
+	var strands := _noise_field(size, 991, 0.10, 0.25)
+	var img := Image.create(size, size, true, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var streaks: Array = []
+	for s in 6:
+		streaks.append([rng.randf_range(0.05, 0.95) * float(size), rng.randf_range(4.0, 8.0), rng.randf_range(0.0, 6.28)])
+	for y in size:
+		for x in size:
+			var v := 0.16 + strands[y * size + x] * 0.22
+			var c := Color(v * 0.9, v * 0.85, v)
+			for st in streaks:
+				var sway := sin(st[2] + float(y) / float(size) * 5.0) * 3.0
+				var d := absf(float(x) - (st[0] + sway))
+				if d < st[1]:
+					c = c.lerp(Color(0.16, 0.45, 1.0), (1.0 - d / st[1]) * 0.40)
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	_coat_cache["hair_panel"] = tex
+	return tex

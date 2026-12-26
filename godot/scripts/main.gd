@@ -205,6 +205,25 @@ func _build_transit_and_events() -> void:
 	events = Events.new()
 	add_child(events)
 	events.setup(self)
+	_build_showcase()
+
+var showcase: Dictionary = {}
+
+## Realism pass showcase: the Ferreira twins wait on the Liberty West El
+## platform (Ciro with Vela on his back, Rio in his glasses), a detailed
+## puffle keeps them company, and a coat-detailed deer has wandered in off
+## the harbour streets below. Permanent world dressing, placed where the
+## pass rebuilt the stations — see docs/REALISM-PASS.md.
+func _build_showcase() -> void:
+	var lc: Dictionary = GameState.district_by_id.get("liberty", {})
+	var c := Vector3(float(lc.get("x", 0)), 0, float(lc.get("z", 0)))
+	var plat_y := 7.8 # top of the El platform slab
+	showcase["ciro"] = ArmyTwins.build(world_root, c + Vector3(-51.5, plat_y, -5.6), "ciro", -1.25)
+	showcase["rio"] = ArmyTwins.build(world_root, c + Vector3(-50.2, plat_y, -5.9), "rio", -1.45)
+	showcase["puffle"] = ArmyPuffle.build(world_root, c + Vector3(-49.4, plat_y, -4.7))
+	var deer := ArmyAnimal.spawn(world_root, c + Vector3(-31.5, 0.1, -13.0),
+		"deer", c + Vector3(-31.5, 0, -13.0), 1.2)
+	showcase["deer"] = deer
 
 func _build_multimeshes(parent: Node) -> void:
 	var win_mesh := BoxMesh.new()
@@ -1006,6 +1025,16 @@ func _run_smoke() -> void:
 	print("SMOKE_TORNADO district=", events.tornado_district, " phase=", events.phase)
 	events.end_event()
 	await _wait_until(func() -> bool: return events.kind == "", 60.0)
+	# ---- realism pass: the showcase is in the world, with its details ----
+	var sc_ciro := showcase.get("ciro") as Node3D
+	var sc_rio := showcase.get("rio") as Node3D
+	var sc_puffle := showcase.get("puffle") as Node3D
+	var sc_deer := showcase.get("deer") as Node3D
+	print("SMOKE_SHOWCASE ciro_vela=", sc_ciro != null and sc_ciro.has_meta("has_vela") and sc_ciro.has_meta("has_long_hair"),
+		" rio_glasses=", sc_rio != null and sc_rio.has_meta("has_glasses"),
+		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
+		" deer_coat=", sc_deer != null and sc_deer.has_meta("coat_detail"),
+		" twins_feet_y=", snappedf(sc_ciro.global_position.y, 0.01) if sc_ciro else -1.0)
 	print("SMOKE_DONE")
 	get_tree().quit()
 
@@ -1020,6 +1049,11 @@ func _run_capture() -> void:
 	add_child(capture_cam)
 	capture_cam.current = true
 	await get_tree().create_timer(1.5).timeout
+	if "--realism-only" in OS.get_cmdline_user_args():
+		await _capture_realism(out_dir)
+		print("CAPTURE_DONE")
+		get_tree().quit()
+		return
 	# 1 — Neon Reach street at golden hour
 	GameState.day_time = 17.2
 	_mood = "golden"
@@ -1118,8 +1152,63 @@ func _run_capture() -> void:
 	events.capture_setup("hurricane", "aftermath", 0.15)
 	GameState.day_time = 16.0
 	await _shot_at("playa_sol", Vector3(4.0, 0.2, 10.0), Vector3(8.0, 1.8, 16.0), Vector3(-6.0, 1.4, -4.0), out_dir, "event-aftermath")
+	# 19+ — realism pass shots
+	await _capture_realism(out_dir)
 	print("CAPTURE_DONE")
 	get_tree().quit()
+
+## Realism pass captures: the rebuilt stations, the twins, the puffle and
+## the coat-detailed deer. Camera positions are Liberty-district-local,
+## matching _shot_at's convention; the subway shot is absolute, like the
+## detail pass's shot 13.
+func _capture_realism(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false) # portraits read better without name billboards
+	# R1 — Liberty West El station along the platform: canopy, tactile edge,
+	# departure board, benches, the twins at the far end, the train alongside
+	await _shot_at("liberty", Vector3(-30.0, 8.3, -4.9), Vector3(-29.0, 9.5, -5.4), Vector3(-52.5, 8.6, -4.4), out_dir, "realism-el-station")
+	# R2 — the same station from the street: house, fare gates, stair flight, totem
+	await _shot_at("liberty", Vector3(-38.0, 0.2, 6.0), Vector3(-47.5, 1.9, 7.5), Vector3(-30.5, 3.4, -8.0), out_dir, "realism-el-street")
+	# R3 — the twins side by side, shot from the west end looking back east
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir, "realism-twins")
+	# R4 — Ciro close, from his front: streaked long hair, Vela's hilt over his shoulder
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir, "realism-ciro")
+	# R5 — Rio close: the glasses tell
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir, "realism-rio")
+	# R6 — the puffle on the platform
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "realism-puffle")
+	# R7 — the coat-detailed deer below the station (held still for its portrait)
+	var deer := showcase.get("deer") as ArmyAnimal
+	if deer:
+		var lc2: Dictionary = GameState.district_by_id.get("liberty", {})
+		deer.global_position = Vector3(float(lc2.get("x", 0)), 0.15, float(lc2.get("z", 0))) + Vector3(-27.0, 0, -12.6)
+		deer.velocity = Vector3.ZERO
+		deer.walk_speed = 0.0
+	await _shot_at("liberty", Vector3(-24.0, 0.2, -8.0), Vector3(-21.0, 1.6, -7.2), Vector3(-27.2, 1.4, -12.7), out_dir, "realism-deer")
+	_set_showcase_labels(true)
+	player.visible = true
+	# R8 — Centro subway station, diagonal across the hall: name plaques,
+	# banded columns, fare gates, ticket machines, the platform edge
+	GameState.in_subway = true
+	transit.sub_train.debug_goto_station(0)
+	player.global_position = ArmyTransit.SUBWAY_ORIGIN + Vector3(-42, 0.8, 4.3)
+	_update_environment(0.016)
+	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
+	GameState.in_subway = false
+
+## The showcase cast wears billboard name labels in play; hide them for
+## the portrait captures and put them back afterwards.
+func _set_showcase_labels(vis: bool) -> void:
+	for key in showcase:
+		var n := showcase[key] as Node
+		if n == null:
+			continue
+		for lbl in n.find_children("*", "Label3D", true, false):
+			(lbl as Label3D).visible = vis
 
 func cw_c() -> Vector3:
 	var cw: Dictionary = GameState.district_by_id["causeway"]
