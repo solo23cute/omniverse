@@ -118,3 +118,54 @@ SMOKE_DONE
 - The binary GLBs are **not in this PR** — the repo's own rule
   (`.gitignore`: `assets/models/*.glb`) keeps binaries out of git; they
   live in the working copy, with the source URL above to re-fetch them.
+## V2 — muscular build, raised chest, no slouch, undertaker suits (2026-12-25)
+
+Solo's direction on the V1 shots: more muscular, chest raised, fix the slouch,
+and change the clothes off the stock T-shirt/jeans to the brothers' dark
+undertaker-style suits. All four are done in two new derived GLBs,
+`twins-ciro.glb` / `twins-rio.glb` (the stock `casual-man-rigged.glb` is
+untouched; the showcase now loads the per-twin files). Generator script:
+`make_twins_body.py` (same folder as this project's other model tools).
+
+**Muscle (bind-pose vertex shaping, skin-weight driven, normals recomputed):**
+torso scaled out around the spine axis with a chest-weighted profile —
+measured on the mesh: torso width 0.456 → 0.490 m, torso depth
+0.262 → 0.335 m, shoulder line 0.601 → 0.648 m, bicep radius
+0.152 → 0.177 m; pecs pushed forward + chest lifted; waist kept near
+original so the build reads athletic (V-taper), not barrel-chested.
+Upper arms +42% radial at the bicep peak with a deltoid cap, forearms +24%.
+
+**Posture / raised chest (baked into BOTH animations):** constant local
+rotation corrections multiplied into the rotation channels — spine chain
+−11° total (Spine −3°, Spine01 −4°, Spine02 −4°), neck/head −2.5°, shoulders
+rolled back 7°. The held walk frame (t = 0.25 s) now stands straight:
+shoulders back, spine straight, chest up and out. Eye-line height in the
+held pose rose 1.627 → 1.658 m.
+
+**Suits (atlas re-texture, the mesh is a single material):** clothing zones
+were mapped from the model's own skin weights (torso/arms = jacket, legs =
+trousers, feet = shoes; head/neck/hands left as skin) and repainted dark —
+near-black jacket and trousers, black shoes — with the original texture's
+blurred luminance kept as soft fold shading. A shirt V and tie are painted
+on the chest front from the shaped model's 3D positions (per-pixel
+barycentric mapping, so the edges are smooth): off-white shirt; the twins
+differ by tie — **Ciro: deep royal-blue tie** (the Blue Undertaker),
+**Rio: pale ice-silver tie**. Because the arms are one surface, the jacket
+paint covers the full arm (long sleeves); the stock tee's short-sleeve
+silhouette still sits over the upper arm.
+
+**Gear re-fit for the new body/posture:** the glasses/Vela anchor deltas in
+`twins.gd` were recomputed for the corrected pose (previous pass's method —
+delta = pose · rest⁻¹ at the held frame); Vela's back standoff moved out
+2 cm for the thicker back. Verified in the re-shot close-ups: glasses on
+Rio's eye line, Vela riding over Ciro's shoulder, hair tracking, feet on
+the ground (`twins_feet_y=7.8`), puffle beside them, full smoke clean.
+
+**Honest limits of V2:**
+- The suit is *painted onto T-shirt geometry*: no real lapels, collar,
+  buttons or jacket opening in 3D — the shirt/tie are texture. At showcase
+  distance it reads as a dark suit; in extreme close-up the T-shirt's
+  silhouette (short-sleeve cuff over the painted long sleeve) gives it away.
+- Muscle shaping stretches the photographic texture slightly (a few percent
+  at the chest/arms); folds still read naturally at this scale.
+- Same face/hair/animation limits as V1 (one face, walk/run only, no idle).

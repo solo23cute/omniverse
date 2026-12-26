@@ -21,8 +21,18 @@ class_name ArmyTwins
 ## small "gear" nodes whose transforms are the head / spine pose deltas
 ## at that exact frame (computed from the model's own animation data),
 ## so every accessory sits exactly where the posed body puts it.
+##
+## V2 (Solo, 2026-12-25): the twins load derived bodies
+## (assets/models/twins-ciro.glb / twins-rio.glb, built by
+## make_twins_body.py from the same CC0 model) with a stronger athletic
+## build (broader shoulders, bigger arms, fuller lifted chest), an
+## upright no-slouch stance baked into the clips, and dark undertaker
+## suits re-painted on the model's own atlas — told apart by tie colour
+## (Ciro royal blue, Rio ice-silver) on top of the usual tells. The gear
+## deltas below are recomputed for the corrected clips.
 
-const MAN_PATH := "res://assets/models/casual-man-rigged.glb"
+const CIRO_PATH := "res://assets/models/twins-ciro.glb"
+const RIO_PATH := "res://assets/models/twins-rio.glb"
 const HAIR_PATH := "res://assets/models/ciro-hair.glb"
 const STAND_T := 0.25 # seconds into "walk" — the natural standing frame
 
@@ -32,7 +42,7 @@ static func build(parent: Node, pos: Vector3, kind: String, facing: float) -> No
 	root.position = pos
 	root.rotation.y = facing
 	parent.add_child(root)
-	var packed: PackedScene = load(MAN_PATH)
+	var packed: PackedScene = load(CIRO_PATH if kind == "ciro" else RIO_PATH)
 	if packed == null:
 		return root
 	var model := packed.instantiate()
@@ -72,17 +82,17 @@ static func _find_anim(n: Node) -> AnimationPlayer:
 ## a node with this transform track the posed body exactly.
 static func _head_delta() -> Transform3D:
 	return Transform3D(
-		Basis(Vector3(0.99759, -0.05115, -0.04682),
-			Vector3(0.04935, 0.99803, -0.03879),
-			Vector3(0.04871, 0.03638, 0.99815)),
-		Vector3(-0.0388, -0.0161, 0.1822))
+		Basis(Vector3(0.99664, -0.06336, -0.05180),
+			Vector3(0.04768, 0.96394, -0.26181),
+			Vector3(0.06653, 0.25847, 0.96373)),
+		Vector3(-0.0365, 0.0503, 0.4572))
 
 static func _spine_delta() -> Transform3D:
 	return Transform3D(
-		Basis(Vector3(0.99980, -0.00236, -0.01975),
-			Vector3(0.00446, 0.99426, 0.10686),
-			Vector3(0.01938, -0.10692, 0.99408)),
-		Vector3(0.0216, -0.0223, -0.0351))
+		Basis(Vector3(0.99979, -0.00270, -0.02011),
+			Vector3(0.00344, 0.99930, 0.03725),
+			Vector3(0.02000, -0.03731, 0.99910)),
+		Vector3(0.0227, -0.0241, 0.0419))
 
 static func _headgear(root: Node3D) -> Node3D:
 	var g := Node3D.new()
@@ -141,7 +151,7 @@ static func _vela(root: Node3D) -> void:
 	gear.transform = _spine_delta()
 	root.add_child(gear)
 	var back := Node3D.new()
-	back.position = Vector3(0.035, 1.335, -0.178)
+	back.position = Vector3(0.035, 1.335, -0.199) # torso is thicker now; same standoff from the back surface as before
 	back.rotation = Vector3(-0.06, 0.0, 0.40)
 	gear.add_child(back)
 	var leather := Army.plain(Color(0.25, 0.18, 0.12), 0.78)
