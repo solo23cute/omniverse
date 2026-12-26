@@ -118,3 +118,12 @@ geometry). The animal coats are code-generated textures over the
 Quaternius CC0 models credited above. The puffle is original Armyverse /
 SpriteHollow work, built from primitives and a small custom shader.
 See `docs/REALISM-PASS.md`.
+
+## Character pass (feat/armyverse-character-pass, unmerged)
+
+No new external assets. The skin, eye, hair and fabric detail is
+generated in code at runtime from the MakeHuman (CC0) model's own
+textures credited above: rebuilt skin albedo/normal/roughness maps, an
+enhanced eye texture, strand hair maps and woven fabric maps, plus one
+small original shader (`godot/shaders/skin.gdshader`) for wrap-light
+skin shading. See `docs/CHARACTER-PASS.md`.

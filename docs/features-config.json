@@ -532,6 +532,230 @@
    "name": "Tame wild animals → pets",
    "priority": "P2",
    "status": "planned"
+  },
+  {
+   "armyverse": "The character creator's core layer, and the direct fix for the 'cartoonish humans' verdict: a wide skintone range, skin-detail layers (freckles, moles, scars, vitiligo, stretch marks, body hair, face shine) and full skin overlays (pores, shading, anatomy definition), all non-default options layered over one strong realistic default — never a forced replacement. Builds on the realism pass's coated MakeHuman people. Survey doc/SIMS-SYSTEMS-SURVEY.md §1.5; shortlist #1.",
+   "from": "Sims CC survey",
+   "id": "sims_skin_system",
+   "name": "Skin system — skintones, details & overlays",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Strand-detailed hair in the character creator and at barber/salon visits in-world: many lengths and textures (straight, wavy, coily, braided, updos, bangs add-ons) plus facial hair and eyebrows as their own picks. Hair is a storytelling tool — Ciro's longer hair with blue streaks vs Rio's shorter cut (blue_flame_heir_origin, twin_brother) is exactly the distinction this system exists to make. Extends customization_deep. Survey §1.1; shortlist #2.",
+   "from": "Sims CC survey",
+   "id": "sims_realistic_hair",
+   "name": "Realistic hair, facial hair & brows",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The creator's shaping infrastructure: extra sliders (height, hip width, shoulder breadth, jaw angle, nose bridge, lip fullness, ear shape) plus one-click face/body/full-character presets as starting points. Powers age progression (characters start young and grow up), identical-but-distinct twins, and fast believable NPC variety across 49 districts and every world. Distinct from body_progression (stats/fitness) — this is shape. Survey §1.7; shortlist #3.",
+   "from": "Sims CC survey",
+   "id": "sims_sliders_presets",
+   "name": "Body & face sliders + presets",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Wardrobe depth organized the Sims way — tops, bottoms, full-body outfits, shoes — crossed with outfit categories (everyday, formal, athletic, sleep, party, swim, hot/cold weather, career uniforms) and released as themed sets per world and era: Old District retro, Neon Reach future, working uniforms for undertaker/doctor/police, faction looks. Bought in clothing stores, kept in home closets. Extends customization_deep (partial). Survey §1.2; shortlist #4.",
+   "from": "Sims CC survey",
+   "id": "sims_clothing_eras",
+   "name": "Clothing by slot, per world & era",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Buy-mode object families by room and function (sofas, beds, tables, storage, kitchen/bath fixtures, lighting, electronics, appliances) plus CLUTTER — the small lived-in items (books, mugs, utensils, toiletries, supplies) that make a room read as real. Released as themed room sets; dresses player homes AND player-run businesses (restaurants, the funeral home, shops) and gives the hospital its supplies. Feeds own_and_run_businesses. Survey §1.8; shortlist #5.",
+   "from": "Sims CC survey",
+   "id": "sims_furniture_clutter",
+   "name": "Furniture & clutter sets",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Build-mode structure families — wall coverings, flooring sets, roof patterns, windows, doors, stairs (incl. spiral), fences, columns, terrain paints — organized as coherent style sets per world/era, so the same families dress player homes and whole districts. The world-dressing backbone under world_flavor (partial). Survey §1.9; shortlist #6.",
+   "from": "Sims CC survey",
+   "id": "sims_architecture_families",
+   "name": "Architecture families per world & era",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The small items with the biggest identity payoff: jewelry, glasses (Rio's defining marker — twin_brother), hats, bags, gloves, nails, piercings, and tattoos by body region, sold in jewelry stores and tattoo parlors. Tattoos double as gang/faction ink (Hoodrats chapters, underworld markers for the criminal undertaker). Completes the 'tattoos new' note in customization_deep. Survey §1.3; shortlist #7.",
+   "from": "Sims CC survey",
+   "id": "sims_accessories_tattoos",
+   "name": "Accessories & tattoos",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Eye colors and shapes in the creator, with detailed irises and 3D lashes for close-ups (conversations, cutscenes). Split by world rule: humans stay natural; unnatural/fantasy eyes belong to demons, aliens and hybrids (see sims_occult_genetics). Survey §1.6; shortlist #8.",
+   "from": "Sims CC survey",
+   "id": "sims_eyes",
+   "name": "Eyes — natural & fantasy",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Cosmetic slots in the creator (eyeshadow, eyeliner, blush, lipstick, face paint, face shine/highlight) plus in-world salons. OPTIONAL per-character content — present as a choice, never a pushed default look (Solo's own no-makeup preference); subtle skin-finish options matter more here than glam. Survey §1.4; shortlist #9.",
+   "from": "Sims CC survey",
+   "id": "sims_makeup_options",
+   "name": "Makeup & skin-finish options",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Creator stance picks (choose your character's attitude in the creator) and an in-world photo mode with solo/group/couple/prop poses for story moments — twin confrontations, family photos, funeral-home scenes. Pairs with sims_walk_styles. Survey §1.11; shortlist #10.",
+   "from": "Sims CC survey",
+   "id": "sims_poses_photo",
+   "name": "Poses & photo mode",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The pet side of the creator: pet clothing and accessories, pet beds and home pet objects, coat variety — for the pet system behind animal_tamer_path (22 animal species + puffle pets) and the tamed animals from wild_taming. Solo's creature rule applies: Earth animals follow the realistic bar; puffles and alien creatures keep their own alien style with real detail. Survey §1.12; shortlist #10.",
+   "from": "Sims CC survey",
+   "id": "sims_pet_content",
+   "name": "Pet clothing, accessories & home pet objects",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Sims Gallery idea, single-player style: pre-built home templates and furnished room presets the player can drop in instead of building from scratch, developer-made district buildings, and player house designs saved locally as blueprints. No online gallery — everything offline, per the single-player rule. Survey §1.10.",
+   "from": "Sims CC survey",
+   "id": "sims_shared_blueprints",
+   "name": "Shared blueprints — lots, rooms & households",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Solo's panel, with an original Armyverse name — PROPOSED: 'Bear Den Command' (Solo to approve or rename; never a Sims mod name). One built-in panel hosting character, traits, needs, story and world control: population, aging rates, relationship decay, careers, money, NPC outfits, save cleanup. The hub every other sims_* system plugs into. Survey §2.1; mod shortlist #1.",
+   "from": "Sims mod survey",
+   "id": "sims_command_center",
+   "name": "Command center panel (proposed name: Bear Den Command)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Unplayed households across the 49 districts age, date, marry, have babies, move house, change jobs and die on their own, driven from sims_command_center. This is what makes the 'whole world simulation' feel inhabited between the player's actions — and the engine under the twins' world: people who know Rio is up to no good, families growing, plot twists landing in worlds the player isn't watching. Survey §2.1; mod shortlist #1.",
+   "from": "Sims mod survey",
+   "id": "sims_story_progression",
+   "name": "Story progression — NPC households live their own lives",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The interaction Solo specified: a changeable needs menu in the command center — tap (double-tap on mobile) or click a need like hunger to refuel it, and adjust money, skills, careers and relationships the same direct way. The command center's most-touched tab; the line between simulation and sandbox control sits where Solo sets it. Survey §2.2; mod shortlist #2.",
+   "from": "Sims mod survey",
+   "id": "sims_needs_panel",
+   "name": "Needs & direct-control panel (tap/click to refuel)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Characters start with Sims-style characteristics that help in-game, and once in-depth the player can ADD THEIR OWN TRAITS to boost what they need — created in the command center, not a downloads folder. Deeper than Sims mods dare: traits tied to bloodline (demon/angel/alien/hybrid), to school path (good school vs criminal school), and to life paths (mastermind brains, animal tamer), steering autonomy, moods, careers and social choices. Survey §2.3; mod shortlist #3.",
+   "from": "Sims mod survey",
+   "id": "sims_traits_system",
+   "name": "Traits & personality — incl. player-made traits",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Armyverse's core fiction as a system: demon, angel, alien and HYBRID life states as first-class, mixable states; powers with hard rules (Ciro's blue flame can't be broken; Rio's sealed ice); bloodline rolled at birth from the random parents (alien, human+alien, demon, angel, hybrid — or no parents: orphanage / aunt-and-uncle starts, with time travel back to meet them); occult genetics passing (or not passing) the supernatural side to children — the twins' kids can live normal lives. Anchors blue_flame_heir_origin, twin_brother and demon_friend_circle; per-world control of how much supernatural shows up. Survey §2.8; mod shortlist #4.",
+   "from": "Sims mod survey",
+   "id": "sims_occult_genetics",
+   "name": "Occult system — life states, hybrids & genetics",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The machinery under both twins' endings: attraction and dating, marriage, kids, adoption/foster starts, custody, family-story events. Rio's fork (choose family → wife, kids, a good life; refuse → alone with the whole world) and Ciro's test (never abandon his brother) run on this system, not just cutscenes — and a criminal past never locks anyone out of the family ending. Extends friend_activities. Survey §2.4; mod shortlist #5.",
+   "from": "Sims mod survey",
+   "id": "sims_relationship_family",
+   "name": "Relationship & family depth",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Every job playable — no rabbit holes: careers with interviews, ladders and active work (building on side_careers, working_hospital and life_paths), and school you TRAVEL TO WITH your character and actually attend, learning real skills including coding and criminal skills. Which school — good school or criminal school — is decided by your parents and family background (see sims_occult_genetics for the start roll). Survey §2.6; mod shortlist #6.",
+   "from": "Sims mod survey",
+   "id": "sims_careers_school",
+   "name": "Careers & playable school",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Feelings built from many small moods with inertia, memories characters carry and talk about, and appearance tells (tears, blushing, injuries). In Armyverse this is the emotional engine: rebirth WITH memory (rebirth_memory, life_paths) runs on it — 'he remembers what he did last life' — and so do Ciro's guilt-and-healing arc and Rio's resentment. Survey §2.5; mod shortlist #7.",
+   "from": "Sims mod survey",
+   "id": "sims_emotions_memory",
+   "name": "Emotions & memory system",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Solo's life paths (life_paths) formalized as aspiration chains with milestones and reward traits: president, mafia leader, world ruler, criminal mastermind, animal tamer, hero — or the family path. Makes the twins' forks legible: the game shows what 'choosing family' and 'never abandoning your brother' build toward, life by life. Survey §2.11; mod shortlist #8.",
+   "from": "Sims mod survey",
+   "id": "sims_life_path_aspirations",
+   "name": "Life paths as aspirations",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Built-in builder tooling: an organized, searchable, favoritable object catalog per world/era, plus precision placement — nudge, elevate, rotate/tilt and scale by exact numbers, placing objects beyond the front door into yard and street — in build AND live mode, so players can rearrange their restaurant or funeral home between customers. Survey §2.9; mod shortlist #9.",
+   "from": "Sims mod survey",
+   "id": "sims_build_tools",
+   "name": "Build & live-mode precision tools",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The command center's world tab: per-world population and occult mix (who lives in this era? how many demons walk this district?), home-world and travel rules for the rocket/vehicle travel between worlds — travel that is also TIME travel, each world in its own time with its own plot twists — and tuning for the real-world events system. Foundation already in: world_events_system, event_hurricane and event_tornado are HAVE; population and time-travel controls are the planned half. Survey §2.14 + §2.15; mod shortlist #10.",
+   "from": "Sims mod survey",
+   "id": "sims_world_controls",
+   "name": "World controls — population, travel/time & events",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Bank accounts, cards, loans and interest, and household/business contracts: loans to buy a business, debts that create story pressure, money moved by other people on the mastermind path. Turns own_and_run_businesses and empire_building from menus into systems; sits alongside stock_market. Survey §2.7; mod shortlist #11.",
+   "from": "Sims mod survey",
+   "id": "sims_banking_economy",
+   "name": "Banking & business economy",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Places with rules, settable per lot in the command center: this bar attracts underworld types, this school boosts brains, this restaurant draws critics, dress codes, venue staffing. Gives every enterable building — schools, hospitals, gang territory, the funeral home, player businesses — a mechanical identity, not just a look. Survey §2.10; mod shortlist #12.",
+   "from": "Sims mod survey",
+   "id": "sims_lot_rules",
+   "name": "Lot & place rules",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sicknesses with symptoms and cures, injuries, and clinic check-ups (vitals, long-term health) — the gameplay that makes the enterable hospital (working_hospital) a place you visit as a patient and work in as the doctor, not just a set. Funerals stay Ciro's trade: the undertaker side of life-and-death lives in his career, here. Survey §2.5; mod shortlist #12.",
+   "from": "Sims mod survey",
+   "id": "sims_health_system",
+   "name": "Health system — illness, injury & check-ups",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The friction-fixes shipped as settings instead of mods: autonomy strictness, NPC self-care behaviour, event frequency (how often hurricanes/tornadoes strike), and other player-facing tuning in the command center. Design lesson kept: Armyverse's systems stay modular (worlds, events, traits as separable modules) so new worlds reuse them. Survey §2.13; mod shortlist #12.",
+   "from": "Sims mod survey",
+   "id": "sims_autonomy_settings",
+   "name": "Autonomy & quality-of-life settings",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The behaviour layer of §1.11's poses: selectable walk styles and idle/reaction variety so crowds don't all move identically (the realism bar), and character tells — Rio's forced, hungry body language vs Ciro's steadiness, demon friends with inhuman idles. Pairs with sims_poses_photo. Survey §2.12.",
+   "from": "Sims mod survey",
+   "id": "sims_walk_styles",
+   "name": "Walk styles, idles & animation variety",
+   "priority": "P3",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
