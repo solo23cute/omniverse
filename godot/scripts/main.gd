@@ -60,7 +60,7 @@ const CAR_COLORS := [Color(0.45, 0.02, 0.08), Color(0.02, 0.25, 0.35), Color(0.7
 	Color(0.55, 0.25, 0.05), Color(0.25, 0.10, 0.45), Color(0.85, 0.80, 0.75)]
 
 func _ready() -> void:
-	capture_mode = "--capture" in OS.get_cmdline_user_args()
+	capture_mode = "--capture" in OS.get_cmdline_user_args() or "--rail-capture" in OS.get_cmdline_user_args()
 	_build_environment()
 	_build_water()
 	_build_world()
@@ -70,7 +70,10 @@ func _ready() -> void:
 	_update_proximity(true)
 	if capture_mode:
 		player.set_capture_mode(true)
-		_run_capture()
+		if "--rail-capture" in OS.get_cmdline_user_args():
+			_run_rail_capture()
+		else:
+			_run_capture()
 	elif "--smoke" in OS.get_cmdline_user_args():
 		_run_smoke()
 	else:
@@ -210,10 +213,17 @@ func _build_transit_and_events() -> void:
 var showcase: Dictionary = {}
 
 ## Realism pass showcase: the Ferreira twins wait on the Liberty West El
-## platform (Ciro with Vela on his back, Rio in his glasses), a detailed
-## puffle keeps them company, and a coat-detailed deer has wandered in off
+## platform (Ciro with Vela on his back, Rio in his glasses), a puffle
+## keeps them company, and a coat-detailed deer has wandered in off
 ## the harbour streets below. Permanent world dressing, placed where the
 ## pass rebuilt the stations — see docs/REALISM-PASS.md.
+##
+## Real-model pass (2026-12-25): the puffle is now the ACTUAL Puffle model
+## from Solo's Puffle Rush files, and the platform hosts the whole pet
+## registry from those files — every model-backed puffle type as a pet,
+## colour variants riding on the white Puffle Rush model, and the Puffle
+## Rush player puffle itself visiting from its game. See
+## docs/PUFFLE-REAL-MODEL.md.
 func _build_showcase() -> void:
 	var lc: Dictionary = GameState.district_by_id.get("liberty", {})
 	var c := Vector3(float(lc.get("x", 0)), 0, float(lc.get("z", 0)))
@@ -221,6 +231,31 @@ func _build_showcase() -> void:
 	showcase["ciro"] = ArmyTwins.build(world_root, c + Vector3(-51.5, plat_y, -5.6), "ciro", -1.25)
 	showcase["rio"] = ArmyTwins.build(world_root, c + Vector3(-50.2, plat_y, -5.9), "rio", -1.45)
 	showcase["puffle"] = ArmyPuffle.build(world_root, c + Vector3(-49.4, plat_y, -4.7))
+	# The main character of Puffle Rush — the white puffle the player
+	# plays as — visiting Armyverse next to the twins.
+	showcase["visitor"] = ArmyPuffle.build(world_root,
+		c + Vector3(-48.5, plat_y, -5.4), Color.WHITE, Color.WHITE,
+		"white", "Puffle Rush Visitor")
+	# The pet lineup: every other model-backed puffle type from the
+	# Puffle/Candy Rush files, plus colour variants on the white model
+	# (Puffle Rush's own skin system).
+	var pets: Array = []
+	var lineup := ["puffle2", "puffle_new", "puffle_copy", "blue_puffle",
+		"bunny", "crystal_creature", "donut_sphere", "fluffy_creature",
+		"galaxy_ram", "penguin", "cute_penguin", "pink_fluffy", "sprite",
+		"confetti", "glitter"]
+	for i in lineup.size():
+		pets.append(ArmyPuffle.build(world_root,
+			c + Vector3(-47.8 + float(i) * 0.85, plat_y, -4.15),
+			Color.WHITE, Color.WHITE, lineup[i]))
+	var variants := [[Color(0.55, 0.42, 0.95), "Violet Puffle"],
+		[Color(0.45, 0.95, 0.65), "Mint Puffle"],
+		[Color(1.0, 0.55, 0.75), "Pink Puffle"]]
+	for j in variants.size():
+		pets.append(ArmyPuffle.build(world_root,
+			c + Vector3(-47.8 + float(lineup.size() + j) * 0.85, plat_y, -4.15),
+			variants[j][0], Color.WHITE, "white", variants[j][1]))
+	showcase["pets"] = pets
 	var deer := ArmyAnimal.spawn(world_root, c + Vector3(-31.5, 0.1, -13.0),
 		"deer", c + Vector3(-31.5, 0, -13.0), 1.2)
 	showcase["deer"] = deer
@@ -313,6 +348,15 @@ func _build_multimeshes(parent: Node) -> void:
 	win_mesh.size = Vector3(0.95, 1.25, 0.07)
 	_make_mm(parent, win_mesh, Army.glass(), ctx.win_dark)
 	_make_mm(parent, win_mesh, Army.lit_window(), ctx.win_lit)
+	# building pass: showcase window dressing — varied reflective glass,
+	# frames, sills and AC units as scaled unit boxes
+	_make_mm(parent, win_mesh, Army.glass2(), ctx.win_glass2_xf)
+	var unit_box := BoxMesh.new()
+	unit_box.size = Vector3.ONE
+	_make_mm(parent, unit_box, Army.plain(Color(0.16, 0.15, 0.16), 0.45, 0.6), ctx.win_frame_xf)
+	_make_mm(parent, unit_box, Army.plain(Color(0.60, 0.58, 0.55), 0.85), ctx.win_sill_xf)
+	_make_mm(parent, unit_box, Army.plain(Color(0.58, 0.60, 0.63), 0.5, 0.55), ctx.ac_xf)
+	_make_mm(parent, unit_box, Army.plain(Color(0.20, 0.20, 0.22), 0.6, 0.4), ctx.ac_face_xf)
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.14
 	trunk_mesh.bottom_radius = 0.2
@@ -487,7 +531,7 @@ func _era_car_kind(d: Dictionary, rng: RandomNumberGenerator) -> String:
 		return "sports"
 	if era == "eighties":
 		return ["classic", "sports", "sedan"][rng.randi() % 3]
-	var kinds := ["sedan", "sedan", "lowrider", "classic", "sports", "truck"]
+	var kinds := ["sedan", "sedan", "suv", "pickup", "lowrider", "classic", "sports", "truck"]
 	return kinds[rng.randi() % kinds.size()]
 
 func _spawn_tokens(d: Dictionary) -> void:
@@ -623,7 +667,7 @@ func _board_train(stop: Dictionary) -> void:
 	player.set_process(false)
 	drive_cam.current = true
 	GameState.emit_toast("🚇 Riding the %s line toward %s. E gets off at the next stop." % [
-		tr.line_name, tr.station_name(1 - tr.at_station)], "info")
+		tr.line_name, tr.next_station_name()], "info")
 
 func _try_alight() -> void:
 	var tr = GameState.riding_train
@@ -974,7 +1018,7 @@ func _process(delta: float) -> void:
 	elif GameState.riding_train != null:
 		var tr2 = GameState.riding_train
 		hud.set_prompt("🚇 Riding the %s — next: %s · E at a station to get off" % [
-			tr2.line_name, tr2.station_name(1 - tr2.at_station) if tr2.state == "dwell" else "…"])
+			tr2.line_name, tr2.next_station_name()])
 	elif GameState.driving:
 		hud.set_prompt("E — get out · R — radio")
 	else:
@@ -1049,7 +1093,7 @@ func _run_smoke() -> void:
 		" portals=", ctx.portals.size(), " tokens=", ctx.tokens.size(),
 		" workout=", ctx.workout_spots.size(),
 		" active=", active_districts.keys(), " player_pos=", player.global_position)
-	# ---- detail pass: ride the El from Liberty West to Liberty East ----
+	# ---- rail link: the El is ONE through line, Frostbay ⇄ Los Muelles ----
 	# long dwell (still time-compressed) so the smoke can reliably catch
 	# the train standing at each station
 	for tr in [transit.el_train, transit.sub_train]:
@@ -1057,18 +1101,42 @@ func _run_smoke() -> void:
 		tr.time_scale = 6.0
 	var lc: Dictionary = GameState.district_by_id["liberty"]
 	var lc_c := Vector3(float(lc["x"]), 0, float(lc["z"]))
-	transit.el_train.debug_goto_station(0)
+	var el_names: Array = []
+	for st in transit.el_train.stops:
+		el_names.append(str(st["name"]))
+	print("SMOKE_EL stops=", el_names, " span_ok=", transit.el_structure_span_ok())
+	transit.el_train.debug_goto_station(1) # Liberty West
 	player.global_position = lc_c + Vector3(-42, 8.3, -4.9)
 	await get_tree().create_timer(0.4).timeout
 	_try_interact()
 	print("SMOKE_EL boarded=", GameState.riding_train != null)
 	var arrived := await _wait_until(func() -> bool:
 		return GameState.riding_train != null and transit.el_train.state == "dwell" \
-			and transit.el_train.at_station == 1, 40.0)
+			and transit.el_train.at_station == 2, 40.0)
 	print("SMOKE_EL arrived_east=", arrived)
 	_try_interact() # alight
 	print("SMOKE_EL alighted=", GameState.riding_train == null,
 		" near_east_platform=", player.global_position.distance_to(lc_c + Vector3(42, 8.0, -4.9)) < 4.0)
+	# ride on across the district line into the next city: Liberty East
+	# -> Los Muelles, watching the train cross the old end of the line
+	transit.el_train.debug_goto_station(2) # Liberty East
+	player.global_position = lc_c + Vector3(42, 8.3, -4.9)
+	await get_tree().create_timer(0.4).timeout
+	_try_interact() # board again
+	print("SMOKE_EL boarded_east=", GameState.riding_train != null)
+	var crossed_box := [false] # boxed: GDScript lambdas capture values, not vars
+	var arrived_muelles := await _wait_until(func() -> bool:
+		if GameState.riding_train != null and transit.el_train.global_position.x > 76.0:
+			crossed_box[0] = true # past the old Liberty-only end of the track
+		return GameState.riding_train != null and transit.el_train.state == "dwell" \
+			and transit.el_train.at_station == 3, 60.0)
+	print("SMOKE_EL crossed_boundary=", crossed_box[0], " arrived_muelles=", arrived_muelles)
+	_try_interact() # alight in Los Muelles
+	var lm: Dictionary = GameState.district_by_id["los_muelles"]
+	var lm_c := Vector3(float(lm["x"]), 0, float(lm["z"]))
+	print("SMOKE_EL alighted_muelles=", GameState.riding_train == null,
+		" near_muelles_platform=", player.global_position.distance_to(lm_c + Vector3(42, 8.0, -4.9)) < 4.0,
+		" district=", str(GameState.district_at(player.global_position).get("id", "")))
 	# ---- subway: Centro street entrance -> ride -> Liberty -> street ----
 	var cc: Dictionary = GameState.district_by_id["centro"]
 	var cc_c := Vector3(float(cc["x"]), 0, float(cc["z"]))
@@ -1118,24 +1186,77 @@ func _run_smoke() -> void:
 		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
 		" deer_coat=", sc_deer != null and sc_deer.has_meta("coat_detail"),
 		" twins_feet_y=", snappedf(sc_ciro.global_position.y, 0.01) if sc_ciro else -1.0)
-	# ---- puffle world pass: companion herd spawned, models loaded ----
-	var comps: Array = showcase.get("companions", [])
-	var comp_ok := 0
-	var comp_kinds := {}
-	for cp in comps:
-		var n := cp as Node3D
-		if n != null and n.has_meta("is_companion") and n.has_meta("is_puffle"):
-			comp_ok += 1
-			comp_kinds[String(n.get_meta("companion_type")) + "_" + String(n.get_meta("companion_finish"))] = true
-	print("SMOKE_COMPANIONS count=", comp_ok, " kinds=", comp_kinds.size(),
-		" herd=", String(showcase.get("pw_herd", "")),
-		" models=", ArmyCompanions.MODEL_KEYS.size(),
-		" types=", ArmyCompanions.TYPES.size(),
-		" finishes=", ArmyCompanions.FINISHES.size(),
-		" wariness_infinite_ninjapaw=", snappedf(ArmyCompanions.wariness("ninjapaw", "infinite"), 0.01),
-		" wariness_classic_dwellie=", snappedf(ArmyCompanions.wariness("dwellie", "classic"), 0.01))
+	# ---- character pass: both twins carry the skin system ----
+	print("SMOKE_CHARACTER ciro_humanized=", sc_ciro != null and sc_ciro.has_meta("humanized"),
+		" rio_humanized=", sc_rio != null and sc_rio.has_meta("humanized"))
+	# ---- building pass: the showcase districts got the facade treatment ----
+	print("SMOKE_BUILDING detailed=", ctx.detailed_buildings,
+		" frames=", ctx.win_frame_xf.size(), " sills=", ctx.win_sill_xf.size(),
+		" ac=", ctx.ac_xf.size(), " glass2=", ctx.win_glass2_xf.size())
+	# ---- sinking-cars fix: wheels rest ON the surface, never in it ----
+	# (Solo's Westside report — parked cars seeping into the grass, and the
+	# same on the Causeway deck. Root causes: the car collision box
+	# floated 0.20 above the wheel-contact plane, and the ground/deck
+	# colliders sat below their visible surfaces; the harbour bridge deck
+	# had no collider at all. _car_clearance raycasts the real physics
+	# surface under each car and compares it with the wheel plane.)
+	player.global_position = ws_c + Vector3(30, 0.3, 30)
+	_update_proximity(true)
+	await get_tree().create_timer(1.6).timeout
+	var ws_checked := 0
+	var ws_worst := 0.0
+	for n in active_districts.get("westside", []):
+		if n is ArmyCar:
+			ws_checked += 1
+			ws_worst = maxf(ws_worst, absf(_car_clearance(n)))
+	print("SMOKE_CARS westside_checked=", ws_checked,
+		" worst_clearance=", snappedf(ws_worst, 0.001),
+		" ok=", ws_checked >= 5 and ws_worst <= 0.06)
+	# a car dropped on the Causeway deck and one on the harbour bridge:
+	# settle, measure, clean up
+	var deck_car := ArmyCar.build_car(self, cw_c() + Vector3(150, 1.7, 0), 0.0,
+		"sedan", Color(0.3, 0.3, 0.35), "causeway")
+	var bridge_car := ArmyCar.build_car(self, lc_c + Vector3(0, 7.7, -95), 0.0,
+		"sedan", Color(0.3, 0.3, 0.35), "liberty")
+	await get_tree().create_timer(1.6).timeout
+	var deck_cl := _car_clearance(deck_car)
+	var bridge_cl := _car_clearance(bridge_car)
+	print("SMOKE_CARS causeway_deck=", snappedf(deck_cl, 0.001),
+		" harbour_bridge=", snappedf(bridge_cl, 0.001),
+		" ok=", absf(deck_cl) <= 0.06 and absf(bridge_cl) <= 0.06)
+	deck_car.queue_free()
+	bridge_car.queue_free()
+	# traffic, sampled mid-drive in a district no event ever evacuated
+	# (Westside's traffic was still stood down after the tornado test):
+	# driving cars rest on the same ground plane as parked ones
+	player.global_position = cc_c + Vector3(30, 0.3, 30)
+	_update_proximity(true)
+	await get_tree().create_timer(1.2).timeout
+	var tr_checked := 0
+	var tr_worst := 0.0
+	for n in active_districts.get("centro", []):
+		if n is ArmyCar and (n as ArmyCar).mode == "traffic":
+			tr_checked += 1
+			tr_worst = maxf(tr_worst, absf(_car_clearance(n)))
+	print("SMOKE_CARS traffic_checked=", tr_checked,
+		" worst_clearance=", snappedf(tr_worst, 0.001),
+		" ok=", tr_checked >= 1 and tr_worst <= 0.06)
 	print("SMOKE_DONE")
 	get_tree().quit()
+
+## Wheel-contact clearance for a car: raycast the static world straight
+## down through the car's centre and compare the surface height with the
+## car's origin (the tyre bottoms sit exactly at the origin). 0.0 means
+## resting on the surface; negative means sunk into it; 999 means there
+## is no surface under the car at all.
+func _car_clearance(car: ArmyCar) -> float:
+	var from := car.global_position + Vector3(0, 2.5, 0)
+	var to := car.global_position + Vector3(0, -3.0, 0)
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 999.0
+	return car.global_position.y - (hit["position"] as Vector3).y
 
 func _run_capture() -> void:
 	var out_dir := "/tmp"
@@ -1150,6 +1271,19 @@ func _run_capture() -> void:
 	await get_tree().create_timer(1.5).timeout
 	if "--realism-only" in OS.get_cmdline_user_args():
 		await _capture_realism(out_dir)
+		print("CAPTURE_DONE")
+		get_tree().quit()
+		return
+	if "--real-people-only" in OS.get_cmdline_user_args():
+		await _capture_real_people(out_dir)
+	if "--puffle-fix" in OS.get_cmdline_user_args():
+		await _capture_puffle_fix(out_dir)
+	if "--vehicles-only" in OS.get_cmdline_user_args():
+		await _capture_vehicles(out_dir)
+	if "--character-only" in OS.get_cmdline_user_args():
+		await _capture_character(out_dir)
+	if "--building-only" in OS.get_cmdline_user_args():
+		await _capture_building(out_dir)
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
@@ -1196,10 +1330,10 @@ func _run_capture() -> void:
 	_update_environment(0.016)
 	await _take(capture_cam, cw_c() + Vector3(110, 2.5, 26), cw_c() + Vector3(20, 0.5, -2), out_dir + "/water-causeway-844x390.png")
 	# 9 — the El train dwelling at Liberty West station, from the platform
-	transit.el_train.debug_goto_station(0)
+	transit.el_train.debug_goto_station(1)
 	await _shot_at("liberty", Vector3(-42.0, 8.3, -4.9), Vector3(-16.0, 9.2, -8.5), Vector3(-48.0, 8.2, -1.0), out_dir, "el-station")
 	# 10 — riding the El: chase view of your train mid-line, over the avenue
-	transit.el_train.debug_goto_station(0)
+	transit.el_train.debug_goto_station(1)
 	transit.el_train._s = 0.45
 	transit.el_train.state = "run"
 	transit.el_train.global_position = transit.el_train.from.lerp(transit.el_train.to, 0.45)
@@ -1256,6 +1390,57 @@ func _run_capture() -> void:
 	print("CAPTURE_DONE")
 	get_tree().quit()
 
+## Rail-link captures: godot --path . -- --rail-capture --out=/abs/dir
+## Re-shoots the el-station-street camera (the same framing as the
+## realism pass's street shot of Liberty West) plus the two views that
+## prove the fix: the track running the whole road past its old end,
+## and the line crossing the district boundary into Los Muelles with a
+## train mid-crossing.
+func _run_rail_capture() -> void:
+	var out_dir := "/tmp"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+	get_window().size = Vector2i(844, 390)
+	capture_cam = Camera3D.new()
+	capture_cam.fov = 58.0
+	add_child(capture_cam)
+	capture_cam.current = true
+	await get_tree().create_timer(1.5).timeout
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	player.visible = false
+	var lcw := Vector3(float(GameState.district_by_id["liberty"]["x"]), 0,
+		float(GameState.district_by_id["liberty"]["z"]))
+	# 1 — the SAME street camera as the realism pass's el-station-street
+	# shot: Liberty West station house in the foreground, the structure
+	# running away down the avenue
+	transit.el_train.debug_goto_station(1)
+	player.global_position = lcw + Vector3(-38.0, 0.2, 6.0)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, lcw + Vector3(-47.5, 1.9, 7.5), lcw + Vector3(-30.5, 3.4, -8.0),
+		out_dir + "/el-station-street.png")
+	# 2 — standing at the OLD east end of the line (avenue x = +76, where
+	# the deck used to stop mid-road) looking east: the track now runs
+	# straight through the boundary and on down Los Muelles' avenue
+	player.global_position = lcw + Vector3(64, 0.2, 10)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, lcw + Vector3(64, 2.4, 11), lcw + Vector3(170, 7.4, 0),
+		out_dir + "/el-track-full-length.png")
+	# 3 — high over the Liberty/Los Muelles boundary with the train
+	# mid-crossing on the through line
+	transit.el_train.debug_goto_segment(2, 0.35)
+	player.global_position = transit.el_train.rider_anchor.global_position
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, lcw + Vector3(52, 30, 54), lcw + Vector3(168, 6, -2),
+		out_dir + "/el-city-connection.png")
+	print("RAIL_CAPTURE_DONE")
+	get_tree().quit()
+
 ## Realism pass captures: the rebuilt stations, the twins, the puffle and
 ## the coat-detailed deer. Camera positions are Liberty-district-local,
 ## matching _shot_at's convention; the subway shot is absolute, like the
@@ -1264,7 +1449,7 @@ func _capture_realism(out_dir: String) -> void:
 	GameState.day_time = 10.8
 	_mood = "clear"
 	GameState.in_subway = false
-	transit.el_train.debug_goto_station(0)
+	transit.el_train.debug_goto_station(1) # Liberty West, where the twins wait
 	player.visible = false
 	_set_showcase_labels(false) # portraits read better without name billboards
 	# R1 — Liberty West El station along the platform: canopy, tactile edge,
@@ -1307,15 +1492,191 @@ func _capture_realism(out_dir: String) -> void:
 		await _take(capture_cam, pw_anchor + Vector3(-4.5, 1.6, 9.0),
 			pw_anchor + Vector3(0, 0.7, 5.2), out_dir + "/puffle-world-nest-844x390.png")
 
+## Real-people proof captures: the twins again, from EXACTLY the realism
+## pass's R3/R4/R5 camera setups, so Solo can compare the real model
+## against the old MakeHuman twins directly. Saved under the review
+## names (no size suffix), same as the character pass.
+func _capture_real_people(out_dir: String) -> void:
+## Puffle fix captures: the rebuilt puffle at the realism pass's exact
+## portrait framing (R6), plus a two-shot beside Ciro for scale.
+func _capture_puffle_fix(out_dir: String) -> void:
+## Vehicle pass captures: a fixed showcase of cars on Centro's centre-cross
+## road — same spawns, same cameras every run, so the before/after shots of
+## the car rebuild compare honestly. Cars are spawned parked (mode stays
+## "parked", physics settles them onto the road) and the player is hidden.
+func _capture_vehicles(out_dir: String) -> void:
+	GameState.day_time = 11.0
+	_mood = "clear"
+	GameState.in_subway = false
+	player.visible = false
+	var cc: Dictionary = GameState.district_by_id["centro"]
+	var c := Vector3(float(cc["x"]), 0, float(cc["z"]))
+	player.global_position = c + Vector3(0, 0.2, 26)
+	_update_proximity(true)
+	_update_environment(0.016)
+	# V1 — the "player car": one sedan in the south lane east of the plaza
+	# (away from the portal arch), front 3/4 close-up
+	ArmyCar.build_car(self, c + Vector3(38.0, 0.15, 3.0), PI * 0.5, "sedan", Color(0.45, 0.02, 0.08), "centro")
+	# V2 — street row: four cars parked along the vertical road's east kerb,
+	# one more in the west lane as if mid-traffic
+	var row := [["sedan", Color(0.02, 0.25, 0.35)], ["cab", Color(0.85, 0.65, 0.08)],
+		["sports", Color(0.75, 0.55, 0.1)], ["classic", Color(0.10, 0.35, 0.15)]]
+	for i in row.size():
+		ArmyCar.build_car(self, c + Vector3(4.2, 0.15, 18.0 + i * 7.5), 0.0, row[i][0], row[i][1], "centro")
+	ArmyCar.build_car(self, c + Vector3(-2.8, 0.15, 30.0), PI, "sedan", Color(0.65, 0.65, 0.68), "centro")
+	# V3 — the full variety lineup along the centre road's north lane, east side
+	var kinds := ["sedan", "suv", "pickup", "sports", "lowrider", "classic", "cab", "truck"]
+	for i in kinds.size():
+		ArmyCar.build_car(self, c + Vector3(18.0 + i * 7.0, 0.15, -3.0), PI * 0.5, kinds[i],
+			CAR_COLORS[i % CAR_COLORS.size()], "centro")
+	await get_tree().create_timer(4.5).timeout # cars settle; district banner fades
+	_update_environment(0.016)
+	for n in get_children():
+		if n is ArmyCar:
+			print("VEH_Y kind=", (n as ArmyCar).kind, " y=", snappedf((n as ArmyCar).global_position.y, 0.001),
+				" pos=", (n as ArmyCar).global_position)
+	await _take(capture_cam, c + Vector3(34.2, 1.25, 7.4), c + Vector3(38.3, 0.62, 3.0), out_dir + "/veh-player.png")
+	await _take(capture_cam, c + Vector3(10.5, 1.6, 11.0), c + Vector3(3.2, 0.8, 30.0), out_dir + "/veh-traffic.png")
+	await _take(capture_cam, c + Vector3(11.0, 2.6, 11.5), c + Vector3(46.0, 0.6, -3.2), out_dir + "/veh-variety.png")
+	player.visible = true
+## Character pass captures: the twins again, from EXACTLY the realism
+## pass's R3/R4/R5 camera setups, so Solo can compare before/after
+## directly. Saved under the review names (no size suffix).
+func _capture_character(out_dir: String) -> void:
+## Building pass captures: the grain fix + facade treatment, shot from
+## the SAME angles as earlier passes so Solo can compare directly —
+## B1 is the realism pass's El-street camera, B5 is the detail pass's
+## westside-lowriders camera (the dry-roads proof), B6 matches the
+## detail pass's causeway-driving framing.
+func _capture_building(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false)
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	# V3 crown views: high three-quarter shots of each twin's head so the
+	# hair covering the crown and the hairline can be judged directly.
+	for key in ["ciro", "rio"]:
+		var tw := showcase.get(key) as Node3D
+		if tw == null:
+			continue
+		var hp := tw.global_position + Vector3(0, 1.70, 0)
+		var fwd := tw.global_transform.basis.z.normalized()
+		var side := tw.global_transform.basis.x.normalized()
+		var cam := hp + fwd * 0.55 + side * 0.30 + Vector3(0, 0.55, 0)
+		await _take(capture_cam, cam, hp, out_dir + "/" + key + "-crown.png")
+	_set_showcase_labels(false) # portraits read better without name billboards
+	# hold the puffle still, facing front, so the portrait shows the design
+	var pf := showcase.get("puffle") as ArmyPuffle
+	if pf:
+		pf.set_process(false)
+		var pb := pf.get_child(0) as Node3D # _body, added first in _build_body
+		if pb:
+			pb.rotation.y = 0.0
+			pb.position.y = 0.0
+	# P1 — the puffle close-up: identical framing to realism R6
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "puffle-closeup")
+	# P2 — in the world beside Ciro on the platform, for scale: shot from
+	# the west end (Ciro's front), puffle mid-ground at his side
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
+	_set_showcase_labels(true)
+	player.visible = true
+
+	_set_showcase_labels(false)
+	# Ciro close first (same setup as realism R4), then Rio (R5), then
+	# the twins (R3) — close-ups are the point of this pass.
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	_set_showcase_labels(true)
+	player.visible = true
+
+func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, path: String) -> void:
+	var d: Dictionary = GameState.district_by_id[district_id]
+	var c := Vector3(float(d["x"]), 0, float(d["z"]))
+	player.global_position = c + player_off
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, c + cam_pos, c + look, path)
+	# B1 — Liberty street under the El, realism R2's exact camera
+	await _shot_at("liberty", Vector3(-38.0, 0.2, 6.0), Vector3(-47.5, 1.9, 7.5), Vector3(-30.5, 3.4, -8.0), out_dir, "building-street")
+	# B2 — close on a tenement facade: brick at world scale, framed
+	# windows, string courses, AC units
+	await _shot_at("liberty", Vector3(-22.0, 0.2, -6.0), Vector3(-16.5, 2.4, -9.0), Vector3(-23.5, 7.5, -22.0), out_dir, "building-facade")
+	# B3 — street level at the diner storefront (plot -50,-22, faces +z)
+	await _shot_at("liberty", Vector3(-50.0, 0.2, -6.0), Vector3(-57.5, 2.2, -6.5), Vector3(-48.0, 2.4, -15.0), out_dir, "building-storefront")
+	# B4 — the whole district from above the harbour side
+	await _shot_at("liberty", Vector3(0.0, 0.2, 0.0), Vector3(-88.0, 34.0, 58.0), Vector3(10.0, 2.0, -20.0), out_dir, "building-wide")
+	# B5 — Westside Lowrider Row at golden hour: DRY roads or it didn't happen
+	GameState.day_time = 16.5
+	_mood = "golden"
+	player.visible = true
+	await _shot_at("westside", Vector3(30.0, 0.2, 36.0), Vector3(33.0, 2.0, 44.0), Vector3(33.0, 1.2, 29.0), out_dir, "building-westside-dry")
+	# B6 — the Causeway deck, detail pass driving-shot framing, static
+	GameState.day_time = 12.0
+	_mood = "clear"
+	player.visible = false
+	player.global_position = cw_c() + Vector3(82, 1.0, 3)
+	_update_proximity(true)
+	_update_environment(0.016)
+	# a settled car on the deck, in frame: proof the deck carries a car
+	# at its surface (sinking-cars fix — it used to sit 30 cm into the
+	# deck, resting on a collider hidden under the visible surface)
+	var deck_proof := ArmyCar.build_car(self, cw_c() + Vector3(95, 1.7, 0), -PI * 0.5,
+		"sedan", Color(0.45, 0.02, 0.08), "causeway")
+	await get_tree().create_timer(0.8).timeout
+	await _take(capture_cam, cw_c() + Vector3(72.5, 4.2, 5.5), cw_c() + Vector3(96.0, 2.0, 0.0), out_dir + "/building-causeway-844x390.png")
+	deck_proof.queue_free()
+
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.
 func _set_showcase_labels(vis: bool) -> void:
 	for key in showcase:
+		if not (showcase[key] is Node):
+			continue # e.g. the pets list — its labels are handled per-puffle
 		var n := showcase[key] as Node
 		if n == null:
 			continue
 		for lbl in n.find_children("*", "Label3D", true, false):
 			(lbl as Label3D).visible = vis
+
+## Real-model pass captures: the REAL Puffle model at the puffle-fix
+## pass's exact framings (close-up + beside Ciro), plus the platform pet
+## lineup. Every puffle is held still, facing front.
+func _capture_puffle_model(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false)
+	var all_puffles: Array = []
+	if showcase.get("puffle") != null:
+		all_puffles.append(showcase["puffle"])
+	if showcase.get("visitor") != null:
+		all_puffles.append(showcase["visitor"])
+	all_puffles.append_array(showcase.get("pets", []))
+	for pet in all_puffles:
+		var pn := pet as ArmyPuffle
+		if pn != null:
+			pn.hold_still()
+			for lbl in pn.find_children("*", "Label3D", true, false):
+				(lbl as Label3D).visible = false
+	# P1 — the puffle close-up: identical framing to realism R6 / puffle-fix P1
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "puffle-closeup")
+	# P2 — in-world on the platform: the west end (Ciro's front), puffle mid-ground
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
+	# P3 — the pet lineup along the platform, seen from its east end
+	await _shot_at("liberty", Vector3(-38.0, 8.3, -4.15), Vector3(-31.5, 8.75, -3.1), Vector3(-44.0, 8.10, -4.3), out_dir, "puffle-lineup")
+	# P4 — tight face shot of the purple (white-model) visitor, the
+	# ears-and-swirl puffle whose painted eyes the eye-fix pass restored
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.5, 8.24, -4.52), Vector3(-48.5, 8.13, -5.4), out_dir, "puffle-purple-face")
+	_set_showcase_labels(true)
+	player.visible = true
 
 func cw_c() -> Vector3:
 	var cw: Dictionary = GameState.district_by_id["causeway"]

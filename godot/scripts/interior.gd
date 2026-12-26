@@ -73,6 +73,10 @@ func enter(building: Dictionary, district: Dictionary, p_return: Vector3, player
 		var ap := _find_anim(clerk)
 		if ap:
 			ap.play("Idle")
+		# Character pass: clerks get the skin system like everyone else.
+		var mi := _find_mesh(clerk)
+		if mi:
+			Army.humanize(mi)
 	Army.label3d(props_root, str(building.get("bname", "Somewhere")), Vector3(0, 3.6, -9.2), 84,
 		Army.col(district.get("look", {}).get("accent"), Color(1, 0.9, 0.6)), 0.008)
 	player.global_position = ORIGIN + Vector3(0, 0.1, 6.5)
@@ -92,6 +96,15 @@ func _find_anim(n: Node) -> AnimationPlayer:
 		return n
 	for c in n.get_children():
 		var f := _find_anim(c)
+		if f:
+			return f
+	return null
+
+func _find_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 1:
+		return n
+	for c in n.get_children():
+		var f := _find_mesh(c)
 		if f:
 			return f
 	return null
