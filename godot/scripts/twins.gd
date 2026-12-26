@@ -45,6 +45,12 @@ static func build(parent: Node, pos: Vector3, kind: String, facing: float) -> No
 			_streak_hair(mi)
 		else:
 			_tint_outfit(mi, Color(0.42, 0.48, 0.62)) # slate blue-grey
+		# Character pass: the skin system (wrap-light skin shader +
+		# generated skin/eye/hair/fabric maps) over the styling above —
+		# humanize reads the tint/streak overrides as its sources, so the
+		# twins keep their tells and gain the skin treatment.
+		if Army.humanize(mi):
+			root.set_meta("humanized", true)
 	if skel != null:
 		if kind == "ciro":
 			_long_hair(skel)
@@ -130,8 +136,19 @@ static func _hair_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = Army.hair_panel_texture()
 	m.albedo_color = Color(0.78, 0.80, 0.94) # mute the panels toward the base hair
-	m.roughness = 0.58
 	m.metallic = 0.05
+	# Character pass: strand normal + varied roughness, so the panels
+	# catch light in strands like the base hair instead of flat sheets.
+	var maps := Army.hair_panel_maps()
+	if not maps.is_empty():
+		m.normal_enabled = true
+		m.normal_texture = maps["normal"]
+		m.normal_scale = 0.8
+		m.roughness_texture = maps["rough"]
+		m.roughness = 1.0
+	else:
+		m.roughness = 0.58
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 
 static func _panel(parent: Node, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:

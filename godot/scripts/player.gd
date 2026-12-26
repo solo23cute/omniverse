@@ -59,6 +59,10 @@ func _build_model() -> void:
 		if anim:
 			anim.playback_default_blend_time = 0.25
 			anim.play("Idle")
+		# Character pass: the player's own body gets the skin system.
+		var mi := _find_mesh(model)
+		if mi:
+			Army.humanize(mi)
 	apply_fitness()
 
 ## Fitness shows on the body: shoulders/torso widen with training.
@@ -72,6 +76,15 @@ func _find_anim(n: Node) -> AnimationPlayer:
 		return n
 	for c in n.get_children():
 		var f := _find_anim(c)
+		if f:
+			return f
+	return null
+
+func _find_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 1:
+		return n
+	for c in n.get_children():
+		var f := _find_mesh(c)
 		if f:
 			return f
 	return null
