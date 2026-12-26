@@ -46,6 +46,46 @@ static func pbr(base: String, tint: Color, uv_scale: Vector3, rough: float = 1.0
 	_mat_cache[key] = m
 	return m
 
+## Like pbr() but NOT shared through the cache: every call returns a fresh
+## material. District ground/road surfaces use this so the weather system
+## can wet or dry each district on its own (the detail pass's flood fix —
+## the old shared road material made the whole world mirror-shiny at once).
+static func pbr_unique(base: String, tint: Color, uv_scale: Vector3, rough: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = tex(base, "color")
+	m.normal_enabled = true
+	m.normal_texture = tex(base, "normal")
+	m.normal_scale = 0.9
+	m.roughness = rough
+	m.roughness_texture = tex(base, "rough")
+	m.uv1_scale = uv_scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+static var _water_shader: Shader
+
+## Shared water ShaderMaterial (res://shaders/water.gdshader). One material
+## per parameter set, cached — ocean, channels and flood water differ only
+## by uniforms.
+static func water_mat(deep: Color, sky: Color, speed: float = 1.0, scale: float = 0.16,
+		height: float = 0.05, chop: float = 0.55) -> ShaderMaterial:
+	var key := "water|%s|%s|%f|%f|%f|%f" % [deep.to_html(), sky.to_html(), speed, scale, height, chop]
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	if _water_shader == null:
+		_water_shader = load("res://shaders/water.gdshader")
+	var m := ShaderMaterial.new()
+	m.shader = _water_shader
+	m.set_shader_parameter("deep_color", deep)
+	m.set_shader_parameter("sky_color", sky)
+	m.set_shader_parameter("wave_speed", speed)
+	m.set_shader_parameter("wave_scale", scale)
+	m.set_shader_parameter("wave_height", height)
+	m.set_shader_parameter("choppiness", chop)
+	_mat_cache[key] = m
+	return m
+
 static func plain(color: Color, rough: float = 0.85, metallic: float = 0.0) -> StandardMaterial3D:
 	var key := "plain|%s|%f|%f" % [color.to_html(), rough, metallic]
 	if _mat_cache.has(key):
