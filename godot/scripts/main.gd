@@ -210,10 +210,17 @@ func _build_transit_and_events() -> void:
 var showcase: Dictionary = {}
 
 ## Realism pass showcase: the Ferreira twins wait on the Liberty West El
-## platform (Ciro with Vela on his back, Rio in his glasses), a detailed
-## puffle keeps them company, and a coat-detailed deer has wandered in off
+## platform (Ciro with Vela on his back, Rio in his glasses), a puffle
+## keeps them company, and a coat-detailed deer has wandered in off
 ## the harbour streets below. Permanent world dressing, placed where the
 ## pass rebuilt the stations — see docs/REALISM-PASS.md.
+##
+## Real-model pass (2026-12-25): the puffle is now the ACTUAL Puffle model
+## from Solo's Puffle Rush files, and the platform hosts the whole pet
+## registry from those files — every model-backed puffle type as a pet,
+## colour variants riding on the white Puffle Rush model, and the Puffle
+## Rush player puffle itself visiting from its game. See
+## docs/PUFFLE-REAL-MODEL.md.
 func _build_showcase() -> void:
 	var lc: Dictionary = GameState.district_by_id.get("liberty", {})
 	var c := Vector3(float(lc.get("x", 0)), 0, float(lc.get("z", 0)))
@@ -221,6 +228,31 @@ func _build_showcase() -> void:
 	showcase["ciro"] = ArmyTwins.build(world_root, c + Vector3(-51.5, plat_y, -5.6), "ciro", -1.25)
 	showcase["rio"] = ArmyTwins.build(world_root, c + Vector3(-50.2, plat_y, -5.9), "rio", -1.45)
 	showcase["puffle"] = ArmyPuffle.build(world_root, c + Vector3(-49.4, plat_y, -4.7))
+	# The main character of Puffle Rush — the white puffle the player
+	# plays as — visiting Armyverse next to the twins.
+	showcase["visitor"] = ArmyPuffle.build(world_root,
+		c + Vector3(-48.5, plat_y, -5.4), Color.WHITE, Color.WHITE,
+		"white", "Puffle Rush Visitor")
+	# The pet lineup: every other model-backed puffle type from the
+	# Puffle/Candy Rush files, plus colour variants on the white model
+	# (Puffle Rush's own skin system).
+	var pets: Array = []
+	var lineup := ["puffle2", "puffle_new", "puffle_copy", "blue_puffle",
+		"bunny", "crystal_creature", "donut_sphere", "fluffy_creature",
+		"galaxy_ram", "penguin", "cute_penguin", "pink_fluffy", "sprite",
+		"confetti", "glitter"]
+	for i in lineup.size():
+		pets.append(ArmyPuffle.build(world_root,
+			c + Vector3(-47.8 + float(i) * 0.85, plat_y, -4.15),
+			Color.WHITE, Color.WHITE, lineup[i]))
+	var variants := [[Color(0.55, 0.42, 0.95), "Violet Puffle"],
+		[Color(0.45, 0.95, 0.65), "Mint Puffle"],
+		[Color(1.0, 0.55, 0.75), "Pink Puffle"]]
+	for j in variants.size():
+		pets.append(ArmyPuffle.build(world_root,
+			c + Vector3(-47.8 + float(lineup.size() + j) * 0.85, plat_y, -4.15),
+			variants[j][0], Color.WHITE, "white", variants[j][1]))
+	showcase["pets"] = pets
 	var deer := ArmyAnimal.spawn(world_root, c + Vector3(-31.5, 0.1, -13.0),
 		"deer", c + Vector3(-31.5, 0, -13.0), 1.2)
 	showcase["deer"] = deer
@@ -1035,6 +1067,23 @@ func _run_smoke() -> void:
 		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
 		" deer_coat=", sc_deer != null and sc_deer.has_meta("coat_detail"),
 		" twins_feet_y=", snappedf(sc_ciro.global_position.y, 0.01) if sc_ciro else -1.0)
+	# ---- real-model pass: EVERY puffle is a real Puffle/Candy Rush model ----
+	var puffle_ok: bool = sc_puffle != null and bool(sc_puffle.get_meta("model_loaded", false)) \
+		and sc_puffle.get_meta("puffle_model", "") == "puffle"
+	var visitor := showcase.get("visitor") as Node3D
+	var visitor_ok: bool = visitor != null and bool(visitor.get_meta("model_loaded", false)) \
+		and visitor.get_meta("puffle_model", "") == "white"
+	var pets: Array = showcase.get("pets", [])
+	var pets_loaded := 0
+	var pet_keys: Array = []
+	for pet in pets:
+		var pn := pet as Node3D
+		if pn != null and pn.get_meta("model_loaded", false):
+			pets_loaded += 1
+		if pn != null:
+			pet_keys.append(pn.get_meta("puffle_model", "?"))
+	print("SMOKE_PUFFLES real_model=", puffle_ok, " visitor=", visitor_ok,
+		" pets=", pets_loaded, "/", pets.size(), " keys=", pet_keys)
 	print("SMOKE_DONE")
 	get_tree().quit()
 
@@ -1051,6 +1100,11 @@ func _run_capture() -> void:
 	await get_tree().create_timer(1.5).timeout
 	if "--realism-only" in OS.get_cmdline_user_args():
 		await _capture_realism(out_dir)
+		print("CAPTURE_DONE")
+		get_tree().quit()
+		return
+	if "--puffle-model" in OS.get_cmdline_user_args():
+		await _capture_puffle_model(out_dir)
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
@@ -1204,11 +1258,44 @@ func _capture_realism(out_dir: String) -> void:
 ## the portrait captures and put them back afterwards.
 func _set_showcase_labels(vis: bool) -> void:
 	for key in showcase:
+		if not (showcase[key] is Node):
+			continue # e.g. the pets list — its labels are handled per-puffle
 		var n := showcase[key] as Node
 		if n == null:
 			continue
 		for lbl in n.find_children("*", "Label3D", true, false):
 			(lbl as Label3D).visible = vis
+
+## Real-model pass captures: the REAL Puffle model at the puffle-fix
+## pass's exact framings (close-up + beside Ciro), plus the platform pet
+## lineup. Every puffle is held still, facing front.
+func _capture_puffle_model(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false)
+	var all_puffles: Array = []
+	if showcase.get("puffle") != null:
+		all_puffles.append(showcase["puffle"])
+	if showcase.get("visitor") != null:
+		all_puffles.append(showcase["visitor"])
+	all_puffles.append_array(showcase.get("pets", []))
+	for pet in all_puffles:
+		var pn := pet as ArmyPuffle
+		if pn != null:
+			pn.hold_still()
+			for lbl in pn.find_children("*", "Label3D", true, false):
+				(lbl as Label3D).visible = false
+	# P1 — the puffle close-up: identical framing to realism R6 / puffle-fix P1
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "puffle-closeup")
+	# P2 — in-world on the platform: the west end (Ciro's front), puffle mid-ground
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
+	# P3 — the pet lineup along the platform, seen from its east end
+	await _shot_at("liberty", Vector3(-38.0, 8.3, -4.15), Vector3(-31.5, 8.75, -3.1), Vector3(-44.0, 8.10, -4.3), out_dir, "puffle-lineup")
+	_set_showcase_labels(true)
+	player.visible = true
 
 func cw_c() -> Vector3:
 	var cw: Dictionary = GameState.district_by_id["causeway"]
