@@ -1048,8 +1048,70 @@ func _run_smoke() -> void:
 	print("SMOKE_BUILDING detailed=", ctx.detailed_buildings,
 		" frames=", ctx.win_frame_xf.size(), " sills=", ctx.win_sill_xf.size(),
 		" ac=", ctx.ac_xf.size(), " glass2=", ctx.win_glass2_xf.size())
+	# ---- sinking-cars fix: wheels rest ON the surface, never in it ----
+	# (Solo's Westside report — parked cars seeping into the grass, and the
+	# same on the Causeway deck. Root causes: the car collision box
+	# floated 0.20 above the wheel-contact plane, and the ground/deck
+	# colliders sat below their visible surfaces; the harbour bridge deck
+	# had no collider at all. _car_clearance raycasts the real physics
+	# surface under each car and compares it with the wheel plane.)
+	player.global_position = ws_c + Vector3(30, 0.3, 30)
+	_update_proximity(true)
+	await get_tree().create_timer(1.6).timeout
+	var ws_checked := 0
+	var ws_worst := 0.0
+	for n in active_districts.get("westside", []):
+		if n is ArmyCar:
+			ws_checked += 1
+			ws_worst = maxf(ws_worst, absf(_car_clearance(n)))
+	print("SMOKE_CARS westside_checked=", ws_checked,
+		" worst_clearance=", snappedf(ws_worst, 0.001),
+		" ok=", ws_checked >= 5 and ws_worst <= 0.06)
+	# a car dropped on the Causeway deck and one on the harbour bridge:
+	# settle, measure, clean up
+	var deck_car := ArmyCar.build_car(self, cw_c() + Vector3(150, 1.7, 0), 0.0,
+		"sedan", Color(0.3, 0.3, 0.35), "causeway")
+	var bridge_car := ArmyCar.build_car(self, lc_c + Vector3(0, 7.7, -95), 0.0,
+		"sedan", Color(0.3, 0.3, 0.35), "liberty")
+	await get_tree().create_timer(1.6).timeout
+	var deck_cl := _car_clearance(deck_car)
+	var bridge_cl := _car_clearance(bridge_car)
+	print("SMOKE_CARS causeway_deck=", snappedf(deck_cl, 0.001),
+		" harbour_bridge=", snappedf(bridge_cl, 0.001),
+		" ok=", absf(deck_cl) <= 0.06 and absf(bridge_cl) <= 0.06)
+	deck_car.queue_free()
+	bridge_car.queue_free()
+	# traffic, sampled mid-drive in a district no event ever evacuated
+	# (Westside's traffic was still stood down after the tornado test):
+	# driving cars rest on the same ground plane as parked ones
+	player.global_position = cc_c + Vector3(30, 0.3, 30)
+	_update_proximity(true)
+	await get_tree().create_timer(1.2).timeout
+	var tr_checked := 0
+	var tr_worst := 0.0
+	for n in active_districts.get("centro", []):
+		if n is ArmyCar and (n as ArmyCar).mode == "traffic":
+			tr_checked += 1
+			tr_worst = maxf(tr_worst, absf(_car_clearance(n)))
+	print("SMOKE_CARS traffic_checked=", tr_checked,
+		" worst_clearance=", snappedf(tr_worst, 0.001),
+		" ok=", tr_checked >= 1 and tr_worst <= 0.06)
 	print("SMOKE_DONE")
 	get_tree().quit()
+
+## Wheel-contact clearance for a car: raycast the static world straight
+## down through the car's centre and compare the surface height with the
+## car's origin (the tyre bottoms sit exactly at the origin). 0.0 means
+## resting on the surface; negative means sunk into it; 999 means there
+## is no surface under the car at all.
+func _car_clearance(car: ArmyCar) -> float:
+	var from := car.global_position + Vector3(0, 2.5, 0)
+	var to := car.global_position + Vector3(0, -3.0, 0)
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 999.0
+	return car.global_position.y - (hit["position"] as Vector3).y
 
 func _run_capture() -> void:
 	var out_dir := "/tmp"
@@ -1250,7 +1312,14 @@ func _capture_building(out_dir: String) -> void:
 	player.global_position = cw_c() + Vector3(82, 1.0, 3)
 	_update_proximity(true)
 	_update_environment(0.016)
+	# a settled car on the deck, in frame: proof the deck carries a car
+	# at its surface (sinking-cars fix — it used to sit 30 cm into the
+	# deck, resting on a collider hidden under the visible surface)
+	var deck_proof := ArmyCar.build_car(self, cw_c() + Vector3(95, 1.7, 0), -PI * 0.5,
+		"sedan", Color(0.45, 0.02, 0.08), "causeway")
+	await get_tree().create_timer(0.8).timeout
 	await _take(capture_cam, cw_c() + Vector3(72.5, 4.2, 5.5), cw_c() + Vector3(96.0, 2.0, 0.0), out_dir + "/building-causeway-844x390.png")
+	deck_proof.queue_free()
 
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.

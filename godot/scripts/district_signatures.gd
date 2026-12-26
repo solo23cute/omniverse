@@ -83,7 +83,10 @@ static func _causeway(root: Node, body: StaticBody3D, ctx: DistrictBuilder.Ctx, 
 	var rail := Army.plain(Color(0.75, 0.78, 0.8), 0.35, 0.7)
 	# deck runs east from the district edge, 210 m over open water
 	Army.box(root, Vector3(210, 0.5, 13), Vector3(75 + 105, 0.55, 0), deck_mat)
-	Army.collide(body, Vector3(210, 1.2, 13), Vector3(75 + 105, 0.1, 0))
+	# collider top exactly at the deck surface (0.80): it used to top out
+	# at 0.70, 10 cm under the visible deck, so cars on the Causeway sat
+	# sunk into the deck — the causeway half of Solo's sinking report
+	Army.collide(body, Vector3(210, 1.2, 13), Vector3(75 + 105, 0.2, 0))
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(210, 0.7, 0.25), Vector3(75 + 105, 1.35, s * 6.2), rail)
 		for i in range(0, 210, 18):
@@ -172,6 +175,10 @@ static func _liberty(root: Node, body: StaticBody3D, center: Vector3) -> void:
 		Army.box(root, Vector3(2.6, 26, 2.6), Vector3(sx, 13, -78), steel)
 		Army.box(root, Vector3(31, 1.6, 2.0), Vector3(0, 24.5, -78), steel)
 	Army.box(root, Vector3(120, 0.7, 9), Vector3(0, 6.5, -95), Army.road_mat(Color(0.5, 0.5, 0.55), Vector3(16, 2, 2)))
+	# the bridge deck had NO collider at all — anything up there fell
+	# straight through it. This one's top matches the deck surface (6.85),
+	# so a car on the harbour bridge rests on it like any other road.
+	Army.collide(body, Vector3(120, 0.7, 9), Vector3(0, 6.5, -95))
 	Army.label3d(root, "🌉 LIBERTY COAST", Vector3(0, 20, -74), 88, Color(1.0, 0.8, 0.15), 0.009)
 
 # ----------------------------------------------------------------- westside

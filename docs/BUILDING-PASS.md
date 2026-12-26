@@ -186,3 +186,42 @@ feet-on-ground unchanged.
 - `godot/project.godot` — `[importer_defaults]`: mipmaps on for all
   texture imports
 - No new binary assets; no new external assets of any kind.
+
+## Sinking-cars fix (Solo's verdict on the Westside shot, same branch)
+
+Solo: the cars parked on the Westside Basin grass are "seeping into the
+ground — it has no collisions", and the same on the Causeway/bridge.
+Diagnosis found three stacked offsets, all measured in the code:
+
+1. **`car.gd` — the car collision box floated.** The box (1.1 tall,
+   centred at y=0.75) bottomed at origin +0.20 while the tyre bottoms
+   sit at the origin. Every car — parked, traffic, driven — therefore
+   came to rest sunk 20 cm into whatever it stood on (the truck box
+   even bottomed at −0.15, floating instead). Fix: box bottoms now sit
+   exactly on the wheel-contact plane (origin y=0); box tops unchanged
+   (1.30 sedan / 1.80 truck).
+2. **`district_builder.gd` — the ground collider sat under the grass.**
+   Its top was −0.05 against a grass surface at −0.01 (another 4 cm of
+   sink everywhere), and the road slabs were raised visual-only boxes
+   (tops +0.05/+0.06) over that same plane, so cars on roads read sunk
+   ~30 cm total. Fix: the ground collider top now matches the grass
+   surface exactly (−0.01), and the road/parking-lot slabs sit a hair
+   (5 mm) above the grass top — they carry no colliders, traffic rests
+   on the ground plane, so flush is what "on the road" has to mean.
+   Sidewalk curbs keep their raised look (nothing rests on them).
+3. **`district_signatures.gd` — deck colliders.** The Causeway deck
+   collider topped at 0.70 under a 0.80 deck surface (cars sat 30 cm
+   into the deck, all-in); it now tops exactly at the deck surface.
+   The Liberty harbour bridge deck had **no collider at all** — a car
+   up there fell straight through; it now has one, top at the deck
+   surface (6.85).
+
+Proof is in the smoke (`SMOKE_CARS` lines, `_car_clearance` raycasts
+the real physics surface under each car and compares it with the
+wheel plane): Westside parked fleet (incl. Lowrider Row) worst
+clearance 0.0; a car settled on the Causeway deck 0.0; a car settled
+on the harbour bridge 0.0 (was: no surface at all); Centro traffic
+sampled mid-drive 0.001. Full smoke still zero script errors with all
+previous checks true. Re-shots: `westside-dry-fixed.png` (B5 camera)
+and `causeway-deck.png` re-shot (B6 camera, now with a settled car on
+the deck in frame).

@@ -166,7 +166,10 @@ static func _build_ground(root: Node, body: StaticBody3D, d: Dictionary, ctx: Ct
 	mat.roughness_texture = null
 	mat.normal_scale = 0.5
 	Army.box(root, Vector3(150, 0.2, 150), Vector3(0, -0.11, 0), mat)
-	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.55, 0))
+	# collider top exactly at the grass surface (visual box top, -0.01):
+	# it used to top out at -0.05, so everything resting on the district
+	# sat 4 cm inside the visible ground — part of the sinking-cars bug
+	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.51, 0))
 	ctx.surfaces.append({"district_id": str(d["id"]), "ground": mat, "roads": [],
 		"low": str(d["id"]) in LOW_DISTRICTS, "base_tint": tint})
 	# sand ring for coastal districts (walk_mat: matte like the sidewalks)
@@ -190,12 +193,18 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 		if str(s["district_id"]) == str(d["id"]):
 			s["roads"] = [road_mat, road_mat_v]
 	# edge ring roads (shared with neighbours -> one continuous network)
+	# the road slabs carry no colliders of their own — traffic rests on
+	# the district ground plane — so their tops sit a hair (5 mm) above
+	# the grass surface (-0.01) instead of raised: as slabs with tops at
+	# +0.05/+0.06, cars resting on the ground plane read sunk ~6 cm into
+	# the asphalt — the road half of Solo's sinking-cars report. (Exactly
+	# flush would z-fight with the grass top; 5 mm reads as flush.)
 	for s in [-1.0, 1.0]:
-		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, 0.02, 0), road_mat)
-		Army.box(root, Vector3(150, 0.06, 8), Vector3(0, 0.02, s * 71), road_mat_v)
+		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, -0.035, 0), road_mat)
+		Army.box(root, Vector3(150, 0.06, 8), Vector3(0, -0.035, s * 71), road_mat_v)
 	# centre cross avenues
-	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, 0.03, 0), road_mat)
-	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, 0.03, 0), road_mat_v)
+	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, -0.035, 0), road_mat)
+	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, -0.035, 0), road_mat_v)
 	# sidewalks flanking the cross (walk_mat: matte, same fix as the roads)
 	var walk := Army.walk_mat(Color(0.75, 0.72, 0.70), Vector3(1.2, 30, 1.2))
 	for s in [-1.0, 1.0]:
@@ -206,11 +215,12 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 	for i in range(-16, 17):
 		if absi(i) % 2 == 0:
 			continue
-		Army.box(root, Vector3(0.22, 0.02, 2.4), Vector3(0, 0.07, i * 4.4), dash)
-		Army.box(root, Vector3(2.4, 0.02, 0.22), Vector3(i * 4.4, 0.07, 0), dash)
+		Army.box(root, Vector3(0.22, 0.02, 2.4), Vector3(0, 0.005, i * 4.4), dash)
+		Army.box(root, Vector3(2.4, 0.02, 0.22), Vector3(i * 4.4, 0.005, 0), dash)
 	if str(d.get("look", {}).get("arch", "")) == "strip":
 		# the Strip's big hot parking lot over the south-east quadrant
-		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, 0.045, 40),
+		# (top a hair above the ground surface too — same sinking fix)
+		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, -0.03, 40),
 			Army.road_mat(Color(0.6, 0.6, 0.62), Vector3(10, 8, 10)))
 
 static func _build_district_sign(root: Node, d: Dictionary) -> void:
