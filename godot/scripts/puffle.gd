@@ -15,12 +15,21 @@ extends Node3D
 ## its white player puffle for skins).
 ##
 ## The models ship as .glb.b64 text (base64) because the GitHub push path
-## is UTF-8-only; they are decoded here and imported with GLTFDocument, so
-## the bytes in game are the models' own bytes (after the documented
-## game-density optimisation in docs/PUFFLE-REAL-MODEL.md — the scanned
-## 1M-triangle exports were Draco-compressed, which Godot cannot read at
-## all, and were decimated to ~90K triangles; textures downscaled to
-## 1024px, the same treatment this project gives its photo textures).
+## is UTF-8-only; they are decoded here and imported with GLTFDocument.
+## Oversize models ship as concatenated base64 parts (<file>.part0,
+## .part1, ...) which _state_for joins back together before decoding.
+##
+## TEXTURE-REPAIR PASS (2026-12-25, docs/PUFFLE-REAL-MODEL.md): the first
+## import's density pass decimated the scanned models by clustering
+## vertices on position alone, which welded their UV islands together —
+## in game the textures read as cracked/mosaic and the painted eyes were
+## mangled (Solo's verdict). The models were re-imported faithfully:
+## Draco/meshopt/quantized streams decoded losslessly (interleaved
+## strides honoured), reduction done with an attribute-aware simplifier
+## that weights UV error heavily so islands survive, and textures taken
+## from the originals at working resolution (WebP decoded losslessly to
+## PNG/JPEG — Godot's runtime importer cannot read WebP). Every model's
+## face close-up was render-compared against its untouched source.
 ##
 ## There is NO code-built fallback: if a model fails to load, the puffle
 ## reports model_loaded=false (the smoke test fails) instead of quietly
@@ -81,9 +90,22 @@ static func _state_for(model_key: String) -> GLTFState:
 	var info: Array = MODELS.get(model_key, MODELS["puffle"])
 	var path := MODEL_DIR + String(info[0])
 	var state: GLTFState = null
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f != null:
-		var raw := Marshalls.base64_to_raw(f.get_as_text().strip_edges())
+	var text := ""
+	# Oversize models ship as concatenated base64 parts; parts win over a
+	# stale single file so a split model can never be shadowed by one.
+	var pi := 0
+	while true:
+		var pf := FileAccess.open(path + ".part" + str(pi), FileAccess.READ)
+		if pf == null:
+			break
+		text += pf.get_as_text().strip_edges()
+		pi += 1
+	if text == "":
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			text = f.get_as_text().strip_edges()
+	if text != "":
+		var raw := Marshalls.base64_to_raw(text)
 		if raw.size() > 0:
 			var doc := GLTFDocument.new()
 			var st := GLTFState.new()
