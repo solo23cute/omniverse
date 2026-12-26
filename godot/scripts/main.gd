@@ -9,10 +9,11 @@ extends Node3D
 ##
 ## Controls: WASD/arrows move · Shift run · Space jump/brake · E interact
 ## (enter buildings & cars, talk, portals, work out) · R radio (in a car) ·
-## T top-down camera · C creator · Q quality · F9 save · click captures
-## the mouse, Esc releases. Touch: joystick + ACT/JUMP/RUN buttons.
+## T top-down camera · C creator · Q quality · M map · F9 save · click
+## captures the mouse, Esc releases. Touch: joystick + ACT/JUMP/RUN buttons.
 ##
 ## Capture mode:  godot --path . -- --capture --out=/abs/dir
+## Mapshot mode:  godot --path . -- --mapshot --out=/abs/dir
 ## Smoke mode:    godot --path . -- --smoke
 
 const Player := preload("res://scripts/player.gd")
@@ -64,6 +65,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_water()
 	_build_world()
+	ArmyMapData.set_portals(ctx.portals)
 	_build_transit_and_events()
 	_spawn_player()
 	_build_interior_and_hud()
@@ -76,6 +78,8 @@ func _ready() -> void:
 			_run_capture()
 	elif "--smoke" in OS.get_cmdline_user_args():
 		_run_smoke()
+	elif "--mapshot" in OS.get_cmdline_user_args():
+		_run_mapshot()
 	else:
 		if not GameState.loaded_save:
 			hud.show_creator()
@@ -441,6 +445,8 @@ func _build_interior_and_hud() -> void:
 		if interior.do_action(id, player):
 			_exit_interior())
 	hud.interior_exit.connect(_exit_interior)
+	hud.map_open_changed.connect(func(open: bool) -> void:
+		player.controls_locked = open or hud.creator_panel.visible)
 	hud.touch_interact.connect(func() -> void: _try_interact())
 	hud.touch_jump.connect(func() -> void:
 		if GameState.driving:
@@ -1047,6 +1053,18 @@ func _physics_process(delta: float) -> void:
 			player.velocity.z += push.z * delta * 3.0
 
 func _unhandled_input(event: InputEvent) -> void:
+	# full-screen map (M): while it is open it swallows game input; the
+	# player is controls-locked by the map_open_changed hookup
+	if hud != null and hud.full_map.visible:
+		if event.is_action_pressed("map_toggle") or \
+				(event is InputEventKey and event.pressed and not event.echo \
+				and (event as InputEventKey).keycode == KEY_ESCAPE):
+			hud.set_map_open(false)
+		return
+	if event.is_action_pressed("map_toggle"):
+		if hud != null and not hud.creator_panel.visible:
+			hud.set_map_open(true)
+		return
 	# debug event triggers (Solo can test the weather on demand):
 	# F6 = hurricane, F7 = tornado
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -1181,6 +1199,19 @@ func _run_smoke() -> void:
 	var sc_rio := showcase.get("rio") as Node3D
 	var sc_puffle := showcase.get("puffle") as Node3D
 	var sc_deer := showcase.get("deer") as Node3D
+	# ---- map style pass: models build from the real world data ----
+	var map_main := ArmyMapData.build("mainland")
+	var map_time := ArmyMapData.build("time")
+	var map_planet := ArmyMapData.build("planet")
+	print("SMOKE_MAP mainland_districts=", (map_main["districts"] as Array).size(),
+		" roads=", (map_main["roads"] as Array).size(),
+		" transit_lines=", (map_main["transit"] as Array).size(),
+		" portals=", (map_main["portals"] as Array).size(),
+		" home=", bool(map_main["has_home"]),
+		" time_districts=", (map_time["districts"] as Array).size(),
+		" planet_districts=", (map_planet["districts"] as Array).size(),
+		" fullmap=", hud.full_map != null,
+		" minimap_base=", hud.minimap.base_rendered())
 	print("SMOKE_SHOWCASE ciro_vela=", sc_ciro != null and sc_ciro.has_meta("has_vela") and sc_ciro.has_meta("has_long_hair"),
 		" rio_glasses=", sc_rio != null and sc_rio.has_meta("has_glasses"),
 		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
