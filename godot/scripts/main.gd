@@ -1682,6 +1682,47 @@ func cw_c() -> Vector3:
 	var cw: Dictionary = GameState.district_by_id["causeway"]
 	return Vector3(float(cw["x"]), 0, float(cw["z"]))
 
+## Road-link captures: the El avenue at street level (the same framing
+## as the el-station-street view Solo reacted to — street level by
+## Liberty West station, looking east down the avenue under the El) and
+## the avenue crossing the seam where Liberty meets Los Muelles.
+func _capture_roads(out_dir: String) -> void:
+	# measure first: the same seam raycasts the smoke test runs, so a
+	# capture pass also proves the join (surface height + worst step
+	# across both Liberty seams on the avenue centreline)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var space := get_world_3d().direct_space_state
+	for seam in [{"label": "east", "x0": 55.0, "x1": 95.0}, {"label": "west", "x0": -95.0, "x1": -55.0}]:
+		var prev_h := -999.0
+		var worst := 0.0
+		var lo := 1e9
+		var hi := -1e9
+		var sx := float(seam["x0"])
+		while sx <= float(seam["x1"]):
+			var q := PhysicsRayQueryParameters3D.create(Vector3(sx, 4.0, -300.0), Vector3(sx, -2.0, -300.0))
+			var hit := space.intersect_ray(q)
+			var h := float((hit.get("position", Vector3(0, -999, 0)) as Vector3).y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+			if prev_h > -900.0:
+				worst = maxf(worst, absf(h - prev_h))
+			prev_h = h
+			sx += 1.0
+		print("ROADS_MEASURE liberty_", str(seam["label"]), " surface=", snappedf(lo, 0.001), "..", snappedf(hi, 0.001),
+			" worst_step=", snappedf(worst, 0.001), " ok=", worst < 0.01 and lo > -900.0)
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	# 1 — street level by Liberty West station, looking east down the
+	# avenue under the El: the street runs the whole city and out of it
+	await _shot_at("liberty", Vector3(-52.0, 0.2, 6.0), Vector3(-58.0, 1.8, 5.2), Vector3(60.0, 2.6, -1.5), out_dir, "street-full-length")
+	# 2 — the join itself: looking east across the district seam (x=75),
+	# Liberty's avenue on the near side, Los Muelles' avenue beyond it
+	await _shot_at("liberty", Vector3(52.0, 0.2, 10.0), Vector3(50.0, 3.4, 11.0), Vector3(120.0, 0.4, -0.5), out_dir, "street-city-join")
+
 func _shot_at(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, out_dir: String, name: String) -> void:
 	var d: Dictionary = GameState.district_by_id[district_id]
 	var c := Vector3(float(d["x"]), 0, float(d["z"]))

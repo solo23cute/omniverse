@@ -210,7 +210,7 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(2.6, 0.16, 150), Vector3(s * 7.4, 0.06, 0), walk)
 		Army.box(root, Vector3(150, 0.16, 2.6), Vector3(0, 0.06, s * 7.4), walk)
-	# dashed centre lines on the cross
+	# dashed centre lines on the cross (ride on the lowered avenue tops)
 	var dash := Army.plain(Color(0.85, 0.82, 0.70), 0.6)
 	for i in range(-16, 17):
 		if absi(i) % 2 == 0:
@@ -246,7 +246,7 @@ static func _build_district_sign(root: Node, d: Dictionary) -> void:
 	tm.outer_radius = 3.85
 	ring.mesh = tm
 	ring.rotation.x = PI * 0.5
-	ring.position = Vector3(0, 0.09, 0)
+	ring.position = Vector3(0, 0.025, 0)
 	ring.material_override = Army.emissive(accent, 1.1)
 	root.add_child(ring)
 
