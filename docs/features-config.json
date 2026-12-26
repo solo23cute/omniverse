@@ -820,6 +820,278 @@
    "name": "World disaster events — quakes, wildfires, eruptions, tsunamis, avalanches",
    "priority": "P2",
    "status": "planned"
+  },
+  {
+   "armyverse": "Every character carries a short rolling panel of WANTS (things they hope happen) and FEARS (things they dread), generated from their traits, bloodline, school path and current life — the Sims 2 signature system, built in as core base-game content. Fulfilling wants fills an aspiration meter that pays out luck, confidence and rewards; living through a fear drains it and can tip a character into a slump or a breakdown spiral until they recover. One big LIFETIME WANT per character (from sims_life_path_aspirations) crowns the panel. Solo's twists: reborn characters (rebirth_memory) can roll wants about fixing their past life, and the twins' panels know about the seal — Rio fears and wants things he cannot explain. Cross-links: sims_traits_system, sims_emotions_memory, sims_life_path_aspirations.",
+   "from": "Sims 2",
+   "id": "sims_franchise_wants_fears",
+   "name": "Wants & fears — rolling goals with an aspiration meter",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Sims 2 made life generational: characters are born, grow through life stages (baby, toddler, child, teen, young adult, adult, elder), age and eventually die, with a family tree that records marriages, children and deaths across generations. Armyverse builds this in as core base-game content: Solo's start-young-and-grow-up life arc (life_paths) gets real life stages with stage-specific activities, schools and jobs, an in-game family tree screen, and legacy play — raise a line for generations while story progression (sims_story_progression) ages the rest of the world with you. Life-event flavour from Sims 3 Generations rides along: proms and school dances, midlife crises, imaginary friends for lonely kids, and elders telling stories. Cross-links: life_paths, sims_relationship_family, sims_careers_school, rebirth_memory.",
+   "from": "Sims 2 + Sims 3 Generations",
+   "id": "sims_franchise_generations_aging",
+   "name": "Generations — life stages, aging & the family tree",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Sims 3 Ambitions invention, deepened by Sims 4 Get to Work: professions you play minute-by-minute instead of watching a character vanish into a building — firefighter crews answering live fires, private investigators working cases, stylists and architects taking clients, ghost hunters clearing haunted houses, plus played doctor, detective and scientist shifts. Armyverse builds this in as the core way big jobs play (Solo's rule: you can BE the doctor — see working_hospital): emergencies spawn in the open world, clients walk in, and how you perform on shift drives pay, fame and story. Cross-links: sims_careers_school, working_hospital, side_careers, world_events_system.",
+   "from": "Sims 3 Ambitions + Sims 4 Get to Work",
+   "id": "sims_franchise_active_professions",
+   "name": "Active professions — you ARE at work",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "From Sims 3 Into the Future: travel forward and meet your own DESCENDANTS — who they are, what they are like and how well they live is computed from what you did in the present: marry differently, make or lose a fortune, change your ways, and the people waiting in the future change too. Armyverse builds this into its time travel as core base-game content: era and planet worlds sit in different times (sims_world_controls), and the future city (sims_franchise_world_future_city) can bloom or rot — utopia or dystopia — from present-day actions, with legacy honours for lives that echo forward. Solo's mirror: it pairs with rebirth_memory — one system looks backward at your past lives, this one looks forward at your line. Cross-links: rebirth_memory, life_paths, sims_franchise_generations_aging.",
+   "from": "Sims 3 Into the Future",
+   "id": "sims_franchise_descendants_legacy",
+   "name": "Descendants & legacy — your present writes their future",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Sims 3's beloved tool: pick a material or pattern — fabric, wood, tile, metal — tint its channels, and apply that exact look across clothes, furniture, walls, floors and vehicles, so a whole home (or outfit, or car) can share one designed style. Armyverse builds it in as core base-game content on top of customization_deep and sims_build_tools: a style eyedropper copies a look from any surface to any other, styles save as named sets (feeding sims_shared_blueprints), and era/world clothing sets (sims_clothing_eras) can be re-tinted freely. Original patterns and materials only. Cross-links: customization_deep, sims_build_tools, vehicle_mods, sims_architecture_families.",
+   "from": "Sims 3",
+   "id": "sims_franchise_create_a_style",
+   "name": "Create-a-Style — recolor & re-pattern almost anything",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 2 Nightlife gave every character TURN-ONS and TURN-OFFS (looks, skills, scents, styles, occult kinds) that compute CHEMISTRY with everyone they meet — shown as spark strength and quietly steering which conversations land. Sims 4 Lovestruck adds romance dynamics and boundaries on top. Armyverse builds it in as core social physics under sims_relationship_family: chemistry feeds dating, the phone's dating scene (phone_internet), and story — including demon/angel/alien/hybrid attractions, and Rio's sealed nature confusing his own sparks. Cross-links: sims_relationship_family, friend_activities, sims_traits_system.",
+   "from": "Sims 2 Nightlife + Sims 4 Lovestruck",
+   "id": "sims_franchise_attraction_chemistry",
+   "name": "Attraction & chemistry — turn-ons, turn-offs and sparks",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Sims Medieval's structure, built in as the core play pattern of the medieval kingdom world (sims_franchise_world_medieval_kingdom): the realm pursues a KINGDOM AMBITION (wealth, expansion, faith, knowledge…), and play runs through a QUEST BOARD — pick a quest, choose which hero leads it and which approach they take (marry the threat, fight it, out-scheme it), then play it out while your heroes still owe their daily RESPONSIBILITIES (the monarch hears petitioners, the physician treats patients, the smith fills orders). Every hero carries two traits and one FATAL FLAW (via sims_traits_system) that nags until fed or heroically overcome, and a FOCUS meter grades the quest from bronze to platinum. Diplomacy and edicts included. Cross-links: sims_traits_system, sims_life_path_aspirations, empire_building, life_paths.",
+   "from": "Sims Medieval",
+   "id": "sims_franchise_kingdom_quests",
+   "name": "Kingdom quests — ambitions, hero roster & fatal flaws",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Castaway games' loop, built in as core base-game content for wild places and the castaway isle world (sims_franchise_world_castaway_isle): money stops working — RESOURCES (food, wood, stone, fibre, salvage) are the currency, gathered, hunted, fished and bartered. Craft tools, shelters, furniture and eventually power and plumbing from what the land gives; take island work (hunter, gatherer, crafter) to keep the camp fed. Survival pressure is real but fair: weather (world_weather_system) and wildlife (dangerous_wildlife) matter, and every camp can grow from wreckage to a home. Cross-links: wildlife_hunting, wild_taming, scattered_waters, sims_health_system.",
+   "from": "Sims Castaway (Stories + console)",
+   "id": "sims_franchise_survival_crafting",
+   "name": "Survival crafting — resources, shelter & living off the land",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 2 FreeTime: every character has hobby lanes (cuisine, music & dance, tinkering, nature, games, sport, arts, science, film & books, fitness) with an ENTHUSIASM meter that grows when they indulge and fades when they don't — unlocking hobby mentors, secret hobby lots, contests, and one predestined hobby they are simply born for. Talent badges (from Sims 2 Open for Business) certify craft skill levels. Armyverse builds it in as core downtime: hobbies feed wants (sims_franchise_wants_fears), club life (sims_franchise_clubs_groups), small businesses and classes in the harbor craft town (sims_franchise_world_harbor_craft), and give non-career characters a life. Cross-links: body_progression, sims_careers_school, own_and_run_businesses.",
+   "from": "Sims 2 FreeTime (+ Sims 4 Businesses & Hobbies)",
+   "id": "sims_franchise_hobbies_enthusiasm",
+   "name": "Hobbies & enthusiasm — the things you do for love",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The franchise's fame thread, built in as one core system with two faces: FAME (Sims 1 Superstar's studio grind, Sims 3's celebrity stars, Sims 4 Get Famous's fame points, perks and quirks) — auditions, gigs, fans, paparazzi, autographs, doors that open and privacy that dies; and REPUTATION (Sims 2 Apartment Life, Sims 4) — the street-level word on who you are, earned from what people actually see you do. Armyverse keeps it distinct from GTA respect (respect_meters): respect is the underworld's currency, fame is the public's, and Ciro can be drowning in one and invisible in the other. The scanner/social feed (social_layer) amplifies both. Cross-links: respect_meters, social_layer, sims_careers_school.",
+   "from": "Sims 1 Superstar + Sims 3 Late Night + Sims 4 Get Famous",
+   "id": "sims_franchise_fame_reputation",
+   "name": "Fame & reputation — being known, for better or worse",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 Seasons gave the series a real CALENDAR: seasons with dates, birthdays, scheduled events — and player-made HOLIDAYS built from traditions (feast, decorate, give thanks, tell stories, mourn, party) that the whole world observes. Sims 3 Seasons adds seasonal FESTIVALS that redecorate a park each season with contests and activities. Armyverse builds it in as core base-game content on top of the world weather system: every world and era keeps its own calendar and holiday set (harvest feasts in the farm valley, snow festivals in the alpine world, Founding Day in Centro), the command center shows what is coming, and events (world_events_system) can still crash the party. Cross-links: world_weather_system, weather_evacuation_guidance, event_catalog_planned, sims_command_center.",
+   "from": "Sims 4 Seasons (+ Sims 3 Seasons festivals)",
+   "id": "sims_franchise_calendar_holidays",
+   "name": "Calendar, holidays & festivals — the year has a rhythm",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Apartment living as a real system, from Sims 2 Apartment Life (rented flats, landlords, roommates, neighbour noise through thin walls) and Sims 4 For Rent (own whole multi-unit buildings, set rents, keep tenants happy or face revolts and fines). Armyverse builds it in as core housing depth beside buyable_property: start a life renting a room, take a roommate to split costs, climb to owning the building — or be the tenant whose landlord never fixes anything. Anchors the festival city world (sims_franchise_world_festival_city) and student housing in the university town. Cross-links: buyable_property, empire_building, sims_banking_economy.",
+   "from": "Sims 2 Apartment Life + Sims 4 City Living / For Rent",
+   "id": "sims_franchise_rentals_landlord",
+   "name": "Rentals & landlords — apartments, roommates & tenants",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The occult life states live in sims_occult_genetics; this is the CRAFT the franchise built around them: Sims 1 Makin' Magic's ingredient-hunting, charm-crafting, duelling and questing for rare components, Sims 3 Supernatural's alchemy bench, and Sims 4 Realm of Magic's spell schools, potion brewing, familiars and wand duels. Armyverse builds it in as learnable core magic for any character with the gift (or the nerve): spells backfire, potions cure the health system's ailments (sims_health_system), and the magic enclave world (sims_franchise_world_magic_enclave) is where masters, markets and duels live. Ciro's sealed blue flame is NOT this — his is blood; this is study. Cross-links: sims_occult_genetics, demon_incidents_thread, sims_health_system.",
+   "from": "Sims 1 Makin' Magic + Sims 4 Realm of Magic",
+   "id": "sims_franchise_spellcasting",
+   "name": "Spellcasting & alchemy — magic you learn, not just blood you carry",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 Cottage Living's gentle economy, built in as core country life: grow crops (including giant prize crops), keep chickens, cows and other livestock for eggs, milk and wool, bake and preserve, and live by the village ERRANDS board — neighbours post favours that pay in goods, recipes and goodwill. Seasonal fairs judge your best pie, your fattest crop, your finest animal. Gardening depth descends from Sims 2 Seasons and Sims 3's gardens. Armyverse anchors it in the farm valley world (sims_franchise_world_farm_valley) and ties livestock to the animal systems (animal_tamer_path, wild_taming) — your farm animals are individuals, not props. Cross-links: animal_tamer_path, own_and_run_businesses, sims_franchise_calendar_holidays.",
+   "from": "Sims 4 Cottage Living (+ Sims 2/3 gardening)",
+   "id": "sims_franchise_farming_homestead",
+   "name": "Farming & homestead — crops, livestock & village fairs",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 Life & Death gave the end of life the same depth as the middle, and Armyverse builds it in as core base-game content — it is Ciro's home turf. BUCKET LISTS characters write and chase; WILLS that pass money, homes and businesses to named heirs (feeding sims_franchise_generations_aging); FUNERALS you plan and attend, with real grieving; playable GHOSTS with unfinished business and growing ghostly powers; and the undertaker + reaper professions played actively (sims_franchise_active_professions) — the Blue Undertaker's day job and night job in one system. Rebirth (rebirth_memory) stays Armyverse's own door out of death; this system is about what a life leaves behind. Cross-links: blue_flame_heir_origin, sims_occult_genetics, rebirth_memory.",
+   "from": "Sims 4 Life & Death",
+   "id": "sims_franchise_afterlife_endings",
+   "name": "Afterlife & endings — bucket lists, wills, funerals & ghosts",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 Royalty & Legacy's pairing, built in as core base-game content: a DYNASTY system that tracks a family's standing, unity and prestige across generations, and a NOBLE ladder a character can climb — favour at court, titles, duties, and SCANDALS (secret children, forbidden loves, forged claims) that can raise or ruin the house. Armyverse was already walking here: Solo's hidden-bloodline story — travel back, discover you are nobility, have the kingdom check the family tree and claim your place as king, queen or noble — becomes a playable path, heard at court in the royal shores world (sims_franchise_world_royal_shores) and echoing into the medieval kingdom (sims_franchise_world_medieval_kingdom). Cross-links: sims_franchise_generations_aging, sims_relationship_family, empire_building.",
+   "from": "Sims 4 Royalty & Legacy",
+   "id": "sims_franchise_nobility_dynasty",
+   "name": "Nobility & dynasties — ranks, heirs & scandals",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 Eco Lifestyle: every neighbourhood carries an ECO FOOTPRINT that drifts green or industrial from what gets built and burned there — smog and clear skies included — and residents VOTE on Neighbourhood Action Plans (shared rules: water saving, modernisation, green initiatives, shared spaces…) that visibly change the streets, plus community spaces the neighbourhood reclaims together and off-grid living with fabrication crafting. Armyverse builds it in as the civic layer of world controls: districts can be cleaned up or let go, and the vote gives NPC neighbours a say the player must live with. Cross-links: sims_world_controls, sims_lot_rules, world_weather_system.",
+   "from": "Sims 4 Eco Lifestyle",
+   "id": "sims_franchise_eco_community",
+   "name": "Eco footprint & community action plans — neighbourhoods you can change",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 Get Together's clubs, built in as core social structure: create or join a group with a name, a look, RULES (encouraged and banned activities), a hangout, and gatherings that pull members in — book clubs, gym crews, rivals who sabotage each other's meetings. The Urbz adds the crew flavour: your people, your district, your style. Armyverse keeps clubs civilian-distinct from gangs (turf_wars) and adapted crews (online_adapted): clubs are how ordinary social life organises itself, and how a nobody meets the people who change their story. Cross-links: friend_activities, social_layer, sims_franchise_hobbies_enthusiasm.",
+   "from": "Sims 4 Get Together (+ The Urbz crews)",
+   "id": "sims_franchise_clubs_groups",
+   "name": "Clubs & crews — groups with rules, rituals & hangouts",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Sims 4 StrangerVille proved a Sims world can hide a solvable STORY: a town acting wrong, evidence to gather, locals to interview, a secret under the crater, and an ending the player causes. Sims 2's shipped neighbourhoods did it quieter — disappearances and erased memories baked into families. Armyverse builds the pattern in as core base-game content: some worlds carry a buried mystery thread (the desert mystery town, sims_franchise_world_mystery_desert, is the flagship) that investigation play (sims_franchise_active_professions) can crack, changing the place for good. Demon-incidents (demon_incidents_thread) is the main city's own thread of this kind. Cross-links: demon_incidents_thread, event_catalog_planned, sims_story_progression.",
+   "from": "Sims 4 StrangerVille (+ Sims 2 story neighbourhoods)",
+   "id": "sims_franchise_mystery_stories",
+   "name": "World mysteries — a strange story buried in a place",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The vacation idea matured across the series — Sims 1 Vacation's themed island, Sims 2 Bon Voyage's hotels, tours and local customs — and Sims 4 Adventure Awaits turned it into a system: GETAWAYS you plan, with a venue, a schedule and house rules (a silent retreat, a training camp, a family reunion, a romance week), where days run on the getaway's own rhythm. Armyverse builds it in as core travel play: any group can book or build a getaway at destination worlds like the getaway coast (sims_franchise_world_getaway_coast), learning local greetings, dances and dishes that stay learned. Cross-links: intercity_travel, air_travel, sims_lot_rules.",
+   "from": "Sims 4 Adventure Awaits (+ Sims 1 Vacation / Sims 2 Bon Voyage)",
+   "id": "sims_franchise_getaways",
+   "name": "Getaways — planned trips with their own rules",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable future city world of Armyverse's own — one of the far eras, reached by time travel, and a full world rather than a backdrop: its own districts, homes, jobs and daily life. WHAT YOU DO THERE: ride hover transit and jetpacks, build and program bot companions with trait-style chips, take future careers (astronomer, bot dealer, time keeper), eat synthesized food under holographic trees — and read the city's fate: your present-day actions tip Nuevo Mañana between a green utopia and a meteor-scarred dystopia, and your descendants (sims_franchise_descendants_legacy) are living with the result. REACH IT: by time vehicle through the era travel system (sims_world_controls); bring future tech home at your own risk. Working title, original design. Cross-links: sims_franchise_descendants_legacy, air_travel, life_paths.",
+   "from": "Sims 3 Into the Future",
+   "id": "sims_franchise_world_future_city",
+   "name": "World — Nuevo Mañana (the future city)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable adventure world of Armyverse's own: jungle ruins, desert tombs and flooded temples on one expedition map, with a base camp that grows as you do. WHAT YOU DO THERE: explore trap-and-puzzle ruins that re-lock behind you, dig and catalogue relics (archaeology), learn local martial arts and foodways, take expedition work from the base-camp board, and risk curses that follow you home (sims_health_system, sims_franchise_spellcasting). Relics can be sold, donated or kept — some are not as inert as they look (demon_incidents_thread). REACH IT: by plane (air_travel) or expedition boat from the coast; expeditions can also be booked as getaways (sims_franchise_getaways). Working title, original design. Cross-links: hidden_packages, intercity_travel, sims_franchise_getaways.",
+   "from": "Sims 3 World Adventures + Sims 4 Jungle Adventure",
+   "id": "sims_franchise_world_adventure_ruins",
+   "name": "World — The Sunken Reaches (adventure ruins)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable tropical island world of Armyverse's own: reef water, volcano shadow, villages that live by the sea. WHAT YOU DO THERE: run or stay at beach resorts (own_and_run_businesses), live on a HOUSEBOAT that moves between anchorages, scuba dive wrecks and reef caves (swim_dive), find uncharted islets, work conservation — clean beaches, protect nesting grounds, calm the island's spirits — and ride out the monsoon season (weather_tropical_monsoon) and storm alerts with everyone else. Islanders remember how you treat the island. REACH IT: ferry from Liberty Coast or seaplane (air_travel). Working title, original design. Cross-links: swim_dive, scattered_waters, own_and_run_businesses.",
+   "from": "Sims 3 Island Paradise + Sims 4 Island Living",
+   "id": "sims_franchise_world_island_living",
+   "name": "World — Las Brisas (island life)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable mountain world of Armyverse's own where the snow never fully leaves the peak. WHAT YOU DO THERE: ski, snowboard and sled its runs, climb toward the summit in stages (weather can close the mountain — weather_snow_cold, and disaster_events_world covers avalanches), soak and work at the hot-spring inn, join snow festivals (sims_franchise_calendar_holidays), and take mountain jobs — patrol, instructor, shrine keeper, rescue. REACH IT: mountain rail from the northern districts, or a winter road that storms can shut (intercity_travel). Working title, original design. Cross-links: weather_snow_cold, world_weather_system, sims_franchise_calendar_holidays.",
+   "from": "Sims 4 Snowy Escape (+ Sims 1 Vacation snow country)",
+   "id": "sims_franchise_world_alpine_snow",
+   "name": "World — Alto Nieve (alpine snow country)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable university town world of Armyverse's own, built around two rival universities — one old and arts-proud, one new and tech-hungry. WHAT YOU DO THERE: enrol and earn DEGREES that genuinely boost careers (sims_careers_school), live in dorms or shared rentals (sims_franchise_rentals_landlord), join student societies and secret societies, play university sport, work campus jobs, and live the young-adult stage properly (sims_franchise_generations_aging) — including the mirror curriculum: this is also where some students learn the other trade. REACH IT: by train or bus from Centro (intercity_travel); students can move there for terms. Working title, original design. Cross-links: sims_careers_school, sims_franchise_clubs_groups, body_progression.",
+   "from": "Sims 2 University + Sims 4 Discover University",
+   "id": "sims_franchise_world_university_town",
+   "name": "World — Puerto Saber (university town)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable medieval kingdom world of Armyverse's own — an era world with a castle, village, smithy, tavern, two rival churches and a wildwood edge. WHAT YOU DO THERE: live the kingdom system (sims_franchise_kingdom_quests) — hold a hero's office, answer the quest board, duel, trade, treat the sick, spy, preach, perform; attend court and markets; deal with plague years and peasant grumbles as real events. No phones, no cars: horses, carts and feet (wild_taming, animal_tamer_path). REACH IT: by era travel (sims_world_controls) — your modern life waits; what you change here stays changed in its era. Working title, original design. Cross-links: sims_franchise_kingdom_quests, sims_franchise_spellcasting, sims_franchise_nobility_dynasty.",
+   "from": "The Sims Medieval",
+   "id": "sims_franchise_world_medieval_kingdom",
+   "name": "World — Valderia (medieval kingdom)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable survival island world of Armyverse's own — you arrive with nothing, by wreck or by choice. WHAT YOU DO THERE: the full survival crafting loop (sims_franchise_survival_crafting) — gather, craft, build a camp into a home, befriend the island's animals and its hermit, explore ruins and a volcano heart (disaster_events_world), and finally choose: signal rescue, build a vessel and sail out — or stay and make the island yours. Time and weather (world_weather_system) are opponents and tools. REACH IT: by boat or plane… badly, the first time; deliberately, ever after (intercity_travel). Working title, original design. Cross-links: sims_franchise_survival_crafting, dangerous_wildlife, sims_franchise_world_adventure_ruins.",
+   "from": "Sims Castaway (Stories + console)",
+   "id": "sims_franchise_world_castaway_isle",
+   "name": "World — Isla Naufragio (castaway isle)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable dense city world of Armyverse's own — apartment towers, market streets and a plaza that never sleeps. WHAT YOU DO THERE: rent and climb the apartment ladder (sims_franchise_rentals_landlord), chase the rotating FESTIVAL circuit (food, arts, romance, tech, harvest — sims_franchise_calendar_holidays), sing karaoke, work street stalls and city careers, eat from every cuisine the world map offers, and dive into nightlife that runs till dawn next to the neon districts (neon_80s). REACH IT: it adjoins the main map by metro and intercity rail (intercity_travel, subway_line_a). Working title, original design. Cross-links: sims_franchise_fame_reputation, friend_activities, sims_needs_panel.",
+   "from": "Sims 4 City Living + Sims 3 Late Night",
+   "id": "sims_franchise_world_festival_city",
+   "name": "World — Barriovia (festival city)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable countryside valley world of Armyverse's own — small farms, one village, a pub, a mill and long green lanes. WHAT YOU DO THERE: the full homestead life (sims_franchise_farming_homestead) — crops, livestock, fairs and the errands board; ride horses and enter equestrian events; fish the river, forage the hedgerows, and sell at market day; village gossip is a real system here (sims_franchise_fame_reputation at parish scale). Seasons bite harder than in the city (world_weather_system). REACH IT: by road or branch-line train from the heartland districts (intercity_travel). Working title, original design. Cross-links: sims_franchise_farming_homestead, animal_tamer_path, wildlife_hunting.",
+   "from": "Sims 4 Cottage Living + Sims 3 Pets' ranch country",
+   "id": "sims_franchise_world_farm_valley",
+   "name": "World — Valle Verde (farm valley)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable royal court world of Armyverse's own — a seaside realm of three shores, three noble houses and one throne. WHAT YOU DO THERE: court life as a system (sims_franchise_nobility_dynasty) — audiences, favour, titles, arranged alliances, duels of honour, and scandals that move markets; present a bloodline claim and have the royal genealogists open the family tree (sims_franchise_generations_aging) — this is where Solo's hidden-nobility story can be heard. Commoners can live, work, trade and scheme here too; the court notices everyone eventually. REACH IT: by royal ferry, state rail, or era travel (intercity_travel, sims_world_controls). Working title, original design. Cross-links: sims_franchise_nobility_dynasty, sims_franchise_kingdom_quests, sims_relationship_family.",
+   "from": "Sims 4 Royalty & Legacy",
+   "id": "sims_franchise_world_royal_shores",
+   "name": "World — Tres Coronas (royal shores)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable hidden enclave world of Armyverse's own, folded into misty woods and reached through a standing-stone portal. WHAT YOU DO THERE: study spellcasting (sims_franchise_spellcasting) — schools, duels, potion markets, familiar-keeping; buy ingredients that grow nowhere else; consult the fairy court (sims_occult_genetics) and cure magical ailments; carnival nights with rigged-looking games that are, occasionally, honest. The enclave keeps its own calendar and its own opinions about outsiders. REACH IT: by portal from a grove in the main world, once you know where to look (sims_world_controls). Working title, original design. Cross-links: sims_franchise_spellcasting, sims_occult_genetics, demon_friend_circle.",
+   "from": "Sims 4 Realm of Magic + Sims 1 Makin' Magic",
+   "id": "sims_franchise_world_magic_enclave",
+   "name": "World — Umbría Hollow (magic enclave)",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable canal harbor town world of Armyverse's own, all small shops and workshops. WHAT YOU DO THERE: the artisan economy at full strength — run skill-based small businesses (own_and_run_businesses), teach and take hobby CLASSES (sims_franchise_hobbies_enthusiasm), sell at the craft market, apprentice to masters, and live above your shop. If the main city is where money moves fast, Puerto Oficio is where things are made well. REACH IT: by ferry or coastal road (intercity_travel). Working title, original design. Cross-links: own_and_run_businesses, sims_banking_economy, sims_franchise_hobbies_enthusiasm.",
+   "from": "Sims 4 Businesses & Hobbies (+ Sims 2 Open for Business village)",
+   "id": "sims_franchise_world_harbor_craft",
+   "name": "World — Puerto Oficio (harbor craft town)",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable desert town world of Armyverse's own — trailer park, one diner, a shuttered base, a crater, and something wrong in the wind. WHAT YOU DO THERE: live cheap under huge skies, work base and diner jobs, collect strange plants — and, if you push, run the town's buried mystery (sims_franchise_mystery_stories) to its end and change Polvo Seco for good. Heat and dust storms are part of life (weather_desert). REACH IT: by desert highway or the weekly bus (intercity_travel) — leaving is easy; the town is what makes people stay. Working title, original design. Cross-links: sims_franchise_mystery_stories, weather_desert, disaster_events_world.",
+   "from": "Sims 4 StrangerVille (+ Sims 2 Strangetown)",
+   "id": "sims_franchise_world_mystery_desert",
+   "name": "World — Polvo Seco (desert mystery town)",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A playable getaway coast world of Armyverse's own — camps, cabins, retreat houses, geysers and glow-water bays. WHAT YOU DO THERE: book or build GETAWAYS with their own schedules and rules (sims_franchise_getaways) — scout camps, wellness retreats, training weeks, family reunions; learn outdoor skills (archery, swimming, nature lore), find the hermit's cabin, and let kids have the kind of holiday that becomes a milestone (sims_emotions_memory). REACH IT: by coach or boat (intercity_travel); getaways can also be gifted or won. Working title, original design. Cross-links: sims_franchise_getaways, sims_franchise_calendar_holidays, scattered_waters.",
+   "from": "Sims 4 Adventure Awaits + Sims 4 Outdoor Retreat",
+   "id": "sims_franchise_world_getaway_coast",
+   "name": "World — Bahía Serena (getaway coast)",
+   "priority": "P3",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
