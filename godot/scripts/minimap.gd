@@ -1,60 +1,93 @@
 class_name ArmyMinimap
 extends Control
-## Minimap for the Godot port: the current area's districts as
-## accent-coloured blocks (mainland grid / time cluster / planet row),
-## roads in dark grey, the player as a white dot with a facing tick, and
-## the active job target as a gold diamond. Redraws a few times a second.
+## Minimap for the Godot port — same cartography as the full-screen map
+## (map_view.gd / map_data.gd): real roads, water, district tints,
+## bridges and transit lines drawn from the world data, centred on the
+## player, north-up, with a facing arrow and the job target as a gold
+## diamond (clamped to the edge when it is off-view).
+##
+## Performance: the static base (land/water/roads/transit/markers) is
+## rendered ONCE into a SubViewport texture per area or >30 m of player
+## movement — never per frame. Only the tiny dynamic overlay (arrow +
+## target) redraws, throttled to ~10 times a second.
+
+const VIEW_RADIUS := 260.0     # metres from the player to the map edge
+const RENDER_SIZE := 336       # base texture px (2x display, downscaled)
+const RERENDER_DIST := 30.0
 
 var player: Node3D
 var job_target := Vector3.INF
 
+var _vp: SubViewport
+var _base: ArmyMapView
+var _tex: TextureRect
+var _overlay: ArmyMapView
+var _area := ""
+var _center := Vector2(1e18, 1e18)
+var _overlay_t := 0.0
+
 func _ready() -> void:
 	custom_minimum_size = Vector2(168, 168)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	clip_contents = true
+	_vp = SubViewport.new()
+	_vp.size = Vector2i(RENDER_SIZE, RENDER_SIZE)
+	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_vp)
+	_base = ArmyMapView.new()
+	_base.layer = "base"
+	_base.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vp.add_child(_base)
+	_tex = TextureRect.new()
+	_tex.texture = _vp.get_texture()
+	_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	# without this the 336px texture's own size becomes the rect's minimum
+	# size and the minimap shows only the texture's top-left quarter
+	_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tex.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_tex)
+	_overlay = ArmyMapView.new()
+	_overlay.layer = "dynamic"
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_overlay)
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+func current_area() -> String:
+	return _area
 
-func _draw() -> void:
+func base_rendered() -> bool:
+	return _area != "" and not _base.model.is_empty()
+
+func _process(delta: float) -> void:
 	if player == null or GameState.districts.is_empty():
 		return
 	var area := str(GameState.current_district.get("area", "mainland"))
-	var rects: Array = []
-	var minx := 1e9
-	var minz := 1e9
-	var maxx := -1e9
-	var maxz := -1e9
-	for d in GameState.districts:
-		if str(d.get("area", "")) != area:
-			continue
-		rects.append(d)
-		minx = minf(minx, float(d["x"]) - 75)
-		maxx = maxf(maxx, float(d["x"]) + 75)
-		minz = minf(minz, float(d["z"]) - 75)
-		maxz = maxf(maxz, float(d["z"]) + 75)
-	if rects.is_empty():
-		return
-	var span := maxf(maxx - minx, maxz - minz)
-	var to_map := func(p: Vector3) -> Vector2:
-		return Vector2((p.x - minx) / span, (p.z - minz) / span) * size
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.06, 0.82), true)
-	for d in rects:
-		var c: Color = Army.col(d.get("look", {}).get("accent"), Color(0.35, 0.4, 0.5))
-		var tl: Vector2 = to_map.call(Vector3(float(d["x"]) - 75, 0, float(d["z"]) - 75))
-		var br: Vector2 = to_map.call(Vector3(float(d["x"]) + 75, 0, float(d["z"]) + 75))
-		draw_rect(Rect2(tl, br - tl), c.darkened(0.45), true)
-		draw_rect(Rect2(tl, br - tl), c, false, 1.0)
-		# cross roads
-		var mid: Vector2 = to_map.call(Vector3(float(d["x"]), 0, float(d["z"])))
-		draw_line(Vector2(tl.x, mid.y), Vector2(br.x, mid.y), Color(0.1, 0.1, 0.12), 2.0)
-		draw_line(Vector2(mid.x, tl.y), Vector2(mid.x, br.y), Color(0.1, 0.1, 0.12), 2.0)
-	var pp: Vector2 = to_map.call(player.global_position)
-	draw_circle(pp, 4.0, Color(1, 1, 1))
-	var fwd: Vector3 = -player.global_transform.basis.z
-	draw_line(pp, pp + Vector2(fwd.x, fwd.z) * 9.0, Color(1, 1, 1), 2.0)
-	if job_target != Vector3.INF:
-		var jp: Vector2 = to_map.call(job_target)
-		draw_circle(jp, 4.5, Color(1.0, 0.8, 0.2))
-		draw_circle(jp, 2.0, Color(0.2, 0.15, 0.0))
-	draw_string(get_theme_default_font(), Vector2(6, 14), "N ↑  " + area.to_upper(),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.85))
+	var c := Vector2(player.global_position.x, player.global_position.z)
+	if area != _area or c.distance_to(_center) > RERENDER_DIST:
+		_area = area
+		_center = c
+		_base.model = ArmyMapData.build(area)
+		_base.area = area
+		_base.center_world = c
+		_base.fixed_scale = float(RENDER_SIZE) / (VIEW_RADIUS * 2.0)
+		_base.queue_redraw()
+		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_overlay_t -= delta
+	if _overlay_t <= 0.0:
+		_overlay_t = 0.1
+		_overlay.model = _base.model
+		_overlay.area = area
+		_overlay.center_world = c
+		_overlay.fixed_scale = size.x / (VIEW_RADIUS * 2.0)
+		_overlay.player_pos = player.global_position
+		var fwd: Vector3 = -player.global_transform.basis.z
+		# map x = world x, map y = world z; facing -z (north) = screen up
+		_overlay.player_heading = atan2(fwd.x, -fwd.z)
+		_overlay.job_target = job_target
+		_overlay.queue_redraw()
+
+func _draw() -> void:
+	# frame + north tag over the map texture
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.85, 0.9, 0.95, 0.5), false, 1.5)
+	draw_string(get_theme_default_font(), Vector2(6, 14), "N ↑",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.9))

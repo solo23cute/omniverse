@@ -11,6 +11,7 @@ signal interior_action(id: String)
 signal interior_exit
 signal touch_interact
 signal touch_jump
+signal map_open_changed(open: bool)
 
 var top_label: Label
 var stats_label: Label
@@ -20,6 +21,8 @@ var prompt_label: Label
 var job_label: Label
 var radio_label: Label
 var minimap: ArmyMinimap
+var full_map: ArmyMapView
+var _map_tick := 0.0
 var creator_panel: PanelContainer
 var name_edit: LineEdit
 var model_option: OptionButton
@@ -43,6 +46,7 @@ func _ready() -> void:
 	_build_touch()
 	_build_creator()
 	_build_interior_panel()
+	_build_map()
 	GameState.toast.connect(_on_toast)
 	GameState.stats_changed.connect(_refresh_stats)
 	_refresh_stats()
@@ -254,6 +258,32 @@ func show_interior(building_name: String, actions: Array) -> void:
 func hide_interior() -> void:
 	interior_panel.hide()
 
+# ---------------------------------------------------------------------- map
+func _build_map() -> void:
+	full_map = ArmyMapView.new()
+	full_map.layer = "full"
+	full_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	full_map.visible = false
+	full_map.close_requested.connect(func() -> void: set_map_open(false))
+	add_child(full_map)
+
+func set_map_open(open: bool) -> void:
+	if open == full_map.visible:
+		return
+	full_map.visible = open
+	if open:
+		full_map.set_area(str(GameState.current_district.get("area", "mainland")))
+		_sync_full_map()
+	map_open_changed.emit(open)
+
+func _sync_full_map() -> void:
+	if minimap.player != null:
+		full_map.player_pos = minimap.player.global_position
+		var fwd: Vector3 = -minimap.player.global_transform.basis.z
+		full_map.player_heading = atan2(fwd.x, -fwd.z)
+	full_map.job_target = minimap.job_target
+	full_map.queue_redraw()
+
 # -------------------------------------------------------------------- feeds
 func _on_toast(text: String, kind: String) -> void:
 	var l := _mk_label(toast_box, 16)
@@ -316,6 +346,12 @@ func _refresh_stats() -> void:
 
 func _process(_delta: float) -> void:
 	_refresh_stats()
+	# full-screen map: keep the player arrow fresh while it is open
+	if full_map.visible:
+		_map_tick -= _delta
+		if _map_tick <= 0.0:
+			_map_tick = 0.2
+			_sync_full_map()
 	# event alert banner follows GameState's alert slot
 	var ad := GameState.alert_data()
 	if ad.is_empty():
