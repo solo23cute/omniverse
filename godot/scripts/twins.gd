@@ -74,6 +74,31 @@ static func build(parent: Node, pos: Vector3, kind: String, facing: float) -> No
 	else:
 		_glasses(root)
 		root.set_meta("has_glasses", true)
+		anim.playback_default_blend_time = 0.25
+		anim.play("Idle")
+	var mi := _find_mesh(model)
+	var skel := _find_skeleton(model)
+	if mi != null:
+		if kind == "ciro":
+			_tint_outfit(mi, Color(0.30, 0.30, 0.34)) # undertaker black
+			_streak_hair(mi)
+		else:
+			_tint_outfit(mi, Color(0.42, 0.48, 0.62)) # slate blue-grey
+		# Character pass: the skin system (wrap-light skin shader +
+		# generated skin/eye/hair/fabric maps) over the styling above —
+		# humanize reads the tint/streak overrides as its sources, so the
+		# twins keep their tells and gain the skin treatment.
+		if Army.humanize(mi):
+			root.set_meta("humanized", true)
+	if skel != null:
+		if kind == "ciro":
+			_long_hair(skel)
+			_vela(skel)
+			root.set_meta("has_vela", true)
+			root.set_meta("has_long_hair", true)
+		else:
+			_glasses(skel)
+			root.set_meta("has_glasses", true)
 	Army.label3d(root, "Ciro Ferreira" if kind == "ciro" else "Rio Ferreira",
 		Vector3(0, 2.02, 0), 64, Color(0.85, 0.92, 1.0), 0.0055)
 	return root
@@ -120,6 +145,62 @@ static func _headgear(root: Node3D) -> Node3D:
 ## a bridge and temple arms running back to the ears.
 static func _glasses(root: Node3D) -> void:
 	var head := _headgear(root)
+static func _tint_outfit(mi: MeshInstance3D, tint: Color) -> void:
+	var m := _dup_surface_mat(mi, "Outfit")
+	if m:
+		m.albedo_color = tint
+		m.roughness = 0.82
+
+static func _streak_hair(mi: MeshInstance3D) -> void:
+	var m := _dup_surface_mat(mi, "Hair")
+	if m:
+		var streaked := Army.streaked_hair(m.albedo_texture)
+		if streaked:
+			m.albedo_texture = streaked
+		m.albedo_color = Color(0.55, 0.55, 0.60) # darken toward the panels
+
+static func _hair_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = Army.hair_panel_texture()
+	m.albedo_color = Color(0.78, 0.80, 0.94) # mute the panels toward the base hair
+	m.metallic = 0.05
+	# Character pass: strand normal + varied roughness, so the panels
+	# catch light in strands like the base hair instead of flat sheets.
+	var maps := Army.hair_panel_maps()
+	if not maps.is_empty():
+		m.normal_enabled = true
+		m.normal_texture = maps["normal"]
+		m.normal_scale = 0.8
+		m.roughness_texture = maps["rough"]
+		m.roughness = 1.0
+	else:
+		m.roughness = 0.58
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+static func _panel(parent: Node, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := Army.box(parent, size, pos, mat)
+	mi.rotation = rot
+	return mi
+
+## Shoulder-length hair as panelled shells on the Head bone: a back fall,
+## a crown cap, side falls over the ears and two front locks beside the
+## cheeks. Panels use the generated streak texture so they match the
+## streaked base hair.
+static func _long_hair(skel: Skeleton3D) -> void:
+	var head := _attach(skel, "Head", Vector3.ZERO)
+	var mat := _hair_mat()
+	_panel(head, Vector3(0.150, 0.42, 0.030), Vector3(0, -0.015, -0.088), mat, Vector3(-0.07, 0, 0)) # back fall
+	_panel(head, Vector3(0.150, 0.052, 0.180), Vector3(0, 0.148, -0.010), mat, Vector3(0.10, 0, 0))  # crown cap
+	for s in [-1.0, 1.0]:
+		_panel(head, Vector3(0.026, 0.34, 0.135), Vector3(s * 0.074, -0.025, -0.010), mat)          # side falls
+		_panel(head, Vector3(0.030, 0.22, 0.016), Vector3(s * 0.066, -0.045, 0.042), mat, Vector3(0.06, 0, 0)) # front locks, beside the cheeks
+
+## Rio's glasses: round dark frames, real transparent lenses, a bridge and
+## temple arms running back to the ears — on the Head bone, centred on the
+## eye line measured from the model (eyes at y +0.038, z +0.083).
+static func _glasses(skel: Skeleton3D) -> void:
+	var head := _attach(skel, "Head", Vector3(0, 0.030, 0.090))
 	var frame := Army.plain(Color(0.05, 0.05, 0.07), 0.35, 0.6)
 	var lens := StandardMaterial3D.new()
 	lens.albedo_color = Color(0.72, 0.84, 0.95, 0.22)
