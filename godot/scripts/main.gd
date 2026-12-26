@@ -1054,6 +1054,11 @@ func _run_capture() -> void:
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
+	if "--real-people-only" in OS.get_cmdline_user_args():
+		await _capture_real_people(out_dir)
+		print("CAPTURE_DONE")
+		get_tree().quit()
+		return
 	# 1 — Neon Reach street at golden hour
 	GameState.day_time = 17.2
 	_mood = "golden"
@@ -1199,6 +1204,31 @@ func _capture_realism(out_dir: String) -> void:
 	_update_environment(0.016)
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
+
+## Real-people proof captures: the twins again, from EXACTLY the realism
+## pass's R3/R4/R5 camera setups, so Solo can compare the real model
+## against the old MakeHuman twins directly. Saved under the review
+## names (no size suffix), same as the character pass.
+func _capture_real_people(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false)
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	_set_showcase_labels(true)
+	player.visible = true
+
+func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, path: String) -> void:
+	var d: Dictionary = GameState.district_by_id[district_id]
+	var c := Vector3(float(d["x"]), 0, float(d["z"]))
+	player.global_position = c + player_off
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, c + cam_pos, c + look, path)
 
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.
