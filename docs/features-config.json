@@ -756,6 +756,70 @@
    "name": "Walk styles, idles & animation variety",
    "priority": "P3",
    "status": "planned"
+  },
+  {
+   "armyverse": "The umbrella Solo asked for (2026-12-25): every kind of weather from around the world, matched to each district's climate, living on top of the events system. Foundation already in the build: the day cycle and per-district storm moods (main.gd), tropical_weather (have) and per_district_wetness (have) — roads read DRY in normal weather and only get wet while weather or an event says so; flooding stays an events-only rule (world_events_system). The planned half: per-district climate profiles for all 49 districts (tropical coast, temperate heartland, northern cold coast, arid west, planet worlds, time eras), moving fronts instead of fixed moods, and the grouped weather sets — weather_dynamic_everyday, weather_snow_cold, weather_desert, weather_tropical_monsoon — with extreme forms escalating through weather_extreme_alerts and every alert carrying weather_evacuation_guidance. Full design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "world_weather_system",
+   "name": "World weather system — every climate, matched per district",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "The living everyday set, rolled per district climate profile (world_weather_system): clear, overcast, drizzle, rain showers, thunderstorms with lightning, hail cells inside strong storms, fog banks and wind. Weather moves and changes instead of a district being stuck on one mood — today's build only has static per-district moods (storm/golden/clear), which this replaces. Roads follow per_district_wetness: wet only while it is actually raining here, drying under the sun after (puddles via scattered_waters); fog cuts visibility and slows traffic; wind pushes light vehicles and debris. Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "weather_dynamic_everyday",
+   "name": "Dynamic everyday weather — clear, rain, storms, hail, fog, wind",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Solo's rule (2026-12-25): an alert never just says a storm or disaster is coming — it says WHERE TO GO, for ANY storm event or ANY disaster event, anywhere in the travelable world. Every warning from world_events_system, weather_extreme_alerts and disaster_events_world names the safe destination and the route for the player's district group: high ground and named shelters for the tropical coast (Colinas Verdes, Fort Aurelio, Centro high structures; the Causeway closes at peak), cellars and school gyms for heartland tornadoes, open plazas after an earthquake, shelter-in-place warmth for northern blizzards, downwind-opposite routes for wildfires, inland high ground for coastal tsunamis (Plataforma 9 stays — open water is its safe place), valley floors for Sierra Negra avalanches, shielded interiors for the planet worlds, period shelters in the time eras. Announced on all existing channels — radio interrupt with the destination in the first sentence, HUD banner with a minimap route marker that re-routes when roads close, scanner/social feed naming shelters as they open — and NPCs and traffic follow the same routes, so evacuation is something you see, not just read. Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "weather_evacuation_guidance",
+   "name": "Evacuation guidance — every alert names where to go",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The cold set for the northern coast and high country (Frostbay, Liberty Coast, Los Muelles, Isla Cepo, Sierra Negra heights): snowfall with accumulating cover, ice and freeze (black-ice roads, frozen harbour edges), and blizzards. Snow changes driving properly — slow, slidey, ploughed-to-wet main routes; NPCs dress and hurry; school and business closures in heavy snow (feeding sims_careers_school). A blizzard at full strength escalates into the events system via weather_extreme_alerts, with shelter-in-place guidance under weather_evacuation_guidance. Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "weather_snow_cold",
+   "name": "Cold weather — snow, ice & blizzards",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The arid set for Dust County, Ceniza, Cantera, the Westside Basin and the Wild West era: heatwaves (shimmer, heat-stress needs, NPCs seeking shade), dust storms and sandstorms that swallow the road and drop visibility to metres, and desert monsoon bursts — short violent rain over dry country; a burst strong enough to put real water across a road runs as a flash-flood event, never as ambient weather (the flood rule). Dry is the desert's default state under per_district_wetness. Full-strength sandstorms and heat domes escalate via weather_extreme_alerts (heat wave already seeded in event_catalog_planned). Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "weather_desert",
+   "name": "Desert weather — heatwaves, dust & sandstorms",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The wet-tropics set for the coast, keys and wetlands (Port Solara, Neon Reach, Playa Sol, the Causeway, Los Cayos, Marisma, Mangrove Flats, Plataforma 9): monsoon-season rains on a near-daily rhythm, tropical downpours, sea fog on cool mornings, long humid heat between rains. Extends tropical_weather (have) from fixed atmosphere into a seasonal system. Monsoon street water is shallow sheet water only — real flood water belongs to the events system alone (event_hurricane); a tropical system strengthening offshore escalates via weather_extreme_alerts into a hurricane warning, and the season's signs (swell, stillness, cloud bands) show before it does. Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "weather_tropical_monsoon",
+   "name": "Tropical & monsoon weather — the wet season",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The bridge from weather to events: when a weather type crosses its climate profile's extreme line — blizzard, sandstorm, monsoon flooding, heat dome, ice storm — it stops being ambience and becomes an EVENT on the world_events_system foundation: same scheduler, same alert pipeline (car radio interrupt, HUD banner, scanner/social feed), lead time and all-clear. Hurricane and tornado already work this way (event_hurricane, event_tornado, both have); event_catalog_planned (P3) holds the longer event list this draws from, and sims_autonomy_settings owns the player-facing frequency tuning. Every alert issued through this key carries a destination via weather_evacuation_guidance — never just 'a storm is coming'. Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "weather_extreme_alerts",
+   "name": "Extreme weather alerts — weather escalates into events",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The non-weather half of the events layer, matched to places across the whole travelable world (Solo, 2026-12-25: the evacuation rule covers ANY disaster, anywhere): earthquakes (Centro and the Old District grid, Eagle Empire, Marble Coast — no warning; small tremor precursors teach drop-and-cover first), wildfires in the dry hills (Sierra Negra, Dust County — smoke seeded in event_catalog_planned), volcanic eruptions (Sun Kingdom's river valley, the Gods War mountains — days of warning signs, ash fall, exclusion zone), tsunamis for every coast after offshore quakes (high ground now; Plataforma 9 stays at sea), avalanches in Sierra Negra's high country after heavy snow (weather_snow_cold), plus planet and era flavours (Xeno Prime ion storms, Crystal Wastes shard storms, Sun Kingdom river-flood season, Wild West dust walls). Hurricane and tornado (event_hurricane, event_tornado, have) are the template. Each disaster runs the world_events_system pipeline with evacuation per weather_evacuation_guidance, damage and all-clear. Design: docs/WORLD-WEATHER.md.",
+   "from": "Solo",
+   "id": "disaster_events_world",
+   "name": "World disaster events — quakes, wildfires, eruptions, tsunamis, avalanches",
+   "priority": "P2",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
