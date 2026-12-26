@@ -119,23 +119,11 @@ Quaternius CC0 models credited above. The puffle is original Armyverse /
 SpriteHollow work, built from primitives and a small custom shader.
 See `docs/REALISM-PASS.md`.
 
-## Puffle real-model pass (feat/armyverse-puffle-real-model, unmerged)
+## Character pass (feat/armyverse-character-pass, unmerged)
 
-- **What:** 17 character models under `godot/assets/models/puffles/`
-  (`<key>.glb.b64`, base64 text of processed GLB): puffle, puffle2,
-  puffle_new, puffle_copy, blue_puffle, bunny, crystal_creature,
-  donut_sphere, fluffy_creature, galaxy_ram, penguin, cute_penguin,
-  pink_fluffy, white, sprite, confetti, glitter. These REPLACE the
-  code-built puffle of the realism pass (and of PR #42).
-- **Source & licence:** Solo's own models from Solo's own games — the
-  Puffle Rush web publish copy (`assets/characters/*.glb`,
-  `assets/puffle-confetti.glb`, `assets/puffle-glitter.glb`,
-  `assets/sprite-puffle.glb`), where Puffle Rush's loader registry and
-  pet registry bind them to the game's pets and player character. The
-  project owner reusing their own game assets in their own game; no
-  third-party licence applies.
-- **Processing:** textures capped at 1024 px, WebP converted to JPEG/PNG;
-  Draco scans decoded and decimated to ~90K triangles; meshopt streams
-  decoded and KHR_mesh_quantization attributes dequantized to floats
-  (Godot's runtime importer rejects both extensions). Full details and
-  the per-model provenance table: `docs/PUFFLE-REAL-MODEL.md`.
+No new external assets. The skin, eye, hair and fabric detail is
+generated in code at runtime from the MakeHuman (CC0) model's own
+textures credited above: rebuilt skin albedo/normal/roughness maps, an
+enhanced eye texture, strand hair maps and woven fabric maps, plus one
+small original shader (`godot/shaders/skin.gdshader`) for wrap-light
+skin shading. See `docs/CHARACTER-PASS.md`.

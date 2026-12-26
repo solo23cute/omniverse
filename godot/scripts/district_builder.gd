@@ -12,6 +12,14 @@ const HALF := 75.0
 class Ctx:
 	var win_dark: Array[Transform3D] = []
 	var win_lit: Array[Transform3D] = []
+	# building pass: showcase-district window dressing (frames, sills,
+	# varied glass, AC units) accumulated as unit-box/glass transforms
+	var win_frame_xf: Array[Transform3D] = []
+	var win_sill_xf: Array[Transform3D] = []
+	var win_glass2_xf: Array[Transform3D] = []
+	var ac_xf: Array[Transform3D] = []
+	var ac_face_xf: Array[Transform3D] = []
+	var detailed_buildings := 0
 	var trunk_xf: Array[Transform3D] = []
 	var canopy_xf: Array = [[], [], []] # 3 colour families
 	var canopy2_xf: Array[Transform3D] = [] # offset blob layer — trees stop being balls
@@ -149,14 +157,25 @@ static func _build_ground(root: Node, body: StaticBody3D, d: Dictionary, ctx: Ct
 	var mat := Army.pbr_unique("grass", tint, Vector3(26, 26, 26))
 	if str(d["id"]) in ["isla_cepo", "plataforma_9"]:
 		mat = Army.pbr_unique("concrete", tint, Vector3(26, 26, 26))
+	# building pass: grass_rough.jpg sits at ~0.26 green, so the ground's
+	# effective roughness was ~0.26 — a GLOSSY ground plane that mirrors
+	# the sky and reads as standing water (the core of Solo's Westside
+	# "flooded" read, on the ground even more than the roads). Drop the
+	# roughness texture so main.gd's dry/wet scalars (1.0 / 0.55) rule,
+	# and calm the normal map that rippled like water at street angles.
+	mat.roughness_texture = null
+	mat.normal_scale = 0.5
 	Army.box(root, Vector3(150, 0.2, 150), Vector3(0, -0.11, 0), mat)
-	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.55, 0))
+	# collider top exactly at the grass surface (visual box top, -0.01):
+	# it used to top out at -0.05, so everything resting on the district
+	# sat 4 cm inside the visible ground — part of the sinking-cars bug
+	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.51, 0))
 	ctx.surfaces.append({"district_id": str(d["id"]), "ground": mat, "roads": [],
 		"low": str(d["id"]) in LOW_DISTRICTS, "base_tint": tint})
-	# sand ring for coastal districts
+	# sand ring for coastal districts (walk_mat: matte like the sidewalks)
 	if d.get("look", {}).get("coast", false):
 		Army.box(root, Vector3(154, 0.1, 154), Vector3(0, -0.16, 0),
-			Army.pbr("concrete", Color(0.85, 0.76, 0.55), Vector3(30, 30, 30)))
+			Army.walk_mat(Color(0.85, 0.76, 0.55), Vector3(30, 30, 30)))
 
 static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 	# UNIQUE materials per district — the flood fix. The old build shared
@@ -164,20 +183,30 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 	# turned every road on the map into a mirror at once (Westside's
 	# "flooded desert"). Now main.gd wets only the districts where it is
 	# actually raining, plus genuinely wet places.
-	var road_mat := Army.pbr_unique("asphalt", Color(0.55, 0.55, 0.60), Vector3(2.2, 22, 2.2))
-	var road_mat_v := Army.pbr_unique("asphalt", Color(0.55, 0.55, 0.60), Vector3(22, 2.2, 2.2))
+	# building pass: road_mat drops the ~0.52 roughness TEXTURE that was
+	# silently halving the dry roughness the wetness system sets — dry
+	# streets are matte now; wet (roughness 0.22 + metallic, rain/flood
+	# districts only) is set on these same materials by main.gd.
+	var road_mat := Army.road_mat(Color(0.55, 0.55, 0.60), Vector3(2.2, 22, 2.2))
+	var road_mat_v := Army.road_mat(Color(0.55, 0.55, 0.60), Vector3(22, 2.2, 2.2))
 	for s in ctx.surfaces:
 		if str(s["district_id"]) == str(d["id"]):
 			s["roads"] = [road_mat, road_mat_v]
 	# edge ring roads (shared with neighbours -> one continuous network)
+	# the road slabs carry no colliders of their own — traffic rests on
+	# the district ground plane — so their tops sit a hair (5 mm) above
+	# the grass surface (-0.01) instead of raised: as slabs with tops at
+	# +0.05/+0.06, cars resting on the ground plane read sunk ~6 cm into
+	# the asphalt — the road half of Solo's sinking-cars report. (Exactly
+	# flush would z-fight with the grass top; 5 mm reads as flush.)
 	for s in [-1.0, 1.0]:
-		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, 0.02, 0), road_mat)
-		Army.box(root, Vector3(150, 0.06, 8), Vector3(0, 0.02, s * 71), road_mat_v)
+		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, -0.035, 0), road_mat)
+		Army.box(root, Vector3(150, 0.06, 8), Vector3(0, -0.035, s * 71), road_mat_v)
 	# centre cross avenues
-	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, 0.03, 0), road_mat)
-	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, 0.03, 0), road_mat_v)
-	# sidewalks flanking the cross
-	var walk := Army.pbr("concrete", Color(0.75, 0.72, 0.70), Vector3(1.2, 30, 1.2))
+	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, -0.035, 0), road_mat)
+	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, -0.035, 0), road_mat_v)
+	# sidewalks flanking the cross (walk_mat: matte, same fix as the roads)
+	var walk := Army.walk_mat(Color(0.75, 0.72, 0.70), Vector3(1.2, 30, 1.2))
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(2.6, 0.16, 150), Vector3(s * 7.4, 0.06, 0), walk)
 		Army.box(root, Vector3(150, 0.16, 2.6), Vector3(0, 0.06, s * 7.4), walk)
@@ -186,12 +215,13 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 	for i in range(-16, 17):
 		if absi(i) % 2 == 0:
 			continue
-		Army.box(root, Vector3(0.22, 0.02, 2.4), Vector3(0, 0.07, i * 4.4), dash)
-		Army.box(root, Vector3(2.4, 0.02, 0.22), Vector3(i * 4.4, 0.07, 0), dash)
+		Army.box(root, Vector3(0.22, 0.02, 2.4), Vector3(0, 0.005, i * 4.4), dash)
+		Army.box(root, Vector3(2.4, 0.02, 0.22), Vector3(i * 4.4, 0.005, 0), dash)
 	if str(d.get("look", {}).get("arch", "")) == "strip":
 		# the Strip's big hot parking lot over the south-east quadrant
-		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, 0.045, 40),
-			Army.pbr("asphalt", Color(0.6, 0.6, 0.62), Vector3(10, 8, 10)))
+		# (top a hair above the ground surface too — same sinking fix)
+		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, -0.03, 40),
+			Army.road_mat(Color(0.6, 0.6, 0.62), Vector3(10, 8, 10)))
 
 static func _build_district_sign(root: Node, d: Dictionary) -> void:
 	var accent := Army.col(d.get("look", {}).get("accent"), Color(0.4, 0.8, 1.0))
@@ -236,6 +266,10 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 		tint = tint.lerp(Color(0.85, 0.62, 0.42), 0.45) # sun-baked adobe warmth
 	var center: Vector3 = root.global_position
 	var local := Vector3(plot.x, 0, plot.y)
+	# building pass proof slice: Liberty Coast + Westside Basin get the
+	# full facade treatment — procedural PBR walls at world scale,
+	# dressed windows, cornices, storefronts, rooftop clutter
+	var showcase := str(d["id"]) in ["liberty", "westside"]
 	# face the nearest cross road
 	var face_x := absi(int(plot.x)) < absi(int(plot.y))
 	var w := rng.randf_range(13.0, 19.0)
@@ -253,6 +287,9 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 		h = rng.randf_range(8.0, 20.0)
 	var tex := "brick" if arch == "liberty" else "concrete"
 	var mat := Army.pbr(tex, tint, Vector3(2.6, 2.6, 2.6))
+	if showcase:
+		var fstyle := "brick" if arch == "liberty" else ("panel" if kind in ["office", "apartment"] else "stucco")
+		mat = Army.facade_mat(fstyle, tint, idx % 6)
 	var b := Node3D.new()
 	b.position = local
 	root.add_child(b)
@@ -301,6 +338,13 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 		fdir = Vector3(0, 0, -signf(plot.y))
 	var face_off := fdir * (w * 0.5 + 0.06 if face_x else dep * 0.5 + 0.06)
 	var commercial := str(tdef.get("action", "talk")) != "talk" or kind in ["hotel", "apartment", "museum", "park", "plaza"]
+	if showcase and arch != "deco":
+		_building_detail(b, w, dep, h, face_x, fdir, commercial, rng, tint, str(d["id"]))
+		ctx.detailed_buildings += 1
+	if showcase and commercial:
+		_storefront_detail(root, local, w, dep, face_x, fdir)
+	elif showcase:
+		_entrance_detail(root, local, w, dep, face_x, fdir, tint)
 	if commercial:
 		var band_pos := Vector3(local.x, 1.5, local.z) + fdir * (w * 0.5 + 0.03 if face_x else dep * 0.5 + 0.03)
 		var band_size := Vector3(0.12, 3.0, dep * 0.92) if face_x else Vector3(w * 0.92, 3.0, 0.12)
@@ -342,11 +386,147 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 				wp.z = center.z + local.z + along * 0.9
 			else:
 				wp += Vector3(along * 0.9, wy, fdir.z * (dep * 0.5 + 0.05))
-			var t := Transform3D(Basis(Vector3.UP, PI * 0.5 if face_x else 0.0), wp)
-			if rng.randf() < lit_ratio:
-				ctx.win_lit.append(t)
+			if showcase:
+				_dress_window(ctx, fdir, face_x, wp, wy, rng, lit_ratio)
 			else:
-				ctx.win_dark.append(t)
+				var t := Transform3D(Basis(Vector3.UP, PI * 0.5 if face_x else 0.0), wp)
+				if rng.randf() < lit_ratio:
+					ctx.win_lit.append(t)
+				else:
+					ctx.win_dark.append(t)
+
+## Building pass: one dressed window for the showcase districts — glass
+## INSET behind a four-rail frame with a sill under it (the old windows
+## were flat panes stuck proud of the wall), three glass reads (lit,
+## sky-reflective, dark) instead of one, and a chance of an AC unit with
+## its grille facing the street. Frame/sill/AC transforms are scaled
+## unit boxes, accumulated for main.gd's MultiMeshes.
+static func _dress_window(ctx: Ctx, fdir: Vector3, face_x: bool, wp: Vector3, wy: float,
+		rng: RandomNumberGenerator, lit_ratio: float) -> void:
+	var ang := fdir.x * PI * 0.5 if face_x else (0.0 if fdir.z > 0.0 else PI)
+	var basis := Basis(Vector3.UP, ang)
+	var gt := Transform3D(basis, wp - fdir * 0.03)
+	var roll := rng.randf()
+	if roll < lit_ratio:
+		ctx.win_lit.append(gt)
+	elif roll < lit_ratio + 0.30:
+		ctx.win_glass2_xf.append(gt)
+	else:
+		ctx.win_dark.append(gt)
+	var rails: Array = [
+		[Vector3(0, 0.70, 0), Vector3(1.28, 0.11, 0.13)],
+		[Vector3(0, -0.70, 0), Vector3(1.28, 0.11, 0.13)],
+		[Vector3(-0.62, 0, 0), Vector3(0.11, 1.30, 0.13)],
+		[Vector3(0.62, 0, 0), Vector3(0.11, 1.30, 0.13)],
+	]
+	for spec in rails:
+		var off: Vector3 = spec[0]
+		var scl: Vector3 = spec[1]
+		ctx.win_frame_xf.append(Transform3D(basis * Basis.from_scale(scl), wp + basis * off))
+	ctx.win_sill_xf.append(Transform3D(basis * Basis.from_scale(Vector3(1.42, 0.10, 0.30)),
+		wp + basis * Vector3(0, -0.80, 0.06)))
+	if wy > 3.4 and rng.randf() < 0.30:
+		var ac_pos := wp + basis * Vector3(0, -1.12, 0) + fdir * 0.14
+		ctx.ac_xf.append(Transform3D(basis * Basis.from_scale(Vector3(0.85, 0.55, 0.48)), ac_pos))
+		ctx.ac_face_xf.append(Transform3D(basis * Basis.from_scale(Vector3(0.74, 0.44, 0.04)),
+			ac_pos + fdir * 0.25))
+
+## Building pass, building-local detail (children of the building node):
+## cornice band + crown cap, string courses at every floor line on the
+## street face, a grime skirt at the splash zone, facade vents, and
+## rooftop clutter — HVAC boxes everywhere, and a wooden water tank on
+## some Liberty tenements. Occupant-led variety: tidy blocks get trim
+## and tanks, scruffier rolls get vents and ACs and plainer crowns.
+static func _building_detail(b: Node, w: float, dep: float, h: float, face_x: bool,
+		fdir: Vector3, commercial: bool, rng: RandomNumberGenerator, tint: Color,
+		district_id: String) -> void:
+	var trim := Army.plain(tint.lerp(Color(0.78, 0.76, 0.73), 0.45), 0.8)
+	var metal := Army.plain(Color(0.42, 0.44, 0.47), 0.5, 0.65)
+	var half := w * 0.5 if face_x else dep * 0.5
+	var span := dep if face_x else w
+	Army.box(b, Vector3(w + 0.4, 0.34, dep + 0.4), Vector3(0, h - 0.5, 0), trim)
+	Army.box(b, Vector3(w + 0.55, 0.12, dep + 0.55), Vector3(0, h + 0.60, 0), trim)
+	var rows := int(h / 2.2)
+	for r in range(1, rows):
+		var y := 2.8 + r * 2.1 - 1.05
+		if y > h - 1.2:
+			break
+		if face_x:
+			Army.box(b, Vector3(0.16, 0.20, span * 0.98), Vector3(fdir.x * (half + 0.03), y, 0), trim)
+		else:
+			Army.box(b, Vector3(span * 0.98, 0.20, 0.16), Vector3(0, y, fdir.z * (half + 0.03)), trim)
+	if not commercial:
+		Army.box(b, Vector3(w + 0.16, 1.0, dep + 0.16), Vector3(0, 0.5, 0),
+			Army.plain(tint.darkened(0.45), 0.95))
+	var vent_mat := Army.plain(Color(0.15, 0.15, 0.17), 0.6, 0.4)
+	for i in 2:
+		var vy := rng.randf_range(3.2, maxf(h - 1.6, 3.4))
+		var along := rng.randf_range(-span * 0.3, span * 0.3)
+		if face_x:
+			Army.box(b, Vector3(0.10, 0.40, 0.55), Vector3(fdir.x * (half + 0.04), vy, along), vent_mat)
+		else:
+			Army.box(b, Vector3(0.55, 0.40, 0.10), Vector3(along, vy, fdir.z * (half + 0.04)), vent_mat)
+	if rng.randf() < 0.7:
+		Army.box(b, Vector3(w * 0.24, 0.85, dep * 0.24), Vector3(-w * 0.2, h + 0.75, dep * 0.12), metal)
+		Army.box(b, Vector3(w * 0.12, 0.5, dep * 0.12), Vector3(w * 0.22, h + 0.57, -dep * 0.18), metal)
+	if district_id == "liberty" and rng.randf() < 0.4:
+		var wood := Army.plain(Color(0.36, 0.27, 0.19), 0.9)
+		var tx := w * 0.28
+		var tz := -dep * 0.22
+		var base_y := h + 0.35
+		for lx in [-0.8, 0.8]:
+			for lz in [-0.8, 0.8]:
+				Army.box(b, Vector3(0.12, 1.3, 0.12), Vector3(tx + lx, base_y + 0.65, tz + lz), wood)
+		Army.cyl(b, 1.05, 1.05, 2.0, Vector3(tx, base_y + 2.3, tz), wood)
+		var cone := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.05
+		cm.bottom_radius = 1.3
+		cm.height = 0.8
+		cone.mesh = cm
+		cone.position = Vector3(tx, base_y + 3.7, tz)
+		cone.material_override = Army.plain(Color(0.20, 0.18, 0.17), 0.85)
+		b.add_child(cone)
+
+## Building pass storefront, root space like the glass band it dresses:
+## a sign board behind the floating name label, mullions + transom over
+## the glass, and a kick plate at the base — a shopfront with joinery
+## instead of a black slab with a word over it.
+static func _storefront_detail(root: Node, local: Vector3, w: float, dep: float,
+		face_x: bool, fdir: Vector3) -> void:
+	var half := w * 0.5 if face_x else dep * 0.5
+	var span := dep if face_x else w
+	var dark_metal := Army.plain(Color(0.13, 0.13, 0.15), 0.45, 0.6)
+	var board_size := Vector3(0.16, 1.0, span * 0.94) if face_x else Vector3(span * 0.94, 1.0, 0.16)
+	Army.box(root, board_size, local + Vector3(0, 3.6, 0) + fdir * (half + 0.17),
+		Army.plain(Color(0.07, 0.07, 0.09), 0.4, 0.3))
+	# reflective shop glass over the black band, behind the mullions —
+	# a storefront should read as glass, not as a black slab
+	var pane_size := Vector3(0.05, 2.55, span * 0.90) if face_x else Vector3(span * 0.90, 2.55, 0.05)
+	Army.box(root, pane_size, local + Vector3(0, 1.5, 0) + fdir * (half + 0.055), Army.glass2())
+	for i in 5:
+		var along := -span * 0.4 + i * span * 0.2
+		var mp := local + fdir * (half + 0.10) + (Vector3(0, 1.5, along) if face_x else Vector3(along, 1.5, 0))
+		Army.box(root, Vector3(0.12, 2.9, 0.10) if face_x else Vector3(0.10, 2.9, 0.12), mp, dark_metal)
+	var tp := local + fdir * (half + 0.10) + Vector3(0, 2.45, 0)
+	Army.box(root, Vector3(0.10, 0.12, span * 0.92) if face_x else Vector3(span * 0.92, 0.12, 0.10), tp, dark_metal)
+	var kp := local + fdir * (half + 0.09) + Vector3(0, 0.28, 0)
+	Army.box(root, Vector3(0.08, 0.55, span * 0.92) if face_x else Vector3(span * 0.92, 0.55, 0.08), kp, dark_metal)
+
+## Building pass entrance for plain (residential) fronts: pilasters and
+## a lintel around the door, and a real step up to it.
+static func _entrance_detail(root: Node, local: Vector3, w: float, dep: float,
+		face_x: bool, fdir: Vector3, tint: Color) -> void:
+	var half := w * 0.5 if face_x else dep * 0.5
+	var trim := Army.plain(tint.lerp(Color(0.78, 0.76, 0.73), 0.45), 0.8)
+	for s in [-1.0, 1.0]:
+		var pp := local + fdir * (half + 0.08) + (Vector3(0, 1.3, s * 0.85) if face_x else Vector3(s * 0.85, 1.3, 0))
+		Army.box(root, Vector3(0.14, 2.6, 0.30) if face_x else Vector3(0.30, 2.6, 0.14), pp, trim)
+	var lp := local + fdir * (half + 0.08) + Vector3(0, 2.72, 0)
+	Army.box(root, Vector3(0.14, 0.30, 2.0) if face_x else Vector3(2.0, 0.30, 0.14), lp, trim)
+	var sp := local + fdir * (half + 0.35) + Vector3(0, 0.09, 0)
+	Army.box(root, Vector3(0.8, 0.18, 1.8) if face_x else Vector3(1.8, 0.18, 0.8), sp,
+		Army.plain(Color(0.45, 0.43, 0.41), 0.9))
 
 ## Two sloped slabs meeting at a ridge — a real gable roofline.
 static func _gable_roof(parent: Node, w: float, dep: float, h: float, mat: Material) -> void:
