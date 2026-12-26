@@ -60,7 +60,7 @@ const CAR_COLORS := [Color(0.45, 0.02, 0.08), Color(0.02, 0.25, 0.35), Color(0.7
 	Color(0.55, 0.25, 0.05), Color(0.25, 0.10, 0.45), Color(0.85, 0.80, 0.75)]
 
 func _ready() -> void:
-	capture_mode = "--capture" in OS.get_cmdline_user_args()
+	capture_mode = "--capture" in OS.get_cmdline_user_args() or "--rail-capture" in OS.get_cmdline_user_args()
 	_build_environment()
 	_build_water()
 	_build_world()
@@ -70,7 +70,10 @@ func _ready() -> void:
 	_update_proximity(true)
 	if capture_mode:
 		player.set_capture_mode(true)
-		_run_capture()
+		if "--rail-capture" in OS.get_cmdline_user_args():
+			_run_rail_capture()
+		else:
+			_run_capture()
 	elif "--smoke" in OS.get_cmdline_user_args():
 		_run_smoke()
 	else:
@@ -540,7 +543,7 @@ func _board_train(stop: Dictionary) -> void:
 	player.set_process(false)
 	drive_cam.current = true
 	GameState.emit_toast("🚇 Riding the %s line toward %s. E gets off at the next stop." % [
-		tr.line_name, tr.station_name(1 - tr.at_station)], "info")
+		tr.line_name, tr.next_station_name()], "info")
 
 func _try_alight() -> void:
 	var tr = GameState.riding_train
@@ -891,7 +894,7 @@ func _process(delta: float) -> void:
 	elif GameState.riding_train != null:
 		var tr2 = GameState.riding_train
 		hud.set_prompt("🚇 Riding the %s — next: %s · E at a station to get off" % [
-			tr2.line_name, tr2.station_name(1 - tr2.at_station) if tr2.state == "dwell" else "…"])
+			tr2.line_name, tr2.next_station_name()])
 	elif GameState.driving:
 		hud.set_prompt("E — get out · R — radio")
 	else:
@@ -966,7 +969,7 @@ func _run_smoke() -> void:
 		" portals=", ctx.portals.size(), " tokens=", ctx.tokens.size(),
 		" workout=", ctx.workout_spots.size(),
 		" active=", active_districts.keys(), " player_pos=", player.global_position)
-	# ---- detail pass: ride the El from Liberty West to Liberty East ----
+	# ---- rail link: the El is ONE through line, Frostbay ⇄ Los Muelles ----
 	# long dwell (still time-compressed) so the smoke can reliably catch
 	# the train standing at each station
 	for tr in [transit.el_train, transit.sub_train]:
@@ -974,18 +977,42 @@ func _run_smoke() -> void:
 		tr.time_scale = 6.0
 	var lc: Dictionary = GameState.district_by_id["liberty"]
 	var lc_c := Vector3(float(lc["x"]), 0, float(lc["z"]))
-	transit.el_train.debug_goto_station(0)
+	var el_names: Array = []
+	for st in transit.el_train.stops:
+		el_names.append(str(st["name"]))
+	print("SMOKE_EL stops=", el_names, " span_ok=", transit.el_structure_span_ok())
+	transit.el_train.debug_goto_station(1) # Liberty West
 	player.global_position = lc_c + Vector3(-42, 8.3, -4.9)
 	await get_tree().create_timer(0.4).timeout
 	_try_interact()
 	print("SMOKE_EL boarded=", GameState.riding_train != null)
 	var arrived := await _wait_until(func() -> bool:
 		return GameState.riding_train != null and transit.el_train.state == "dwell" \
-			and transit.el_train.at_station == 1, 40.0)
+			and transit.el_train.at_station == 2, 40.0)
 	print("SMOKE_EL arrived_east=", arrived)
 	_try_interact() # alight
 	print("SMOKE_EL alighted=", GameState.riding_train == null,
 		" near_east_platform=", player.global_position.distance_to(lc_c + Vector3(42, 8.0, -4.9)) < 4.0)
+	# ride on across the district line into the next city: Liberty East
+	# -> Los Muelles, watching the train cross the old end of the line
+	transit.el_train.debug_goto_station(2) # Liberty East
+	player.global_position = lc_c + Vector3(42, 8.3, -4.9)
+	await get_tree().create_timer(0.4).timeout
+	_try_interact() # board again
+	print("SMOKE_EL boarded_east=", GameState.riding_train != null)
+	var crossed_box := [false] # boxed: GDScript lambdas capture values, not vars
+	var arrived_muelles := await _wait_until(func() -> bool:
+		if GameState.riding_train != null and transit.el_train.global_position.x > 76.0:
+			crossed_box[0] = true # past the old Liberty-only end of the track
+		return GameState.riding_train != null and transit.el_train.state == "dwell" \
+			and transit.el_train.at_station == 3, 60.0)
+	print("SMOKE_EL crossed_boundary=", crossed_box[0], " arrived_muelles=", arrived_muelles)
+	_try_interact() # alight in Los Muelles
+	var lm: Dictionary = GameState.district_by_id["los_muelles"]
+	var lm_c := Vector3(float(lm["x"]), 0, float(lm["z"]))
+	print("SMOKE_EL alighted_muelles=", GameState.riding_train == null,
+		" near_muelles_platform=", player.global_position.distance_to(lm_c + Vector3(42, 8.0, -4.9)) < 4.0,
+		" district=", str(GameState.district_at(player.global_position).get("id", "")))
 	# ---- subway: Centro street entrance -> ride -> Liberty -> street ----
 	var cc: Dictionary = GameState.district_by_id["centro"]
 	var cc_c := Vector3(float(cc["x"]), 0, float(cc["z"]))
@@ -1097,10 +1124,10 @@ func _run_capture() -> void:
 	_update_environment(0.016)
 	await _take(capture_cam, cw_c() + Vector3(110, 2.5, 26), cw_c() + Vector3(20, 0.5, -2), out_dir + "/water-causeway-844x390.png")
 	# 9 — the El train dwelling at Liberty West station, from the platform
-	transit.el_train.debug_goto_station(0)
+	transit.el_train.debug_goto_station(1)
 	await _shot_at("liberty", Vector3(-42.0, 8.3, -4.9), Vector3(-16.0, 9.2, -8.5), Vector3(-48.0, 8.2, -1.0), out_dir, "el-station")
 	# 10 — riding the El: chase view of your train mid-line, over the avenue
-	transit.el_train.debug_goto_station(0)
+	transit.el_train.debug_goto_station(1)
 	transit.el_train._s = 0.45
 	transit.el_train.state = "run"
 	transit.el_train.global_position = transit.el_train.from.lerp(transit.el_train.to, 0.45)
@@ -1157,6 +1184,57 @@ func _run_capture() -> void:
 	print("CAPTURE_DONE")
 	get_tree().quit()
 
+## Rail-link captures: godot --path . -- --rail-capture --out=/abs/dir
+## Re-shoots the el-station-street camera (the same framing as the
+## realism pass's street shot of Liberty West) plus the two views that
+## prove the fix: the track running the whole road past its old end,
+## and the line crossing the district boundary into Los Muelles with a
+## train mid-crossing.
+func _run_rail_capture() -> void:
+	var out_dir := "/tmp"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+	get_window().size = Vector2i(844, 390)
+	capture_cam = Camera3D.new()
+	capture_cam.fov = 58.0
+	add_child(capture_cam)
+	capture_cam.current = true
+	await get_tree().create_timer(1.5).timeout
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	player.visible = false
+	var lcw := Vector3(float(GameState.district_by_id["liberty"]["x"]), 0,
+		float(GameState.district_by_id["liberty"]["z"]))
+	# 1 — the SAME street camera as the realism pass's el-station-street
+	# shot: Liberty West station house in the foreground, the structure
+	# running away down the avenue
+	transit.el_train.debug_goto_station(1)
+	player.global_position = lcw + Vector3(-38.0, 0.2, 6.0)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, lcw + Vector3(-47.5, 1.9, 7.5), lcw + Vector3(-30.5, 3.4, -8.0),
+		out_dir + "/el-station-street.png")
+	# 2 — standing at the OLD east end of the line (avenue x = +76, where
+	# the deck used to stop mid-road) looking east: the track now runs
+	# straight through the boundary and on down Los Muelles' avenue
+	player.global_position = lcw + Vector3(64, 0.2, 10)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, lcw + Vector3(64, 2.4, 11), lcw + Vector3(170, 7.4, 0),
+		out_dir + "/el-track-full-length.png")
+	# 3 — high over the Liberty/Los Muelles boundary with the train
+	# mid-crossing on the through line
+	transit.el_train.debug_goto_segment(2, 0.35)
+	player.global_position = transit.el_train.rider_anchor.global_position
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, lcw + Vector3(52, 30, 54), lcw + Vector3(168, 6, -2),
+		out_dir + "/el-city-connection.png")
+	print("RAIL_CAPTURE_DONE")
+	get_tree().quit()
+
 ## Realism pass captures: the rebuilt stations, the twins, the puffle and
 ## the coat-detailed deer. Camera positions are Liberty-district-local,
 ## matching _shot_at's convention; the subway shot is absolute, like the
@@ -1165,7 +1243,7 @@ func _capture_realism(out_dir: String) -> void:
 	GameState.day_time = 10.8
 	_mood = "clear"
 	GameState.in_subway = false
-	transit.el_train.debug_goto_station(0)
+	transit.el_train.debug_goto_station(1) # Liberty West, where the twins wait
 	player.visible = false
 	_set_showcase_labels(false) # portraits read better without name billboards
 	# R1 — Liberty West El station along the platform: canopy, tactile edge,
