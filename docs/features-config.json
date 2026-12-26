@@ -1092,6 +1092,158 @@
    "name": "World — Bahía Serena (getaway coast)",
    "priority": "P3",
    "status": "planned"
+  },
+  {
+   "armyverse": "The full wanted model as ONE core system, gathering what earlier keys only touched in passing. REPORTING (GTA 6): a crime only raises heat when a witness sees it, a victim reports it, a camera records it or an alarm trips — no witness, no stars. DESCRIPTION & PROFILE (GTA 6): police build a description of face, clothes, vehicle, weapon and whether you work as a pair, shown as what-they-know icons, plus a standing Criminal Profile per lead rating HOW you commit crimes (clean vs violent) that shapes the response; hollow stars mean reported-but-unidentified, solid stars mean eyes on you. SEARCH (GTA 4/5): police hunt your last known position with vision cones — break line of sight and stay unseen and the search cools. ESCALATION (GTA 1/2 + 3D era): district-capped tiers from patrols through roadblocks and spike strips to SWAT-style units, federal agents and, at the very top in the classic eras, the military. ACTIVE ESCAPE (Chinatown Wars): wrecking enough pursuing police vehicles drops your stars — fighting your way out is a real option. COOLDOWNS & COSTS: star bribes found in the world (San Andreas), resprays (respray_garages), outfit/haircut/car changes that break the description, and the two classic outcomes — BUSTED (lose carried cash and contraband, keep your life and property) vs WASTED (hospital, a cut of your money). Cross-links: respray_garages, npc_context, stealth, social_layer, rob_businesses, gta_contraband_market, gta_loot_fencing.",
+   "from": "GTA 1/2 + GTA 3/San Andreas + GTA 4/5 + Chinatown Wars + GTA 6",
+   "id": "gta_wanted_heat_system",
+   "name": "Wanted & heat system — the police remember you",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Chinatown Wars' signature economy as a core base-game system, at economy level: a black market in generic contraband tiers whose prices move district by district, because each gang's turf wants different goods (the Vice City Stories Drugs/Smuggling empire jobs and the Ballad's Drug Wars feed the same market). A network of NPC dealers posts tip-offs to your phone (phone_internet) when a price spikes or crashes; you carry stock in a limited holdall — everything carried is confiscated if you are BUSTED (gta_wanted_heat_system) — while a stash box at each safehouse stores unlimited stock safely but cannot be sold from directly. Smashing or avoiding security cameras lowers the chance a deal is reported. Profit funds safehouses, businesses and heist setups; bulk buying itself attracts heat. Mature system, handled as prices, risk and logistics — never glamourised step-by-step. Cross-links: empire_building, stock_market, phone_internet, turf_wars, gta_war_campaigns, gta_loot_fencing.",
+   "from": "Chinatown Wars + Vice City Stories + The Ballad of Gay Tony",
+   "id": "gta_contraband_market",
+   "name": "Contraband market — buy low, sell high, don't get caught",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "GTA 6's money pipeline as a core rule of the crime economy: what you steal (jewellery, marked bills, electronics, cargo) is LOOT, not cash. Loot must be sold to NPC fences — who pay more with trust and less when the heat is on (gta_wanted_heat_system) — or laundered slowly through businesses you own (own_and_run_businesses), including legit fronts in the style of GTA Online's Money Fronts, adapted offline. Carried cash is capped, sits on your person, and is lost if you are wasted or busted; banking it at ATMs or a safehouse safe makes it permanent. Heist payouts (heist_planning, planned_heists) arrive as loot and bills, so the fence run is the last setup of every big job. Cross-links: rob_businesses, sims_banking_economy, gta_contraband_market, gta_burglary_night_runs.",
+   "from": "GTA 6 + GTA Online (Money Fronts)",
+   "id": "gta_loot_fencing",
+   "name": "Loot & fencing — stolen goods are not money yet",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The 3D-era combat model as one system: snap-to-cover on walls, cars and props with blind fire and peek-and-shoot aiming (GTA 4/5/6); aim tiers from soft lock-on to full free aim; body-part targeting with non-lethal leg shots and disarms (GTA 4/6); heavier recoil and weight from the physics layer (physics_ragdoll). The WEAPON WHEEL (GTA 5) is combat flow, not inventory: hold to open it while time dilates, swap within a class under fire — while WHAT you may carry into it stays governed by weapon_limits_trunk. Melee stays with melee_brawling; this is the gunfight half. Signature lead abilities (lead_switching) plug into the same aim model. Cross-links: melee_brawling, physics_ragdoll, stealth, weapon_limits_trunk.",
+   "from": "GTA 4 + GTA 5 + GTA 6",
+   "id": "gta_cover_combat",
+   "name": "Cover combat & the weapon wheel — how gunfights are fought",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The mastery layer ABOVE body_progression's living stats (fat, muscle, stamina are already have). Per-weapon skills climb Poor → Gangster → Hitman with use and at the shooting range: mastery unlocks faster reloads, accuracy while moving, and dual-wielding for pistols, sawn-offs and machine pistols (San Andreas). Vehicle skills per class (car, bike, boat, plane, bicycle) steady handling as they grow (San Andreas/GTA 5), and formal SCHOOLS — driving, bike, boat and pilot school — run medal-graded lessons; the pilot licence is what legally opens aircraft (air_travel), even if a stolen plane ignores paperwork. Respect (respect_meters) sets how many crew members will follow you at once. Cross-links: body_progression, respect_meters, air_travel, vehicle_mods, gta_cover_combat.",
+   "from": "San Andreas + GTA 5",
+   "id": "gta_skill_mastery",
+   "name": "Skill mastery — schools, licences & Hitman-grade skills",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "San Andreas' burglary as a repeatable night system: only between evening and dawn, only in the plain black van, you enter marked homes and businesses quietly, watch the NOISE meter (running, bumping furniture and waking sleepers all raise it), carry pieces out one at a time and load the van before the night ends. Woken residents call the police (gta_wanted_heat_system); a clean night pays through the fence (gta_loot_fencing). Lifetime burglary earnings feed a permanent reward track, in the side-career spirit (side_careers). Stealth (stealth) is the skill it trains. Cross-links: stealth, rob_businesses, gta_loot_fencing, side_careers.",
+   "from": "San Andreas",
+   "id": "gta_burglary_night_runs",
+   "name": "Burglary night runs — quiet houses, full van",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "GTA 5's ambient encounter layer, distinct from Solo's disaster world_events_system (those are hurricanes and evacuations; these are people). As you travel, small unscripted-feeling scenes appear: an armoured van on its route, a mugging you can stop or join, a bike thief to chase, a stranded driver whose tip pays off later on the Aurelio Exchange (stock_market), a hitchhiker with somewhere to be, a deal gone wrong in the hills. Each is a 30-second choice with a delayed consequence — gratitude, cash, stock tips, a new contact, or heat. Encounters know your Criminal Profile and respect (gta_wanted_heat_system, respect_meters) and react through npc_context. Cross-links: world_events_system, social_layer, npc_context, stock_market.",
+   "from": "GTA 5",
+   "id": "gta_random_encounters",
+   "name": "Random encounters — the street offers small stories",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Repeatable war as a campaign, distinct from turf_wars' ownership map: the episodes' escalating battle chains. Three shapes, in original dress: HANGOUT assaults on a fixed enemy spot with reinforcement waves; CONVOY interceptions chasing a moving gang shipment; TRANSPORT hunts that must stop a vehicle before it escapes (The Lost and Damned). The Ballad's Drug Wars variant runs the same chains over contraband stashes — steal the shipment, defend your own drop — tying into gta_contraband_market. Vice City Stories' site-defense attacks land here too: rivals strike your empire sites (empire_building) and you answer. Difficulty and rewards climb per completed war; your NPC crew (and the twins, duo_trust) can be called in. Cross-links: turf_wars, empire_building, gta_contraband_market, respect_meters.",
+   "from": "The Lost and Damned + The Ballad of Gay Tony + Vice City Stories",
+   "id": "gta_war_campaigns",
+   "name": "War campaigns — gang wars & drug wars as escalating chains",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The Ballad of Gay Tony's Club Management as a playable job, grown with GTA Online's Nightclub hub, all offline: own or work San Aurelio clubs — door shifts (decide who gets in, bounce troublemakers), floor shifts (break up trouble, chauffeur VIPs, keep the popularity meter high) and the dancing/drinking minigames inside (gta_sports_minigames, gta_adult_systems). A flagship club becomes an empire HUB: its safe fills with the night's takings while popularity holds, and NPC technicians gather saleable goods from your other businesses into its warehouse for one big fence run (gta_loot_fencing) — the Online hub loop with NPC staff instead of other players. Cross-links: own_and_run_businesses, online_adapted, empire_building, friend_activities.",
+   "from": "The Ballad of Gay Tony + GTA Online",
+   "id": "gta_nightlife_club_management",
+   "name": "Nightlife & club management — work the door, run the night",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "GTA Online's most structural idea, adapted offline as core content: certain job lines live in a BASE PROPERTY you buy first. A planning HQ unlocks a heist line (heist_planning); a security agency office unlocks rotating protection contracts and payphone hits (payphone_pager); a salvage yard unlocks robbery planning and tow work; an auto shop unlocks client modification jobs (vehicle_mods) and robbery contracts; a garment workshop unlocks quiet infiltration files. Each base is a real enterable place with NPC staff, a planning board and a safe — no other players, no lobby, no online requirement (online_adapted). Bases are also how a criminal mastermind's crew visibly grows. Cross-links: buyable_property, planned_heists, online_adapted, own_and_run_businesses.",
+   "from": "GTA Online",
+   "id": "gta_contract_headquarters",
+   "name": "Contract headquarters — buy the base, unlock the job line",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "GTA 5's bail-bond work as a career: a bondsman hands you bail jumpers; alive and delivered pays full, wasted pays a fraction. GTA 4's police-computer layer joins it: sit in any police vehicle and pull Most Wanted files and live vigilante lookups (a deepening of side_careers' vigilante ladder). Grow it into GTA Online's Bail Office adapted offline: buy the office (gta_contract_headquarters), hire NPC agents who bring in low-level skips for passive income, and take the high-value targets yourself. Targets hide, run, or fight, and your Criminal Profile (gta_wanted_heat_system) decides whether police help or hinder you mid-hunt. Cross-links: side_careers, phone_internet, online_adapted, life_paths.",
+   "from": "GTA 5 + GTA 4 + GTA Online",
+   "id": "gta_bounty_bail_office",
+   "name": "Bounty hunting & the bail office — bring them back alive",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Stealing a parked car is a small job with the right tool for its tier, from Chinatown Wars' hands-on theft and GTA 6's tiered carjacking: old cars hotwire with a screwdriver-and-wires minigame; mid-tier cars want a slim jim and patience; modern cars need their immobiliser bypassed or a key cloner used near the owner. Noise and time attract witnesses (gta_wanted_heat_system). At the very top sit Solo's smart self-driving cars — ALREADY DESIGNED by Solo: steal one and it drives YOU to the police station, unless you break its windows and get away clean with no wanted stars; that rule is Solo's own and stays exactly as designed. Delivered stolen cars feed gta_import_export_lists and the fences (gta_loot_fencing). Cross-links: stealth, vehicle_mods, gta_wanted_heat_system.",
+   "from": "Chinatown Wars + GTA 6 (+ Solo)",
+   "id": "gta_carjacking_tiers",
+   "name": "Car theft by tier — hotwire, slim jim, key cloner",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "GTA Online's personal-vehicle layer adapted offline, because in a world this size your car should feel like YOUR car: register vehicles you own to your garages (respray_garages); insured cars that are destroyed or lost come back through a claim and a fee instead of vanishing; a mechanic contact delivers your car to you (friend_activities-style favour economy); and a car left at a crime scene or taken during an arrest waits at the IMPOUND LOT — pay the fee, or steal it back and take the heat (gta_wanted_heat_system). Your registered car is also where the trunk loadout lives (weapon_limits_trunk). No other players, no online — just paperwork with teeth. Cross-links: respray_garages, weapon_limits_trunk, buyable_property, online_adapted.",
+   "from": "GTA Online",
+   "id": "gta_personal_vehicle_system",
+   "name": "Personal vehicles — registered, insured, delivered, impounded",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The delivery-list loop that has run through the series since GTA 3: a dock garage (or the Easter-Basin-style crane in San Aurelio's harbour) posts a LIST of wanted vehicles; deliver each model in good condition for cash, finish the list for a bonus and a new list — emergency vehicles go to the crane, and a dockside crusher pays scrap for anything else. San Andreas' ship lists and GTA Online's Vehicle Warehouse (adapted offline, NPC buyers) are the same loop at higher stakes. GTA 2's Wang Cars folds in as the showroom variant: find the eight hidden sports cars scattered in one district and the set itself is the prize. Stolen deliveries come from gta_carjacking_tiers. Cross-links: buyable_property, online_adapted, respray_garages, score_combo.",
+   "from": "GTA 3 + San Andreas + GTA 2 + GTA Online",
+   "id": "gta_import_export_lists",
+   "name": "Import & export lists — the wanted-car delivery game",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The parachute as standard kit and a sport: freefall with an altimeter on the HUD, steer the canopy, flare to land. Marked BASE jumps (The Ballad of Gay Tony) sit on towers, cranes and cliffs across the eras — hit the target ring for score into the combo (score_combo), finish the set and a parachute lives at every safehouse. Skydiving legs slot into triathlons (gta_sports_minigames), and a canopy is the quiet way INTO a heist approach or off a wanted rooftop (gta_wanted_heat_system, stealth). Cross-links: bikes_quads_etc, stunt_jumps, air_travel.",
+   "from": "San Andreas + The Ballad of Gay Tony + GTA 5",
+   "id": "gta_parachute_basejump",
+   "name": "Parachutes & BASE jumping — falling, on purpose",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The series' downtime, playable solo or with NPC friends (friend_activities): bowling, darts and pool (GTA 4); golf and tennis with real scoring, yoga that trains the body (GTA 5, body_progression); basketball and dance battles (San Andreas); arm wrestling and air hockey at clubhouses (The Lost and Damned); the golf driving range and triathlon — swim, cycle, drive — (The Ballad of Gay Tony/GTA 5). Each game lives in a real place in the world (alleys, bars, courts, courses), pays small money or respect, and gives friends and partners (duo_trust) something to do that is not crime. Cross-links: friend_activities, body_progression, sims_franchise_hobbies_enthusiasm, gta_nightlife_club_management.",
+   "from": "GTA 4 + GTA 5 + San Andreas + the episodes",
+   "id": "gta_sports_minigames",
+   "name": "Sports & leisure minigames — the playable downtime",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "San Andreas' gambling as a full system: casino floors with blackjack, roulette, slots and video poker, off-track betting shops for the races, and a GAMBLING stat/skill (body_progression family) that rises with play and raises your table limits and credit. GTA Online's casino (adapted offline: a grand resort casino with a daily lucky wheel and a penthouse to own) is the flagship venue. The casino is also a story place — the twins' world already has high-roller rooms to rob (planned_heists) and a keycard that a certain partner can provide (gta_adult_systems). Mature system, at systems level: odds, limits, debt and the house edge, never a how-to for real gambling. Cross-links: body_progression, stock_market, buyable_property.",
+   "from": "San Andreas + GTA 5 / GTA Online",
+   "id": "gta_casino_gambling",
+   "name": "Casinos & betting — the house always plays",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The adult-rated games' mature systems, surveyed and designed at SYSTEMS level only, non-explicit and fade-to-black throughout. DATING & PARTNER PERKS (San Andreas/GTA 4): partners have tastes, date activities and standing; high standing pays real gameplay perks — keeping your weapons after being wasted or busted, a medic partner's care, a keycard for the casino heist — the relationship depth itself lives in sims_relationship_family and friend_activities; this key is the perks-and-standing layer. THE STREET ECONOMY (series-wide): sex work exists in the world as an economy — kerbside pickups as a simple paid interaction, the San Andreas pimping side job as a protection-and-delivery route under side_careers' umbrella, and a Prostitution empire type inside empire_building (Vice City Stories) — all handled as money, territory and risk, never depicted. VENUES: strip clubs as enterable nightlife businesses you can own, run and rob (gta_nightlife_club_management, rob_businesses). DRINKING (GTA 4/5): alcohol as a state — drunk movement, vision and driving, sobering up, and friends who call you out — wired into the needs and health systems (sims_needs_panel, sims_health_system). Cross-links: sims_relationship_family, friend_activities, empire_building, side_careers.",
+   "from": "San Andreas + GTA 4 + Vice City/VCS + GTA 5/6 (adult-rated entries)",
+   "id": "gta_adult_systems",
+   "name": "Adult systems — dating perks, the street economy & the night (mature)",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "GTA 4's watchable television and GTA 5's cinemas as places and pastimes: TV channels with original Armyverse programming on sets in homes and bars; cinemas screening short original films; comedy and cabaret clubs with live NPC acts you attend with friends (friend_activities). The news channel is a system, not a joke: it reports YOUR missions, wars and disasters (world_events_system, social_layer) back to the world, and wanted notices put your police description (gta_wanted_heat_system) on screen for NPCs to recognise. All programming is original Armyverse material — no real shows, no licensed footage. Cross-links: social_layer, phone_internet, world_flavor.",
+   "from": "GTA 4 + GTA 5",
+   "id": "gta_ingame_media",
+   "name": "In-game media — TV, cinemas & the clubs' stages",
+   "priority": "P3",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
