@@ -20,12 +20,58 @@ var _eyes: Array = []
 var _body: Node3D
 var _rng := RandomNumberGenerator.new()
 
-static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78)) -> ArmyPuffle:
+static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78),
+		companion: Dictionary = {}) -> ArmyPuffle:
 	var p := ArmyPuffle.new()
 	p.position = pos
 	parent.add_child(p)
-	p._build_body(body_col)
+	if companion.is_empty():
+		p._build_body(body_col)
+	else:
+		p._build_companion(companion)
 	return p
+
+## Companion Puffles (DESIGN.md §8): the approved one-true-body GLB,
+## shipped as base64 text and loaded at runtime via GLTFDocument
+## (PR #45's pattern). Body geometry is never touched here — the model
+## is only scaled (uniformly) and placed. Falls back to the procedural
+## body if the model file cannot be read, so a missing asset never
+## breaks the world.
+func _build_companion(companion: Dictionary) -> void:
+	_rng.randomize()
+	_base_y = position.y
+	_body = Node3D.new()
+	add_child(_body)
+	var type_id := String(companion.get("type", "dripple"))
+	var finish_id := String(companion.get("finish", "classic"))
+	set_meta("is_puffle", true)
+	set_meta("is_companion", true)
+	set_meta("companion_type", type_id)
+	set_meta("companion_finish", finish_id)
+	set_meta("wariness", float(companion.get("wariness",
+		ArmyCompanions.wariness(type_id, finish_id))))
+	var loaded := false
+	var path := ArmyCompanions.model_b64_path(type_id, finish_id)
+	if FileAccess.file_exists(path):
+		var b64 := FileAccess.get_file_as_string(path).strip_edges()
+		var raw := Marshalls.base64_to_raw(b64)
+		if raw.size() > 0:
+			var doc := GLTFDocument.new()
+			var state := GLTFState.new()
+			if doc.append_from_buffer(raw, "", state) == OK:
+				var scene := doc.generate_scene(state)
+				if scene != null:
+					# Source body is ~3.0 tall; uniform scale only.
+					scene.scale = Vector3.ONE * 0.22
+					scene.position.y = 0.01
+					_body.add_child(scene)
+					loaded = true
+	if not loaded:
+		_build_body(Color(0.42, 0.30, 0.78))
+		return
+	var tinfo: Dictionary = ArmyCompanions.TYPES.get(type_id, {})
+	Army.label3d(self, String(tinfo.get("display", type_id.capitalize())),
+		Vector3(0, 0.86, 0), 56, Color(0.85, 0.80, 1.0), 0.005)
 
 func _build_body(body_col: Color) -> void:
 	_rng.randomize()

@@ -224,6 +224,89 @@ func _build_showcase() -> void:
 	var deer := ArmyAnimal.spawn(world_root, c + Vector3(-31.5, 0.1, -13.0),
 		"deer", c + Vector3(-31.5, 0, -13.0), 1.2)
 	showcase["deer"] = deer
+	_build_puffle_world(c)
+
+## Puffle World — first playable slice (DESIGN.md §8, docs/PUFFLE-WORLD.md).
+## A small meadow + village corner + the Glitch Nest landmark, staged in
+## the showcase scene on the main world for this pass; the travelable
+## rocket world itself is registered planned in features-config. The herd
+## that is out follows the game clock (§8.3): types come from
+## ArmyCompanions' herd table for the current hour, spawned ONLY through
+## ArmyPuffle.build(). Peaceful ground: no wanted level, no combat here.
+func _build_puffle_world(c: Vector3) -> void:
+	var anchor := c + Vector3(64.0, 0.0, 44.0)
+	showcase["pw_anchor"] = anchor
+	var root := Node3D.new()
+	root.name = "PuffleWorldSlice"
+	world_root.add_child(root)
+	# meadow disc
+	var meadow := MeshInstance3D.new()
+	var mm := CylinderMesh.new()
+	mm.top_radius = 15.0
+	mm.bottom_radius = 15.0
+	mm.height = 0.18
+	mm.radial_segments = 40
+	meadow.mesh = mm
+	meadow.position = anchor + Vector3(0, 0.09, 0)
+	meadow.material_override = Army.plain(Color(0.32, 0.55, 0.24), 0.95)
+	root.add_child(meadow)
+	# Glitch Nest landmark (§4/§8.1): dark crater disc + emissive static ring
+	var crater := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 3.2
+	cm.bottom_radius = 3.6
+	cm.height = 0.22
+	cm.radial_segments = 32
+	crater.mesh = cm
+	crater.position = anchor + Vector3(0, 0.22, 0)
+	crater.material_override = Army.plain(Color(0.10, 0.08, 0.16), 0.9)
+	root.add_child(crater)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 2.9
+	tm.outer_radius = 3.3
+	ring.mesh = tm
+	ring.position = anchor + Vector3(0, 0.38, 0)
+	ring.material_override = Army.emissive(Color(0.45, 0.85, 1.0), 1.6)
+	root.add_child(ring)
+	Army.label3d(root, "Glitch Nest — Puffle World (first slice)",
+		anchor + Vector3(0, 3.4, 0), 72, Color(0.65, 0.9, 1.0), 0.01)
+	# village corner: three Dwellie houses (walls + prism roofs)
+	for i in 3:
+		var hx := anchor + Vector3(-9.0 + i * 3.4, 0.18, -9.5)
+		Army.box(root, Vector3(2.4, 1.7, 2.2), hx + Vector3(0, 0.85, 0),
+			Army.plain(Color(0.85, 0.72, 0.52), 0.9))
+		var roof := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(2.8, 1.1, 2.5)
+		roof.mesh = pm
+		roof.position = hx + Vector3(0, 2.25, 0)
+		roof.material_override = Army.plain(Color(0.62, 0.30, 0.22), 0.9)
+		root.add_child(roof)
+	# the herd that is out right now (§8.3, wired to GameState.day_time)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261226
+	var herd: Dictionary = ArmyCompanions.herd_for_hour(GameState.day_time)
+	var companions: Array = []
+	var types: Array = herd["types"]
+	for i in types.size():
+		var ang := TAU * float(i) / float(maxi(types.size(), 1))
+		var pos := anchor + Vector3(cos(ang) * 8.5, 0.18, sin(ang) * 8.5)
+		var cp := ArmyPuffle.build(world_root, pos, Color(0.42, 0.30, 0.78),
+			{"type": String(types[i]), "finish": "classic",
+				"wariness": ArmyCompanions.wariness(String(types[i]), "classic")})
+		companions.append(cp)
+	# finish showcase by the Nest: Frozen / Infinite / a scattered special
+	var finish_spots := [["dripple", "frozen"], ["dripple", "infinite"], ["paige", "golden"]]
+	for j in finish_spots.size():
+		var fs: Array = finish_spots[j]
+		var cp2 := ArmyPuffle.build(world_root,
+			anchor + Vector3(-2.2 + j * 2.2, 0.18, 5.2), Color(0.42, 0.30, 0.78),
+			{"type": String(fs[0]), "finish": String(fs[1]),
+				"wariness": ArmyCompanions.wariness(String(fs[0]), String(fs[1]))})
+		companions.append(cp2)
+	showcase["companions"] = companions
+	showcase["pw_herd"] = ArmyCompanions.herd_name_for_hour(GameState.day_time)
 
 func _build_multimeshes(parent: Node) -> void:
 	var win_mesh := BoxMesh.new()
@@ -1035,6 +1118,22 @@ func _run_smoke() -> void:
 		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
 		" deer_coat=", sc_deer != null and sc_deer.has_meta("coat_detail"),
 		" twins_feet_y=", snappedf(sc_ciro.global_position.y, 0.01) if sc_ciro else -1.0)
+	# ---- puffle world pass: companion herd spawned, models loaded ----
+	var comps: Array = showcase.get("companions", [])
+	var comp_ok := 0
+	var comp_kinds := {}
+	for cp in comps:
+		var n := cp as Node3D
+		if n != null and n.has_meta("is_companion") and n.has_meta("is_puffle"):
+			comp_ok += 1
+			comp_kinds[String(n.get_meta("companion_type")) + "_" + String(n.get_meta("companion_finish"))] = true
+	print("SMOKE_COMPANIONS count=", comp_ok, " kinds=", comp_kinds.size(),
+		" herd=", String(showcase.get("pw_herd", "")),
+		" models=", ArmyCompanions.MODEL_KEYS.size(),
+		" types=", ArmyCompanions.TYPES.size(),
+		" finishes=", ArmyCompanions.FINISHES.size(),
+		" wariness_infinite_ninjapaw=", snappedf(ArmyCompanions.wariness("ninjapaw", "infinite"), 0.01),
+		" wariness_classic_dwellie=", snappedf(ArmyCompanions.wariness("dwellie", "classic"), 0.01))
 	print("SMOKE_DONE")
 	get_tree().quit()
 
@@ -1199,6 +1298,14 @@ func _capture_realism(out_dir: String) -> void:
 	_update_environment(0.016)
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
+	# R9 — Puffle World slice: meadow, Glitch Nest ring, village houses,
+	# the day herd around the meadow edge (absolute positions)
+	var pw_anchor := showcase.get("pw_anchor", Vector3.ZERO) as Vector3
+	if pw_anchor != Vector3.ZERO:
+		await _take(capture_cam, pw_anchor + Vector3(-13.0, 4.5, 13.0),
+			pw_anchor + Vector3(0, 0.8, 0), out_dir + "/puffle-world-herd-844x390.png")
+		await _take(capture_cam, pw_anchor + Vector3(-4.5, 1.6, 9.0),
+			pw_anchor + Vector3(0, 0.7, 5.2), out_dir + "/puffle-world-nest-844x390.png")
 
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.
