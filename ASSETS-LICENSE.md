@@ -118,3 +118,27 @@ geometry). The animal coats are code-generated textures over the
 Quaternius CC0 models credited above. The puffle is original Armyverse /
 SpriteHollow work, built from primitives and a small custom shader.
 See `docs/REALISM-PASS.md`.
+
+## Real-people proof (feat/armyverse-real-people-proof, unmerged)
+
+The showcase twins (Ciro and Rio Ferreira) now use a real artist-made
+human model, replacing the MakeHuman man in `godot/scripts/twins.gd`:
+
+- **"Man in T-Shirt and Jeans"** — Grab3D (https://grab3d.com/models/characters/man-in-t-shirt/),
+  rigged GLB downloaded free with no account from
+  https://grab3d.com/dl/man-in-t-shirt-rigged/man-in-t-shirt-rigged.glb
+  (13,316,320 bytes). **CC0 1.0 Universal (public domain)** — the model
+  page states "Free under CC0 for personal and commercial use, no
+  attribution", licence https://creativecommons.org/publicdomain/zero/1.0/.
+  Everyday adult man, 1.78 m, one skinned mesh (300k triangles), 2048²
+  photographic base-colour / normal / metallic-roughness textures, 24-bone
+  humanoid skeleton, walk + run clips. Stored locally as
+  `godot/assets/models/casual-man-rigged.glb` (binary assets are not
+  committed in this repo — see `godot/assets/README.md`).
+- **Ciro's long hair** (`godot/assets/models/ciro-hair.glb`, 2,080,276
+  bytes) is a derivative made for Armyverse from the model above: its own
+  hair triangles, stretched down at the back and sides, with blue streaks
+  baked into a copy of its own base-colour texture (generator script kept
+  with the working copy as `make_ciro_hair.py`). Same CC0 terms.
+- Rio's glasses and Vela the Candle Sword remain procedural Armyverse
+  geometry, as in the realism pass.
