@@ -47,6 +47,31 @@ def extract_models() -> None:
         print(f"wrote {dst} ({len(raw)} bytes)")
 
 
+def extract_animals() -> None:
+    """Animal GLBs (Quaternius CC0; cat/bear/hawk CC-BY — ASSETS-LICENSE.md)
+    embedded gzip+base64 in js/models/animals-a.js / animals-b.js."""
+    out_dir = os.path.join(ROOT, "godot", "assets", "models", "animals")
+    os.makedirs(out_dir, exist_ok=True)
+    count = 0
+    for part in ("a", "b"):
+        src = os.path.join(ROOT, "js", "models", f"animals-{part}.js")
+        if not os.path.exists(src):
+            print(f"skip {src} (not present)")
+            continue
+        with open(src, encoding="utf-8") as fh:
+            text = fh.read()
+        for species, b64 in re.findall(
+                r"ARMY_ANIMAL_MODELS\['([a-z_]+)'\]='([A-Za-z0-9+/=]+)'", text):
+            raw = gzip.decompress(base64.b64decode(b64))
+            if raw[:4] != b"glTF":
+                raise SystemExit(f"{src}: {species} is not a GLB")
+            dst = os.path.join(out_dir, f"{species}.glb")
+            with open(dst, "wb") as fh:
+                fh.write(raw)
+            count += 1
+    print(f"wrote {count} animal GLBs to {out_dir}")
+
+
 def extract_textures() -> None:
     out_dir = os.path.join(ROOT, "godot", "assets", "textures")
     os.makedirs(out_dir, exist_ok=True)
@@ -71,6 +96,7 @@ def extract_textures() -> None:
 
 if __name__ == "__main__":
     extract_models()
+    extract_animals()
     extract_textures()
     print("Done. Open godot/project.godot in Godot 4.4+ to import the assets.")
     sys.exit(0)
