@@ -230,6 +230,15 @@ func _build_multimeshes(parent: Node) -> void:
 	win_mesh.size = Vector3(0.95, 1.25, 0.07)
 	_make_mm(parent, win_mesh, Army.glass(), ctx.win_dark)
 	_make_mm(parent, win_mesh, Army.lit_window(), ctx.win_lit)
+	# building pass: showcase window dressing — varied reflective glass,
+	# frames, sills and AC units as scaled unit boxes
+	_make_mm(parent, win_mesh, Army.glass2(), ctx.win_glass2_xf)
+	var unit_box := BoxMesh.new()
+	unit_box.size = Vector3.ONE
+	_make_mm(parent, unit_box, Army.plain(Color(0.16, 0.15, 0.16), 0.45, 0.6), ctx.win_frame_xf)
+	_make_mm(parent, unit_box, Army.plain(Color(0.60, 0.58, 0.55), 0.85), ctx.win_sill_xf)
+	_make_mm(parent, unit_box, Army.plain(Color(0.58, 0.60, 0.63), 0.5, 0.55), ctx.ac_xf)
+	_make_mm(parent, unit_box, Army.plain(Color(0.20, 0.20, 0.22), 0.6, 0.4), ctx.ac_face_xf)
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.14
 	trunk_mesh.bottom_radius = 0.2
@@ -1035,6 +1044,10 @@ func _run_smoke() -> void:
 		" puffle=", sc_puffle != null and sc_puffle.has_meta("is_puffle"),
 		" deer_coat=", sc_deer != null and sc_deer.has_meta("coat_detail"),
 		" twins_feet_y=", snappedf(sc_ciro.global_position.y, 0.01) if sc_ciro else -1.0)
+	# ---- building pass: the showcase districts got the facade treatment ----
+	print("SMOKE_BUILDING detailed=", ctx.detailed_buildings,
+		" frames=", ctx.win_frame_xf.size(), " sills=", ctx.win_sill_xf.size(),
+		" ac=", ctx.ac_xf.size(), " glass2=", ctx.win_glass2_xf.size())
 	print("SMOKE_DONE")
 	get_tree().quit()
 
@@ -1051,6 +1064,11 @@ func _run_capture() -> void:
 	await get_tree().create_timer(1.5).timeout
 	if "--realism-only" in OS.get_cmdline_user_args():
 		await _capture_realism(out_dir)
+		print("CAPTURE_DONE")
+		get_tree().quit()
+		return
+	if "--building-only" in OS.get_cmdline_user_args():
+		await _capture_building(out_dir)
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
@@ -1199,6 +1217,40 @@ func _capture_realism(out_dir: String) -> void:
 	_update_environment(0.016)
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
+
+## Building pass captures: the grain fix + facade treatment, shot from
+## the SAME angles as earlier passes so Solo can compare directly —
+## B1 is the realism pass's El-street camera, B5 is the detail pass's
+## westside-lowriders camera (the dry-roads proof), B6 matches the
+## detail pass's causeway-driving framing.
+func _capture_building(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	# B1 — Liberty street under the El, realism R2's exact camera
+	await _shot_at("liberty", Vector3(-38.0, 0.2, 6.0), Vector3(-47.5, 1.9, 7.5), Vector3(-30.5, 3.4, -8.0), out_dir, "building-street")
+	# B2 — close on a tenement facade: brick at world scale, framed
+	# windows, string courses, AC units
+	await _shot_at("liberty", Vector3(-22.0, 0.2, -6.0), Vector3(-16.5, 2.4, -9.0), Vector3(-23.5, 7.5, -22.0), out_dir, "building-facade")
+	# B3 — street level at the diner storefront (plot -50,-22, faces +z)
+	await _shot_at("liberty", Vector3(-50.0, 0.2, -6.0), Vector3(-57.5, 2.2, -6.5), Vector3(-48.0, 2.4, -15.0), out_dir, "building-storefront")
+	# B4 — the whole district from above the harbour side
+	await _shot_at("liberty", Vector3(0.0, 0.2, 0.0), Vector3(-88.0, 34.0, 58.0), Vector3(10.0, 2.0, -20.0), out_dir, "building-wide")
+	# B5 — Westside Lowrider Row at golden hour: DRY roads or it didn't happen
+	GameState.day_time = 16.5
+	_mood = "golden"
+	player.visible = true
+	await _shot_at("westside", Vector3(30.0, 0.2, 36.0), Vector3(33.0, 2.0, 44.0), Vector3(33.0, 1.2, 29.0), out_dir, "building-westside-dry")
+	# B6 — the Causeway deck, detail pass driving-shot framing, static
+	GameState.day_time = 12.0
+	_mood = "clear"
+	player.visible = false
+	player.global_position = cw_c() + Vector3(82, 1.0, 3)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, cw_c() + Vector3(72.5, 4.2, 5.5), cw_c() + Vector3(96.0, 2.0, 0.0), out_dir + "/building-causeway-844x390.png")
 
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.

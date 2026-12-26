@@ -309,6 +309,274 @@ static func streaked_hair(base: Texture2D) -> Texture2D:
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
+## Road surface for district streets: the photo asphalt, but with NO
+## roughness texture and a calmer normal map. The shipped asphalt_rough.jpg
+## sits at ~0.52 green everywhere, and Godot multiplies it into the
+## material roughness — so even with the wetness system (main.gd) setting
+## dry roughness to 1.0, the road's real roughness was ~0.52: a semi-gloss
+## slab that throws a broad sky sheen at street angles and reads FLOODED
+## in full sun (Solo's Westside complaint, twice). With the scalar alone
+## in charge, dry = 1.0 matte and the wet state (0.22 + metallic, set by
+## main.gd only where it is actually raining/flooded) finally contrasts.
+static func road_mat(tint: Color, uv_scale: Vector3) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = tex("asphalt", "color")
+	m.normal_enabled = true
+	m.normal_texture = tex("asphalt", "normal")
+	m.normal_scale = 0.45
+	m.roughness = 1.0
+	m.uv1_scale = uv_scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+## Sidewalk concrete, same fix as road_mat: concrete_rough.jpg also sits
+## at ~0.52, and the sidewalks were never in the wetness system at all —
+## permanently semi-gloss. Matte scalar roughness, calmer normals.
+static func walk_mat(tint: Color, uv_scale: Vector3) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = tex("concrete", "color")
+	m.normal_enabled = true
+	m.normal_texture = tex("concrete", "normal")
+	m.normal_scale = 0.4
+	m.roughness = 1.0
+	m.uv1_scale = uv_scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+## Brighter daytime glass for window variety (building pass): sky-toned,
+## near-mirror, so some windows catch the sky like real office glass
+## instead of every pane reading as the same dark hole.
+static func glass2() -> StandardMaterial3D:
+	var key := "glass2"
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.36, 0.46, 0.58)
+	m.metallic = 0.9
+	m.roughness = 0.07
+	_mat_cache[key] = m
+	return m
+
+# ------------------------------------------------------- building pass (facades)
+## Procedural 1024px facade map sets (albedo + normal + roughness),
+## generated in code like everything else in this project — the grain fix
+## and the detail fix in one:
+##  * The shipped facade photos are 512px, JPEG-noisy, and shipped with
+##    mipmaps OFF, so at street distance they shimmered into static —
+##    the "grainy" read in Solo's verdict. These maps are 1024px, carry
+##    mipmaps, keep fine detail in the NORMAL and ROUGHNESS channels
+##    (albedo stays calm), and vary roughness per material the way real
+##    walls do (mortar rougher than brick faces, panel seams rougher
+##    than panel faces, rain streaks washed smoother).
+##  * Applied TRIPLANAR at a fixed world scale (one tile = FACADE_SPAN
+##    metres), so a brick is the same size on a cottage and a tower —
+##    the old box-UV stretch made brick size depend on building size.
+## Three original styles: "brick" (Liberty tenements), "panel" (concrete
+## panel blocks), "stucco" (Westside plaster/adobe). Per-building variety
+## comes from the district palette tint + a triplanar offset variant.
+
+const FACADE_SPAN := 7.5
+
+static var _facade_cache: Dictionary = {}
+
+static func facade_mat(style: String, tint: Color, variant: int) -> StandardMaterial3D:
+	var key := "facade|%s|%s|%d" % [style, tint.to_html(), variant]
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var maps := facade_maps(style)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = maps["albedo"]
+	m.normal_enabled = true
+	m.normal_texture = maps["normal"]
+	m.normal_scale = float({"brick": 0.6, "panel": 0.7, "stucco": 0.35}.get(style, 0.7))
+	m.roughness = 1.0
+	m.roughness_texture = maps["rough"]
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * (1.0 / FACADE_SPAN)
+	m.uv1_offset = Vector3(float(variant % 3) * 0.37, float((variant / 3) % 3) * 0.53, 0.0)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_mat_cache[key] = m
+	return m
+
+static func facade_maps(style: String) -> Dictionary:
+	if _facade_cache.has(style):
+		return _facade_cache[style]
+	var size := 1024
+	var alb := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var hgt := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var rgh := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7100 + (style.hash() & 0xffff)
+	match style:
+		"brick": _paint_brick(alb, hgt, rgh, size, rng)
+		"panel": _paint_panel(alb, hgt, rgh, size, rng)
+		_: _paint_stucco(alb, hgt, rgh, size, rng)
+	_weather_facade(alb, rgh, size, rng,
+		float({"brick": 0.10, "panel": 0.08, "stucco": 0.16}.get(style, 0.1)),
+		int({"brick": 22, "panel": 16, "stucco": 8}.get(style, 12)))
+	alb.generate_mipmaps()
+	rgh.generate_mipmaps()
+	# the normal map needs mipmaps too — without them the brick courses
+	# moiré into waves at district distance (first building-pass shots)
+	var nimg := _normal_from_height_img(hgt, size,
+		float({"brick": 1.5, "panel": 2.2, "stucco": 2.6}.get(style, 2.0)))
+	nimg.generate_mipmaps()
+	var maps := {
+		"albedo": ImageTexture.create_from_image(alb),
+		"normal": ImageTexture.create_from_image(nimg),
+		"rough": ImageTexture.create_from_image(rgh),
+	}
+	_facade_cache[style] = maps
+	return maps
+
+## Brickwork at real scale: 75mm courses, 215mm bricks, half-bond.
+## Albedo stays near-white (the district palette tint does the colouring);
+## per-brick value/hue jitter stops the wall reading as one flat stamp.
+static func _paint_brick(alb: Image, hgt: Image, rgh: Image, size: int, rng: RandomNumberGenerator) -> void:
+	alb.fill(Color(0.80, 0.77, 0.73))            # mortar — lighter than the bricks
+	hgt.fill(Color(0.40, 0.40, 0.40))
+	rgh.fill(Color(0.96, 0.96, 0.96))
+	var course := 10                            # px per course (~75mm)
+	var blen := 29                              # px per brick (~215mm)
+	var rows := size / course + 1
+	for r in rows:
+		var off := -blen + (blen / 2 if r % 2 == 1 else 0)
+		var bx := off
+		while bx < size:
+			var v := rng.randf_range(0.78, 1.08)
+			var c := Color(1.0 * v, 0.84 * v, 0.74 * v)
+			var roll := rng.randf()
+			if roll < 0.05:
+				c = c * Color(0.72, 0.66, 0.66)         # burnt header
+			elif roll < 0.10:
+				c = c * Color(1.05, 1.0, 0.94)          # pale brick
+			elif roll < 0.16:
+				c = c * Color(1.03, 0.90, 0.84)         # redder brick
+			var rect := Rect2i(bx + 2, r * course + 2, blen - 4, course - 3)
+			alb.fill_rect(rect, c)
+			hgt.fill_rect(rect, Color(0.78, 0.78, 0.78))
+			var rv := rng.randf_range(0.78, 0.90)
+			rgh.fill_rect(rect, Color(rv, rv, rv))
+			bx += blen
+
+## Precast concrete panels: 1.875m grid, recessed seams, tie holes.
+static func _paint_panel(alb: Image, hgt: Image, rgh: Image, size: int, rng: RandomNumberGenerator) -> void:
+	alb.fill(Color(0.88, 0.87, 0.85))
+	hgt.fill(Color(0.55, 0.55, 0.55))
+	rgh.fill(Color(0.88, 0.88, 0.88))
+	var cell := size / 4
+	for px in 4:
+		for py in 4:
+			var v := rng.randf_range(0.95, 1.03)
+			alb.fill_rect(Rect2i(px * cell, py * cell, cell, cell),
+				Color(0.89 * v, 0.88 * v, 0.86 * v))
+			var rv := rng.randf_range(0.84, 0.92)
+			rgh.fill_rect(Rect2i(px * cell, py * cell, cell, cell), Color(rv, rv, rv))
+	# seams on top of the panel fills
+	for i in 5:
+		var p := i * cell - 3
+		if p < 0:
+			p = 0
+		alb.fill_rect(Rect2i(p, 0, 6, size), Color(0.52, 0.51, 0.49))
+		alb.fill_rect(Rect2i(0, p, size, 6), Color(0.52, 0.51, 0.49))
+		hgt.fill_rect(Rect2i(p, 0, 6, size), Color(0.12, 0.12, 0.12))
+		hgt.fill_rect(Rect2i(0, p, size, 6), Color(0.12, 0.12, 0.12))
+		rgh.fill_rect(Rect2i(p, 0, 6, size), Color(0.96, 0.96, 0.96))
+		rgh.fill_rect(Rect2i(0, p, size, 6), Color(0.96, 0.96, 0.96))
+	# formwork tie holes near the grid intersections
+	for gx in 4:
+		for gy in 4:
+			for s in [Vector2i(30, 30), Vector2i(cell - 37, 30), Vector2i(30, cell - 37), Vector2i(cell - 37, cell - 37)]:
+				var r := Rect2i(gx * cell + s.x, gy * cell + s.y, 7, 7)
+				alb.fill_rect(r, Color(0.45, 0.44, 0.42))
+				hgt.fill_rect(r, Color(0.28, 0.28, 0.28))
+
+## Smooth plaster: the texture lives in the weathering pass (mottle +
+## grain); height gets a whisper of the grain field so light rakes it.
+static func _paint_stucco(alb: Image, hgt: Image, rgh: Image, size: int, _rng: RandomNumberGenerator) -> void:
+	alb.fill(Color(0.94, 0.92, 0.89))
+	rgh.fill(Color(0.93, 0.93, 0.93))
+	var grain := _noise_field(256, 8811, 0.6)
+	var data := PackedByteArray()
+	data.resize(size * size * 3)
+	for y in size:
+		for x in size:
+			var g := grain[(y % 256) * 256 + (x % 256)]
+			var b := int(clampf(0.42 + g * 0.16, 0.0, 1.0) * 255.0)
+			var i := (y * size + x) * 3
+			data[i] = b
+			data[i + 1] = b
+			data[i + 2] = b
+	hgt.set_data(size, size, false, Image.FORMAT_RGB8, data)
+
+## Weathering shared by all three styles, done on raw bytes for speed:
+## large soft tonal mottle (kills the tiled-stamp read), fine grain into
+## the roughness channel (roughness VARIATION is what sells a wall), and
+## soft vertical rain streaks running down from random heights.
+static func _weather_facade(alb: Image, rgh: Image, size: int, rng: RandomNumberGenerator,
+		mottle_strength: float, streaks: int) -> void:
+	var mottle := _noise_field(256, 3107, 0.012)
+	var grain := _noise_field(256, 4711, 0.6)
+	var ad := alb.get_data()
+	var rd := rgh.get_data()
+	for y in size:
+		var mrow := (y >> 2) * 256
+		var grow := (y % 256) * 256
+		for x in size:
+			var i := (y * size + x) * 3
+			var f := 1.0 + (mottle[mrow + (x >> 2)] - 0.5) * mottle_strength * 2.0 \
+				+ (grain[grow + (x % 256)] - 0.5) * 0.05
+			ad[i] = clampi(int(float(ad[i]) * f), 0, 255)
+			ad[i + 1] = clampi(int(float(ad[i + 1]) * f), 0, 255)
+			ad[i + 2] = clampi(int(float(ad[i + 2]) * f), 0, 255)
+			var rv := clampf(float(rd[i]) / 255.0 + (grain[grow + (x % 256)] - 0.5) * 0.09, 0.55, 1.0)
+			var rb := int(rv * 255.0)
+			rd[i] = rb
+			rd[i + 1] = rb
+			rd[i + 2] = rb
+	alb.set_data(size, size, false, Image.FORMAT_RGB8, ad)
+	rgh.set_data(size, size, false, Image.FORMAT_RGB8, rd)
+	# rain streaks: darker, slightly smoother runs down the wall
+	for s in streaks:
+		var sx := rng.randi_range(0, size - 10)
+		var sw := rng.randi_range(3, 9)
+		var sy := rng.randi_range(0, size / 2)
+		var sl := rng.randi_range(180, 640)
+		for yy in sl:
+			var y := sy + yy
+			if y >= size:
+				break
+			var fade := 1.0 - float(yy) / float(sl) * 0.55
+			for xx in sw:
+				var p := alb.get_pixel(sx + xx, y)
+				alb.set_pixel(sx + xx, y, p * (1.0 - 0.13 * fade))
+				var rp := rgh.get_pixel(sx + xx, y)
+				rgh.set_pixel(sx + xx, y, Color(
+					clampf(rp.r - 0.05 * fade, 0.5, 1.0), clampf(rp.g - 0.05 * fade, 0.5, 1.0),
+					clampf(rp.b - 0.05 * fade, 0.5, 1.0)))
+
+## Tangent-space normal map from an RGB8 height image (red channel),
+## byte-based twin of _height_to_normal for the 1024px facade maps.
+static func _normal_from_height_img(hgt: Image, size: int, strength: float) -> Image:
+	var h := hgt.get_data()
+	var out := PackedByteArray()
+	out.resize(size * size * 3)
+	for y in size:
+		for x in size:
+			var i := y * size + x
+			var xl := float(h[(i - 1) * 3]) if x > 0 else float(h[i * 3])
+			var xr := float(h[(i + 1) * 3]) if x < size - 1 else float(h[i * 3])
+			var yu := float(h[(i - size) * 3]) if y > 0 else float(h[i * 3])
+			var yd := float(h[(i + size) * 3]) if y < size - 1 else float(h[i * 3])
+			var v := Vector3((xl - xr) / 255.0 * strength, (yu - yd) / 255.0 * strength, 1.0).normalized()
+			out[i * 3] = int((v.x * 0.5 + 0.5) * 255.0)
+			out[i * 3 + 1] = int((v.y * 0.5 + 0.5) * 255.0)
+			out[i * 3 + 2] = int((v.z * 0.5 + 0.5) * 255.0)
+	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, out)
+
 ## Strand texture for Ciro's long-hair panels: near-black strands with the
 ## same blue streaks, generated so the panels match the streaked base hair.
 static func hair_panel_texture() -> Texture2D:
