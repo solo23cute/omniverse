@@ -404,7 +404,7 @@ func _era_car_kind(d: Dictionary, rng: RandomNumberGenerator) -> String:
 		return "sports"
 	if era == "eighties":
 		return ["classic", "sports", "sedan"][rng.randi() % 3]
-	var kinds := ["sedan", "sedan", "lowrider", "classic", "sports", "truck"]
+	var kinds := ["sedan", "sedan", "suv", "pickup", "lowrider", "classic", "sports", "truck"]
 	return kinds[rng.randi() % kinds.size()]
 
 func _spawn_tokens(d: Dictionary) -> void:
@@ -1054,6 +1054,11 @@ func _run_capture() -> void:
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
+	if "--vehicles-only" in OS.get_cmdline_user_args():
+		await _capture_vehicles(out_dir)
+		print("CAPTURE_DONE")
+		get_tree().quit()
+		return
 	# 1 — Neon Reach street at golden hour
 	GameState.day_time = 17.2
 	_mood = "golden"
@@ -1199,6 +1204,46 @@ func _capture_realism(out_dir: String) -> void:
 	_update_environment(0.016)
 	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-38.0, 1.8, 3.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-42.5, 2.2, 6.8), out_dir + "/realism-subway-844x390.png")
 	GameState.in_subway = false
+
+## Vehicle pass captures: a fixed showcase of cars on Centro's centre-cross
+## road — same spawns, same cameras every run, so the before/after shots of
+## the car rebuild compare honestly. Cars are spawned parked (mode stays
+## "parked", physics settles them onto the road) and the player is hidden.
+func _capture_vehicles(out_dir: String) -> void:
+	GameState.day_time = 11.0
+	_mood = "clear"
+	GameState.in_subway = false
+	player.visible = false
+	var cc: Dictionary = GameState.district_by_id["centro"]
+	var c := Vector3(float(cc["x"]), 0, float(cc["z"]))
+	player.global_position = c + Vector3(0, 0.2, 26)
+	_update_proximity(true)
+	_update_environment(0.016)
+	# V1 — the "player car": one sedan in the south lane east of the plaza
+	# (away from the portal arch), front 3/4 close-up
+	ArmyCar.build_car(self, c + Vector3(38.0, 0.15, 3.0), PI * 0.5, "sedan", Color(0.45, 0.02, 0.08), "centro")
+	# V2 — street row: four cars parked along the vertical road's east kerb,
+	# one more in the west lane as if mid-traffic
+	var row := [["sedan", Color(0.02, 0.25, 0.35)], ["cab", Color(0.85, 0.65, 0.08)],
+		["sports", Color(0.75, 0.55, 0.1)], ["classic", Color(0.10, 0.35, 0.15)]]
+	for i in row.size():
+		ArmyCar.build_car(self, c + Vector3(4.2, 0.15, 18.0 + i * 7.5), 0.0, row[i][0], row[i][1], "centro")
+	ArmyCar.build_car(self, c + Vector3(-2.8, 0.15, 30.0), PI, "sedan", Color(0.65, 0.65, 0.68), "centro")
+	# V3 — the full variety lineup along the centre road's north lane, east side
+	var kinds := ["sedan", "suv", "pickup", "sports", "lowrider", "classic", "cab", "truck"]
+	for i in kinds.size():
+		ArmyCar.build_car(self, c + Vector3(18.0 + i * 7.0, 0.15, -3.0), PI * 0.5, kinds[i],
+			CAR_COLORS[i % CAR_COLORS.size()], "centro")
+	await get_tree().create_timer(4.5).timeout # cars settle; district banner fades
+	_update_environment(0.016)
+	for n in get_children():
+		if n is ArmyCar:
+			print("VEH_Y kind=", (n as ArmyCar).kind, " y=", snappedf((n as ArmyCar).global_position.y, 0.001),
+				" pos=", (n as ArmyCar).global_position)
+	await _take(capture_cam, c + Vector3(34.2, 1.25, 7.4), c + Vector3(38.3, 0.62, 3.0), out_dir + "/veh-player.png")
+	await _take(capture_cam, c + Vector3(10.5, 1.6, 11.0), c + Vector3(3.2, 0.8, 30.0), out_dir + "/veh-traffic.png")
+	await _take(capture_cam, c + Vector3(11.0, 2.6, 11.5), c + Vector3(46.0, 0.6, -3.2), out_dir + "/veh-variety.png")
+	player.visible = true
 
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.
