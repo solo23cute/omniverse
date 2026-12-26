@@ -81,7 +81,9 @@ static func _causeway(root: Node, body: StaticBody3D, ctx: DistrictBuilder.Ctx, 
 	var rail := Army.plain(Color(0.75, 0.78, 0.8), 0.35, 0.7)
 	# deck runs east from the district edge, 210 m over open water
 	Army.box(root, Vector3(210, 0.5, 13), Vector3(75 + 105, 0.55, 0), deck_mat)
-	Army.collide(body, Vector3(210, 1.2, 13), Vector3(75 + 105, 0.1, 0))
+	# ROAD LINK: collider top raised to the deck's visible top (0.80);
+	# it sat at 0.70, so anything crossing drove 0.10 sunk into the deck
+	Army.collide(body, Vector3(210, 1.0, 13), Vector3(75 + 105, 0.3, 0))
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(210, 0.7, 0.25), Vector3(75 + 105, 1.35, s * 6.2), rail)
 		for i in range(0, 210, 18):

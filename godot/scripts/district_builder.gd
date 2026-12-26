@@ -150,7 +150,15 @@ static func _build_ground(root: Node, body: StaticBody3D, d: Dictionary, ctx: Ct
 	if str(d["id"]) in ["isla_cepo", "plataforma_9"]:
 		mat = Army.pbr_unique("concrete", tint, Vector3(26, 26, 26))
 	Army.box(root, Vector3(150, 0.2, 150), Vector3(0, -0.11, 0), mat)
-	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.55, 0))
+	# ROAD LINK: the ground collider top sits exactly at the visible
+	# ground top (-0.01). It used to sit at -0.05, so the drawn streets
+	# (avenue top +0.06) floated 0.11 above the only surface anything
+	# could actually drive on — the sinking-cars defect from PR #38,
+	# still live on this base. One flush collision plane now serves
+	# grass and road alike, and because every district builds the same
+	# slab on the same 150 m grid, the plane runs unbroken across every
+	# district seam: the street physically reaches the next city.
+	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.51, 0))
 	ctx.surfaces.append({"district_id": str(d["id"]), "ground": mat, "roads": [],
 		"low": str(d["id"]) in LOW_DISTRICTS, "base_tint": tint})
 	# sand ring for coastal districts
@@ -170,27 +178,37 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 		if str(s["district_id"]) == str(d["id"]):
 			s["roads"] = [road_mat, road_mat_v]
 	# edge ring roads (shared with neighbours -> one continuous network)
+	# ROAD LINK: every road slab's top sits at -0.005 — 5 mm proud of the
+	# grass (-0.01) so the asphalt reads as a laid surface, and 5 mm
+	# above the shared collision plane (-0.01), close enough that wheels
+	# sit ON the picture, not sunk through it. The slabs are visual-only
+	# by design: the district ground slab is the one collider, so there
+	# is no per-road collider to end at a boundary. Avenues span the
+	# full 150 m and ring roads run the full edges, so at every seam the
+	# neighbouring district's identical road abuts on the same axis, at
+	# the same width and height — the street meets the next city's
+	# street with no gap and no step.
 	for s in [-1.0, 1.0]:
-		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, 0.02, 0), road_mat)
-		Army.box(root, Vector3(150, 0.06, 8), Vector3(0, 0.02, s * 71), road_mat_v)
+		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, -0.035, 0), road_mat)
+		Army.box(root, Vector3(150, 0.06, 8), Vector3(0, -0.035, s * 71), road_mat_v)
 	# centre cross avenues
-	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, 0.03, 0), road_mat)
-	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, 0.03, 0), road_mat_v)
+	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, -0.035, 0), road_mat)
+	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, -0.035, 0), road_mat_v)
 	# sidewalks flanking the cross
 	var walk := Army.pbr("concrete", Color(0.75, 0.72, 0.70), Vector3(1.2, 30, 1.2))
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(2.6, 0.16, 150), Vector3(s * 7.4, 0.06, 0), walk)
 		Army.box(root, Vector3(150, 0.16, 2.6), Vector3(0, 0.06, s * 7.4), walk)
-	# dashed centre lines on the cross
+	# dashed centre lines on the cross (ride on the lowered avenue tops)
 	var dash := Army.plain(Color(0.85, 0.82, 0.70), 0.6)
 	for i in range(-16, 17):
 		if absi(i) % 2 == 0:
 			continue
-		Army.box(root, Vector3(0.22, 0.02, 2.4), Vector3(0, 0.07, i * 4.4), dash)
-		Army.box(root, Vector3(2.4, 0.02, 0.22), Vector3(i * 4.4, 0.07, 0), dash)
+		Army.box(root, Vector3(0.22, 0.02, 2.4), Vector3(0, 0.0, i * 4.4), dash)
+		Army.box(root, Vector3(2.4, 0.02, 0.22), Vector3(i * 4.4, 0.0, 0), dash)
 	if str(d.get("look", {}).get("arch", "")) == "strip":
 		# the Strip's big hot parking lot over the south-east quadrant
-		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, 0.045, 40),
+		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, -0.03, 40),
 			Army.pbr("asphalt", Color(0.6, 0.6, 0.62), Vector3(10, 8, 10)))
 
 static func _build_district_sign(root: Node, d: Dictionary) -> void:
@@ -216,7 +234,7 @@ static func _build_district_sign(root: Node, d: Dictionary) -> void:
 	tm.outer_radius = 3.85
 	ring.mesh = tm
 	ring.rotation.x = PI * 0.5
-	ring.position = Vector3(0, 0.09, 0)
+	ring.position = Vector3(0, 0.025, 0)
 	ring.material_override = Army.emissive(accent, 1.1)
 	root.add_child(ring)
 
