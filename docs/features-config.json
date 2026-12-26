@@ -1364,6 +1364,230 @@
    "name": "Neve, the Glazehare — Rio's frost pet",
    "priority": "P2",
    "status": "planned"
+  },
+  {
+   "armyverse": "The headline living-world system: ambient crowds of many different types of people walking the sidewalks and streets of every district, like a real world. The crowd mix is drawn per district from person types varied across ages (children with adults, teens, young adults, middle-aged, elders), builds and heights, outfits and uniforms, and roles with somewhere to be — workers, families, tourists, shoppers, students, worshippers, fans on match days — plus the world's own kinds (demon friends walk the same streets, unremarkable, because in Armyverse demons are known). SYSTEM DESIGN: spawner volumes per district fed by mix table, time of day, weather, and events; three LOD rings (near = full model + full behaviour, mid = full model + route-walking, far = impostors), scaled by the game's quality modes. SWAPPABLE MODEL SETS: mix tables ask for slots (elder, workwear, slow walker) and a model set fills them — the crowd system never names a body. When the separate real-people proof (free licensed models only) passes Solo's verdict, its models become the crowd's model set by changing the set, not the system. This pass deliberately builds NO new people look — Solo has rejected the code-built look repeatedly; the crowd is a system ready for real people. Density is honest: a festival noon is packed, a farm-valley dawn is a handful of people and a dog. Full design: docs/LIVING-WORLD.md Part 1. Cross-links: living_world_crowd_life, living_world_per_world, world_flavor.",
+   "from": "Solo",
+   "id": "living_world_crowds",
+   "name": "Ambient crowds — every type of person, walking the whole world",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "What crowd members are actually doing, so a crowd is a life and not a screensaver. ROUTES WITH PURPOSES: home block, transit stop or parked car, work / school / shops, gathering spot, home — using sidewalks, crossings, and the same transit the player rides. GATHERING SPOTS: benches, café tables, market squares, promenades, park lawns, station concourses, where routes end in staying — sitting, talking in pairs and threes, watching the street, minding children. MICRO-BEHAVIOUR: window shopping, phone checks, umbrellas when rain starts, hurrying when a storm warning lands, shade-seeking in heatwaves. REACTIONS: crowds watch incidents, gather for performers, scatter from danger, follow evacuation routes during disasters (existing alert rules), point at strange sky events, and greet or avoid the player by the district's standing with them (respect_meters, reputation). Anyone in the near ring can be greeted, asked a direction, or told a rumour — rumours carry the same world state the news reports (living_world_news), in person form. Full design: docs/LIVING-WORLD.md Part 2. Cross-links: living_world_crowds, sims_story_progression, sims_autonomy_settings.",
+   "from": "Solo",
+   "id": "living_world_crowd_life",
+   "name": "Crowd life — routes, gathering spots, reactions, rumours",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Armyverse holds MANY worlds — the travel and time-travel worlds of Solo's design (other places, other eras, reached by rocket, vehicle, and the time-crossing machines) on top of the 49-district home world — and Solo's rule for this pass: each world is its OWN living world, not the home world with a new skybox. Every world carries a LIVING PROFILE that configures all of this pass's systems for that world: crowd types and dress, roles that belong there, traffic mix, transit forms, climate (world-weather profiles), street-life mix (street_life_layer), ambient-event flavour (living_world_ambient_events), and news voices (living_world_news). ERA TRUTH: a 1990s street has 1990s cars, paper newspapers, and no phone-staring; a far-future street has hover lanes and smart cars (Solo's anti-theft joke intact — steal one and it drives YOU to the police station; breaking its windows is still the clean escape); a prehistoric world has no people-crowds at all — its crowd layer is herds and wildlife, honestly, under the wildlife systems. SCALE IS A NUMBER: a small-town world runs the same systems at small scale — one taxi, one market street on Saturdays. CONTRAST IS CONTENT: travelling the same place across eras (Solo's time-travel design) shows the living layer changed, which is how the player SEES time pass. Full design: docs/LIVING-WORLD.md Part 3. Cross-links: intercity_travel, air_travel, world_weather_system, sims_franchise worlds.",
+   "from": "Solo",
+   "id": "living_world_per_world",
+   "name": "Every world alive — the per-world living profile",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Taxis as a usable living service, not traffic dressing. Taxis cruise and wait at ranks outside stations, hotels, and hospitals, and can be HAILED — whistle/gesture at the kerb or call from the phone. RIDING AS A PASSENGER IS REAL: the meter runs, the driver drives the actual streets, and the driver has a personality, a radio station, and opinions the news would recognise; the player can watch the city go by, chat, or ask to hurry. TAXI WORK: driving a cab is a side career in the existing career systems, and a taxi firm is a business the player can own and run like any other (own_and_run_businesses). PER-WORLD EQUIVALENTS follow the world's living profile — rickshaws, water taxis, hover-cabs — the same service in the world's own form. Full design: docs/LIVING-WORLD.md Part 4. Cross-links: intercity_travel, side_careers, living_world_traffic_rhythms.",
+   "from": "Solo",
+   "id": "living_world_taxi_service",
+   "name": "Taxis — hail one, ride as a passenger, or drive one yourself",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The living extensions on top of what already moves: traffic already drives the home world and the El train and subway are rideable (rideable_el_train, subway_line_a). BUSES AND COACHES run scheduled routes between stops and districts, and intercity coaches run the long roads; the player rides them as a passenger like the trains, and crowds use them too — a stop with a queue at 8 a.m. is the system working. RUSH-HOUR RHYTHMS: traffic and crowd density breathe with the clock — morning inbound, school-run peaks, lunch thinning, evening outbound, late-night quiet with the nightlife districts as the exception. Roadworks (street_life_city_workers) genuinely snarl a street for days; a passed-by police chase (living_world_ambient_events) genuinely clears one for a minute. PEOPLE USE THE CROSSINGS: pedestrians cross at crossings, wait for their light where the world has lights, jaywalk where the world's profile says people do, and drivers brake for them — and the player is part of the same traffic, answered by the existing wanted/heat, witness, and news rules when they hit it. Full design: docs/LIVING-WORLD.md Part 4. Cross-links: rideable_el_train, subway_line_a, living_world_crowds.",
+   "from": "Solo",
+   "id": "living_world_traffic_rhythms",
+   "name": "Traffic & transit rhythms — buses, rush hours, crossings, stops",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "An ambient event layer on top of the disaster/event system: surprising things that happen AROUND the player, weighted by district, world, era, time, and weather. Ambient events are flavour and opportunity — they are NOT disasters, they never trigger evacuation rules, and the disaster layer (disaster_events_world, weather_evacuation_guidance) keeps its own rules untouched. STARTER CATALOGUE (all Armyverse originals): street performers drawing real crowds; parades and festival spill-outs with closed streets; a police chase passing by that is the city's chase, not the player's; lost-pet posters with the pet actually findable; market days flooding a square; block blackouts fixed by utility crews over hours; meteor showers and strange sky nights that gather crowds on rooftops; a wedding leaving a hall, a funeral leaving the funeral home, a school letting out, a stadium emptying; weather one-offs on top of the world-weather system (a freak hail burst, a dust devil in an intersection, the rainbow half the street photographs). Every ambient event posts witnesses into the crowd system, chatter into the social feed, and — if big enough — a line into the news (living_world_news); nothing ambient silently despawns (a parade leaves litter the street cleaners actually clean). Full design: docs/LIVING-WORLD.md Part 5. Cross-links: gta_random_encounters, world_events_system, living_world_alien_abductions.",
+   "from": "Solo",
+   "id": "living_world_ambient_events",
+   "name": "Ambient events — the world surprises you",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The headline ambient event, named by Solo, fitted to Armyverse's alien-takeover life path. THE SIGNS: scanner chatter about lights, a feed post with a shaky photo, streetlights flickering in sequence down a quiet street. THEN: a light that moves wrong, a sound that isn't sound, and a person lifted in a column of glare while the street watches. IT HAPPENS TO THE WORLD, NOT JUST THE PLAYER: NPCs are taken — sometimes a stranger, sometimes a face the district knows — and witnesses react by the crowd rules (freeze, flee, film it, argue about it). The news picks it up, or in some worlds and eras pointedly doesn't (living_world_news). AFTERWARDS IS GAMEPLAY: the taken sometimes come back, days later at the edge of the district, with a story that doesn't add up; finding and hearing them feeds the alien-awareness thread that the alien-takeover path grows from. The player can also be taken — rarely, and only where the sky has been wrong for a while — and being taken is an experience with choices, not a cutscene tax. ERA/WORLD WEIGHTING: abductions cluster where the world's profile says the sky is thin (desert districts, mystery districts, certain eras); in a world where the takeover already happened there are no abductions — there is administration. Full design: docs/LIVING-WORLD.md 5.1. Cross-links: living_world_ambient_events, life_paths, world_events_system.",
+   "from": "Solo",
+   "id": "living_world_alien_abductions",
+   "name": "Alien abductions — lights in the sky, a person taken",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The umbrella key for Part 6 of the living-world design, under Solo's framing: older games had street-life details that modern ones lost, and the fix is a LAYER, not a feature list — 'add ALL the real street life that we have in real life into the game.' A general street-life layer for every district of every world: the ordinary living texture of real streets, rich districts and poor districts alike. The layer is a CATALOGUE (vendors, markets, performers, everyday people, city workers, strays, people down on their luck, nightlife) that each district profile — and each world's living profile (living_world_per_world) — weights differently: a 90s street, a future street, and a small-town street each get their own mix from the same layer. No district gets the whole catalogue and no district gets none of it. Systems-level design throughout; every element an Armyverse original built from the principle that streets feel alive when ordinary life is happening on them. Full design: docs/LIVING-WORLD.md Part 6. Cross-links: world_flavor, living_world_crowds, street_life_stray_animals, street_life_down_on_luck, street_life_nightlife, street_life_vendors_markets, street_life_performers, street_life_everyday_people, street_life_city_workers.",
+   "from": "Solo",
+   "id": "street_life_layer",
+   "name": "Street life layer — all the real street life there is",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Streets have animals nobody owns. THE POPULATION IS SPRITEHOLLOW'S ROSTER: the strays, homeless pets, and wild encounter pets wandering Armyverse are drawn from SpriteHollow's pet/creature roster — Solo's own creature collection from their own game. Those are the animals the player sees out in the world with no owner: the dog trotting down an alley, the cat asleep on a warm vent, the stranger creatures in the districts where stranger creatures belong. (The game's KEPT pets are a different line: the Puffle/Candy Rush models are Armyverse's actual pet models, handled in their own pass, and puffles stay their own alien-creature pet line per the existing design — they are NOT part of the stray population.) WHERE THEY ARE: strays weight toward where strays really are — poorer districts, around shelters and soup kitchens (street_life_shelters), markets and food stalls (street_life_vendors_markets), dumpsters and back alleys, warm grates in cold weather, shade in hot worlds; wealthy districts have fewer, and a residents' association that calls the shelter about them. HOW THEY ACT: each stray has a temperament — skittish ones keep distance and bolt; friendly ones approach people, the player included, and ask in animal for food — and small routines like crowd members: a sleeping spot, a begging spot, a person who feeds them. PER WORLD/ERA: each world's profile swaps the stray mix from the same roster logic — desert-world strays differ from snow-world strays, and a prehistoric world's strays are wild creatures under the wildlife systems, not pets at all. Full design: docs/LIVING-WORLD.md 6.1. Cross-links: street_life_adopt_strays, sims_pet_content, dangerous_wildlife (the contrast: wildlife is wild; strays are the city's own animals).",
+   "from": "Solo",
+   "id": "street_life_stray_animals",
+   "name": "Stray animals — the homeless pets of the world (SpriteHollow roster)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The player's side of the stray system. FEED: any food the inventory holds, offered by hand. HELP: an injured stray can be treated or carried to a vet. ADOPT: once a stray trusts the player over repeat kindness, the player can take it in and name it, and it joins the pet system as a real pet with a history ('found under the Liberty Coast causeway'). The trust ladder is the existing taming logic (wild_taming) at street scale, and adopted strays live in the same pet system as every other pet (sims_pet_content) — a stray is a pet whose story started on the street. Repeat kindness is the mechanic: one meal makes a friend for an hour; showing up makes a bond. Full design: docs/LIVING-WORLD.md 6.1. Cross-links: street_life_stray_animals, wild_taming, street_life_kindness.",
+   "from": "Solo",
+   "id": "street_life_adopt_strays",
+   "name": "Feed, help, adopt — a stray becomes your pet",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A real street has people the city failed, and a living world does not look away. PRESENCE: people sleeping rough where people really do — benches, doorways, under bridges and the causeway, camps at district edges — more in poor districts and near shelters, present in rich ones too, because that is also true. Some sit with a cup or a sign and ASK PASSERS-BY FOR MONEY — crowd members included, not only the player — and the crowd answers as crowds do: some give, most walk past, a few are cruel, and the world remembers all three. PEOPLE, NOT PROPS: each is a full NPC — a name, a temperament, a story that comes out in pieces if the player stops — and some have SMALL STORIES AND REQUESTS: a meal, a bus fare to a sister's town, help finding a lost dog (the stray systems from the other side), a letter delivered. Their stories are original, human, and never played for comedy. Full design: docs/LIVING-WORLD.md 6.2. Cross-links: street_life_shelters, street_life_kindness, life_paths.",
+   "from": "Solo",
+   "id": "street_life_down_on_luck",
+   "name": "People down on their luck — present, human, with stories",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Small interactions, deliberately small: GIVE MONEY OR FOOD to a person down on their luck (street_life_down_on_luck), a meal for a stray (street_life_adopt_strays), coins in a performer's hat (street_life_performers). No quest, no reward screen: the ripple runs through the standing systems that already exist — respect_meters and reputation — as the street talks: the person remembers, their friends remember, and a district where the player is known for decency treats them differently from one where they are known for stepping over people. Kindness never touches wanted/heat; it is priced in standing, not stars. The design rule: the reward for kindness is the world being the kind of place where it mattered. Full design: docs/LIVING-WORLD.md 6.2. Cross-links: respect_meters, sims_franchise_fame_reputation, street_life_down_on_luck.",
+   "from": "Solo",
+   "id": "street_life_kindness",
+   "name": "Kindness — give money or food, and the street remembers",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Shelters and soup kitchens as ENTERABLE, HELPABLE PLACES: run by NPCs, with queues at meal times, beds, and noticeboards carrying real notices (jobs, lost pets, rooms). The player can HELP — volunteer a shift, donate food or money, drive the shelter van — a helpable place in the same family as the hospital (working_hospital): somewhere a character can matter by showing up. Running a shelter is a business-shaped commitment under the own-and-run systems (own_and_run_businesses): a business whose profit line is people. THE LIFE PATH RUNS BOTH WAYS (Solo's life-arc design): a character can END UP HOMELESS themselves — money gone, home gone, sleeping where the strays sleep — and the game plays it honestly: shelters, soup kitchens, kindness from strangers, and the long climb back through work, rooms, and standing (life_paths, sims_life_path_aspirations). Down-on-your-luck is a chapter a life can pass through in both directions, not a costume NPCs wear. Full design: docs/LIVING-WORLD.md 6.2. Cross-links: street_life_down_on_luck, street_life_kindness, working_hospital.",
+   "from": "Solo",
+   "id": "street_life_shelters",
+   "name": "Shelters & soup kitchens — enter, help, and the road back",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The city after dark, at the systems level like every other part of the street-life layer. CLUBS AS VENUES: enterable nightclubs with a door, a queue (street_life_everyday_people), a floor, a bar, music from the world's own stations and artists, and a crowd whose mix follows the district — the festival city's superclub and the small town's one late bar are the same system at different scales. DANCERS ARE A JOB: performing in a club is an NPC job in the career systems — shifts, pay, regulars, a workplace like any other — and a job a character can take on their own path like any other work in the game. CLUBS ARE A BUSINESS: ownable and runnable under the existing own-and-run design (own_and_run_businesses) — book the acts, set the door, keep the crowd happy, and deal with the street outside your door at 2 a.m., which is this layer arriving on schedule. (gta_nightlife_club_management and gta_adult_systems are the survey's notes; Armyverse's version is its own original design.) SCOPE, STATED PLAINLY: this key covers the venue, the jobs, the economy, and the crowd flavour — nightlife as city life, handled like any other business and crowd system in the game. Full design: docs/LIVING-WORLD.md 6.3. Cross-links: own_and_run_businesses, living_world_traffic_rhythms (the night exception to the quiet hours).",
+   "from": "Solo",
+   "id": "street_life_nightlife",
+   "name": "Nightlife — clubs as venues, dancers as a job, clubs as a business",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The trading street. STREET VENDORS AND FOOD CARTS: licensed pitches and unlicensed corners, queues at lunch, and a vendor who is a person — a pitch, a regular crowd, a day that starts before dawn. MARKET STALLS AND MARKET DAYS: weekly markets that take over a square or a street, stallholders arriving in the dark, and districts whose whole rhythm bends around market day; a flooded or storm-hit market is also where developing events (living_world_developing_events) show their price consequences first. NEWSPAPER SELLERS: the corner seller with the day's headlines — which are the in-game news (living_world_news), on paper — magazine kiosks, and in later eras the same corner with a screen and no papers; the seller is an era marker the living profile sets. Legal street trade is the everyday counterpart to the contraband systems (gta_contraband_market): same streets, honest money. Full design: docs/LIVING-WORLD.md 6.4. Cross-links: street_life_layer, living_world_news, living_world_crowd_life.",
+   "from": "Solo",
+   "id": "street_life_vendors_markets",
+   "name": "Street vendors, food carts, market stalls, newspaper sellers",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Musicians, living statues, jugglers, a choir in the festive season: performers set up where the foot traffic is, a hat or case on the ground, and a crowd that GATHERS by the crowd rules (living_world_crowd_life) — stops, watches, applauds, drifts. Coins come from NPCs and the player alike (street_life_kindness prices the player's coin in standing, like all small kindnesses). A great performer is a district fixture: the same saxophone under the same bridge every evening, known to the regulars, mentioned in rumours, and — if a world's fame systems reach street level — the first rung of a performing life (life_paths). Performers are also an ambient-event seed (living_world_ambient_events): the performance that stops a whole square is the small end of the parade scale. Full design: docs/LIVING-WORLD.md 6.4. Cross-links: street_life_layer, living_world_crowd_life.",
+   "from": "Solo",
+   "id": "street_life_performers",
+   "name": "Buskers & street performers — the hat on the ground",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The ordinary beats that make a street read as lived rather than rendered. QUEUES: at shop doors on sale mornings, at bus stops (living_world_traffic_rhythms), at the soup kitchen (street_life_shelters), at the club door (street_life_nightlife) — a queue is the city's way of saying something matters here. DOG WALKERS: one person, six leads, the park at the same hour — and every dog on the mail carrier's route (street_life_city_workers). JOGGERS at dawn, WINDOW SHOPPERS on the good streets, PEOPLE ON BENCHES AND CAFÉ TABLES doing the oldest street activity there is: watching the street. KIDS PLAYING: street games in quiet streets, a ball that rolls into the road and stops traffic for ten honest seconds, a school letting out in a flood at the same time every day (sims_careers_school's world-side). ARGUMENTS AND LAUGHTER: a row outside a shop, a joke landing on a corner, a street preacher, a dominoes game that has run on the same corner for thirty years — sound and life at crowd scale. These are crowd-life behaviours (living_world_crowd_life) with their own registered key because Solo asked for ALL of real street life, and most of real street life is this. Full design: docs/LIVING-WORLD.md 6.4. Cross-links: street_life_layer, living_world_crowd_life.",
+   "from": "Solo",
+   "id": "street_life_everyday_people",
+   "name": "Everyday people — queues, joggers, dog walkers, kids playing",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The people who keep the street working, visible doing it. DELIVERY RIDERS: bikes and scooters threading traffic, parcels changing hands at doors. MAIL CARRIERS: the same route every day, known by name on their street, acquainted with every dog on it (street_life_stray_animals). ROADWORKS AND UTILITY CREWS: barriers, cones, a hole that stays a hole for three days, temporary lights and genuinely diverted traffic (living_world_traffic_rhythms), and the crews who fix the blackout (living_world_ambient_events) and the burst main, on the clock, over hours and days (living_world_developing_events gives their work its arcs). STREET CLEANERS: the dawn shift that erases the night — sweeping, washing, collecting the parade's litter — so the city the player wakes in is the city the night left, cleaned by people with names. City work is also work: these are jobs in the career systems, and a character can hold any of them. Full design: docs/LIVING-WORLD.md 6.4. Cross-links: street_life_layer, living_world_traffic_rhythms.",
+   "from": "Solo",
+   "id": "street_life_city_workers",
+   "name": "City workers — delivery riders, mail carriers, roadworks, cleaners",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Armyverse has its own news, in its own original voices and outlets, and it reports WHAT ACTUALLY HAPPENS IN THE GAME — never canned headlines on a loop. CHANNELS: radio bulletins that interrupt the stations (period_radio) the way real bulletins do; TV news on in homes, bars, barbershops, and waiting rooms; the phone and social feed (social_layer) carrying the same events faster and less reliably. Each world and era has its own outlets, names, and voices — all original, all the world's own (gta_ingame_media is the survey's note; this is Armyverse's own system). WHAT IT REPORTS: the game's real events as they happen — a storm coming (the news ADDS the human layer; the existing alert/evacuation rules keep their own job), a chase crossing three districts, an abduction sighting (living_world_alien_abductions), a festival, a blackout and its repair, a big arrest, a new business opening — including the player's, when the player is the story. FOLLOW-UPS: stories develop with their events (living_world_developing_events) — first bulletin, evening update, morning-after piece, memorial, reopening. THE PLAYER IS A SOURCE TOO: what the player does in front of witnesses can become news; what they do unseen becomes rumour (living_world_crowd_life); the gap between the two is a system the careful player learns to use. Full design: docs/LIVING-WORLD.md 7.1. Cross-links: period_radio, social_layer, living_world_developing_events.",
+   "from": "Solo",
+   "id": "living_world_news",
+   "name": "In-game news — the world reports itself",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "World events are not popups: an event has a LIFE — it starts, develops over in-game days, and resolves, and the resolution leaves the world different. ARCS: a storm does not end when the rain stops — there is damage, a cleanup, repairs on real buildings over real days, a memorial where someone was lost, a reopened bridge with a small ceremony the crowd attends. A blackout arc runs fault, dark days, crews (street_life_city_workers), power, neighbourhood story. A business opening runs shutters-up, first crowds, fixture of the street. CONSEQUENCES THAT PERSIST: prices move (a flooded market district's food costs more until the stalls are back), opportunities open (repair work, cleanup work, a vacant pitch), and places change state and STAY changed until something changes them again. FEEDING THE EXISTING RULES: where a developing event is a disaster, the disaster layer owns it end to end — alerts, evacuation guidance, flood rules (disaster_events_world, weather_evacuation_guidance) — and this layer supplies the before (foreshadowing, news build-up via living_world_news) and the after (recovery, memory, memorials). Ambient events (living_world_ambient_events) can seed developing events; developing events never silently escalate into disasters without the disaster layer's own rules firing. Full design: docs/LIVING-WORLD.md 7.2. Cross-links: world_events_system, event_catalog_planned, living_world_news.",
+   "from": "Solo",
+   "id": "living_world_developing_events",
+   "name": "Events that develop — starts, arcs, consequences that stay",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The slowest layer: each world's climate profile (world_weather_system) slowly SHIFTS ACROSS IN-GAME DECADES — seasons creep earlier or later, summers run hotter, storm patterns change their habits, winters soften in one world and sharpen in another. Slow enough to live inside, fast enough across a life to notice: the snow a character played in as a child is rarer where their grandchildren play. THE SEA NIBBLES: sea level creeps at low coastal districts over decades — a promenade that floods at spring tides now, a causeway whose approaches get wet years before its deck does. This MOVES THE MAP OF WHAT IS LOW-LYING, slowly, over a lifetime (per_district_wetness), while the flood rule itself never changes: everyday roads stay dry, and water rises only where and when the water rules say so. Districts adapt as real places do — raised walkways, flood gates, a market that moved uphill a generation ago. DROUGHT WHERE DROUGHT BELONGS: rain belts drift too, and a farm world's wells, crops, markets, and prices answer. REBIRTH AND ERAS SHOW THE CONTRAST: a life lived again with memory (rebirth_memory), or the same street visited across eras, feels honestly different — not a reskin, a history — with the receipts kept in the news archive (living_world_news) and in the mouths of elders in the crowd. The world your character grows old in is not quite the world they were born in. Full design: docs/LIVING-WORLD.md 7.3. Cross-links: world_weather_system, per_district_wetness, event_catalog_planned, rebirth_memory.",
+   "from": "Solo",
+   "id": "living_world_climate_change",
+   "name": "Climate change — the world ages with your character",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A real clothing system for characters, in the spirit of the older games Solo named: clothing is BOUGHT, not conjured. CLOTHING STORES you walk into, browse, try on, and buy from — different shops carrying different styles at different prices PER DISTRICT AND PER WORLD/ERA, with the living profile (living_world_per_world) setting the stock: a workwear district, a fashion district, a 90s world, and a future world do not sell the same clothes, and the prices say so. THE CROWD WEARS THE SAME SYSTEM: crowd slots (living_world_crowds) request clothing by district, era, weather, and role from the SAME catalogue the stores sell — what the crowd wears is what the shops stock, and the world dresses itself consistently; a district's look is its shops, worn. THE FIRST PIECES ALREADY EXIST: the twins' new suits built on the real-people branch are the first wardrobe pieces of this system — items in this catalogue with a shop, a price, and an occasion, not one-off models. WHAT THIS ADDS over the existing keys: customization_deep, sims_clothing_eras, and sims_accessories_tattoos cover making and choosing looks; this system covers OWNING, BUYING, and WEARING clothing as daily life. Full design: docs/LIVING-WORLD.md 8.1. Cross-links: daily_life_wardrobe_outfits, daily_life_disguise_escape, living_world_crowds.",
+   "from": "Solo",
+   "id": "daily_life_clothing_system",
+   "name": "Clothing system — stores you walk into, clothes the world wears",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "What you own lives somewhere: a WARDROBE AT HOME where outfits are kept and assembled — OUTFITS FOR OCCASIONS: work, formal, street, swim, cold weather. Dressing is a morning decision with consequences the world notices: the weather layer and the needs panel (sims_needs_panel) both read what you're wearing — swimwear in a cold world is a needs problem, and a suit at a formal occasion is a standing answer (respect_meters). The wardrobe is also where a life shows: the work uniform of a job held for years, the formal outfit that only comes out for weddings and funerals, the disguise pieces (daily_life_disguise_escape) that a careful character keeps ready. Per world/era, the wardrobe holds that world's clothes — an era traveller's home rack is a history of where they've been (living_world_per_world). Full design: docs/LIVING-WORLD.md 8.1. Cross-links: daily_life_clothing_system, sims_needs_panel.",
+   "from": "Solo",
+   "id": "daily_life_wardrobe_outfits",
+   "name": "The home wardrobe — outfits for occasions and weather",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Restaurants, diners, and cafés you actually ENTER, SIT DOWN IN, ORDER FROM A MENU, AND EAT — plus food carts for eating on the move (their street side is street_life_vendors_markets). Eating REFILLS THE HUNGER NEED in the existing needs system (sims_needs_panel) — by how much, and how well you feel after, depends on what you ordered and where you ordered it. CUISINES PER DISTRICT AND WORLD: the harbour district eats fish, the farm world eats what it grows, an era world eats its era, the future world eats whatever the future eats and the old-timers complain about it — a menu is the district profile on a card. YOUR OWN PLACE SERVES REAL CUSTOMERS: owning and running a restaurant is already in the business design (own_and_run_businesses); this system makes it real — the crowd (living_world_crowds, living_world_crowd_life) comes in, sits, orders, eats, pays, and reviews you afterwards in rumour and feed (living_world_news). A restaurant with no dining system is a building with a till; with one, it is a living business. Places aren't scenery: the build already counts 784 enterable buildings, and this is what eating in them means. Full design: docs/LIVING-WORLD.md 8.2. Cross-links: sims_needs_panel, own_and_run_businesses, street_life_vendors_markets.",
+   "from": "Solo",
+   "id": "daily_life_dining",
+   "name": "Dining — enter, sit down, order from the menu, eat",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The rest of eating. TAKEAWAY: shops and markets (street_life_vendors_markets) sell food to carry — a takeaway eaten on a bench is street life with lunch. GROCERIES: ingredients bought from shops and market stalls, carried home, and kept — a household's fridge and budget become gameplay. HOME COOKING: a kitchen, ingredients, and a meal you made, its quality set by the cook's skill and what they bought; cooking feeds the household's hunger (sims_needs_panel) at grocery prices instead of restaurant prices, which is how most real lives actually eat. Per district/world, the shelves carry what that place grows, makes, and imports — a farm world's grocery is its own harvest; an era world's is its era's tins and packets. Cooking is also a learnable, improvable everyday skill in the skill systems' family, and a home-cooked meal is a kindness the street-life systems can carry (street_life_kindness: a meal given is a meal given, whoever cooked it). Full design: docs/LIVING-WORLD.md 8.2. Cross-links: daily_life_dining, street_life_vendors_markets, sims_needs_panel.",
+   "from": "Solo",
+   "id": "daily_life_groceries_cooking",
+   "name": "Takeaway, groceries & home cooking",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The clothing system meets the wanted system. THE MOVE: the cops are on you; you break away, duck into a CLOTHING STORE — or any store that sells things you can change into — and CHANGE YOUR LOOK: new outfit, and hat/hair where the clothing system (daily_life_clothing_system, daily_life_wardrobe_outfits) supports it. You walk out a different-looking person. POLICE WORK FROM A DESCRIPTION: the wanted system (gta_wanted_heat_system, PR #37) tracks outfit, vehicle, and look — changing the look REWRITES THE DESCRIPTION, and heat cools the way the wanted rules say a cold trail cools. HONEST RULES: (1) it does NOT work if a cop watches you go in — a witnessed entrance pins the description to the store and the store becomes the trap; break line of sight first. (2) A BIGGER CHANGE BEATS A SMALL ONE — full outfit plus hat/hair sheds most of a description; a jacket swap sheds a little; the system prices the change piece by piece. (3) HIGHER WANTED LEVELS SEARCH HARDER AND LONGER — fresher description, more units holding it, checkpoints comparing faces; a look change buys distance and time, not amnesia. (4) LOOK + VEHICLE TOGETHER IS STRONGEST — change both and the description has almost nothing left to hold. (5) STORES ARE REAL PLACES WITH REAL PEOPLE — staff and customers inside are witnesses under the crowd rules (living_world_crowd_life), and a store you have robbed remembers you differently from one where you are a regular. SCOPE: this key is the BRIDGE — gta_wanted_heat_system owns heat, the clothing keys own the wardrobe; this pass does not duplicate either. Original Armyverse implementation of an old, good idea. Full design: docs/LIVING-WORLD.md 8.3. Cross-links: gta_wanted_heat_system, daily_life_clothing_system.",
+   "from": "Solo",
+   "id": "daily_life_disguise_escape",
+   "name": "Disguise escape — change your look in a store, lose the law",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "You can become FAMOUS — a superstar. The fame/reputation SYSTEM already has its design key (sims_franchise_fame_reputation: fame points, perks and quirks, reputation distinct from underworld respect); this key does NOT duplicate it — it registers fame as a LIVING-WORLD phenomenon: what celebrity is like when the world is alive. RISE PATHS: music (from busking, street_life_performers, to booked stages), acting, streaming, sports, and business — fame earned by doing the thing in the world. THE STREET KNOWS YOU: fans are crowd members (living_world_crowds, living_world_crowd_life) who RECOGNISE you in the street, ask for photos and autographs, and form small crowds that form bigger ones; recognition scales with fame and place. PAPARAZZI: an ambient-event class (living_world_ambient_events) — photographers outside your home, your restaurant, the club door. COVERAGE: the news layer (living_world_news, social_layer) covers the famous as it covers storms — a premiere is a bulletin, a scandal is a developing event (living_world_developing_events) with a week of follow-ups. PERKS: doors open — the best table (daily_life_dining), the club door without the queue (street_life_nightlife), invitations and introductions. PROBLEMS: privacy dies in proportion; stalkers exist as an ambient event with teeth, handled by the crowd and witness rules; and DISGUISES MATTER MORE — for the famous, daily_life_disguise_escape is a daily tool, not only an escape: a famous face changes clothes and hair to buy milk in peace. FAME FADES: stop working at it and recognition cools, the feed forgets, and the window table goes to someone newer — fame is a job you keep or lose. Sims-style fame ideas, original Armyverse implementation. Full design: docs/LIVING-WORLD.md 9.1. Cross-links: sims_franchise_fame_reputation, living_world_news, daily_life_disguise_escape.",
+   "from": "Solo",
+   "id": "living_world_superstar",
+   "name": "Superstar — fame lived in the living world",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The passenger luxury tier, above the taxi service (living_world_taxi_service): things you can RIDE, in style. HELICOPTERS: book or charter a helicopter ride — rooftop pads and helipads, city tours, fast cross-city hops AS A PASSENGER, with Part 4's traffic shrunk to ribbons below. (Flying one yourself is the existing air_travel design; this is the seat in the back.) LIMOUSINES: hire a limo WITH A DRIVER — the taxi service's higher tier: the same hail/book logic, a different car, a different price, and a driver who opens doors, waits, and keeps secrets as a professional matter. OWNABLE LATER IN A LIFE: a character who gets rich — or famous (living_world_superstar) — can move from hiring to owning: the limo with a driver on staff, the helicopter with a pilot, or a licence of their own under air_travel. Ownership runs through the existing property and business systems (buyable_property, own_and_run_businesses); this key registers the RIDING, and the arriving. PER WORLD: the tier wears the world's form (living_world_per_world) — the future world's sky-limo, the old world's grand tourer, the island world's seaplane tender. Full design: docs/LIVING-WORLD.md 9.2. Cross-links: living_world_taxi_service, air_travel, living_world_superstar.",
+   "from": "Solo",
+   "id": "living_world_ride_in_style",
+   "name": "Ride in style — chartered helicopters & hired limousines",
+   "priority": "P2",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",
