@@ -124,7 +124,7 @@ direct before/after — see `armyverse-screenshots/character-pass/`.
   remaining gap is geometry and hair, which need new model files the
   text-only pipeline cannot carry — the same decision point the realism
   pass flagged.
-- **Cost:** the map sets are generated at runtime, ~9–11 s per model
+- **Cost:** the map sets are generated at runtime, ~9–14 s per model
   (man and woman) on this machine, once per launch, then cached and
   shared. Acceptable for a proof slice; a production version would
   generate once and ship the results, or build them at first-run into
