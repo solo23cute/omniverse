@@ -51,6 +51,11 @@ func _ready() -> void:
 		if anim:
 			anim.playback_default_blend_time = 0.25
 			anim.play("Walk")
+		# Character pass: every pedestrian gets the skin system too
+		# (maps are generated once per model and shared — see Army).
+		var mi := _find_mesh(model)
+		if mi:
+			Army.humanize(mi)
 	var label_color := Color(1, 1, 1)
 	if gang_id != "":
 		label_color = Army.hex_col(GameState.gang_colors(gang_id)[0], Color(1, 1, 1))
@@ -68,6 +73,15 @@ func _find_anim(n: Node) -> AnimationPlayer:
 		return n
 	for c in n.get_children():
 		var f := _find_anim(c)
+		if f:
+			return f
+	return null
+
+func _find_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 1:
+		return n
+	for c in n.get_children():
+		var f := _find_mesh(c)
 		if f:
 			return f
 	return null
