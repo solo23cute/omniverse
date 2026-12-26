@@ -40,9 +40,14 @@ func _ready() -> void:
 	collision_mask = 1 | 4
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.9, 1.1, 4.4) if kind != "truck" else Vector3(2.1, 1.8, 5.6)
+	shape.size = Vector3(1.9, 1.3, 4.4) if kind != "truck" else Vector3(2.1, 1.8, 5.6)
 	cs.shape = shape
-	cs.position.y = 0.75
+	# the box bottom sits exactly on the wheel-contact plane (the car
+	# origin, where the tyre bottoms are). The old shape's bottom floated
+	# at +0.20, so every car — parked, traffic, driven — came to rest
+	# sunk 20 cm into the ground under it (Solo's "cars seeping into the
+	# grass" report). The box top stays where it was (1.30 / 1.80).
+	cs.position.y = 0.65 if kind != "truck" else 0.9
 	add_child(cs)
 	_build_visuals()
 	add_to_group("interactable")
