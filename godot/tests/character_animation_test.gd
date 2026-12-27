@@ -18,6 +18,17 @@ func _run() -> void:
 	if visuals.get_node_or_null("RigRoot/HeadPivot") == null:
 		_fail("Procedural character rig did not create its head.")
 		return
+	var head: Node = visuals.get_node("RigRoot/HeadPivot")
+	for feature_name in ["EyeWhite_-1.0", "Iris_-1.0", "Eyebrow_-1.0", "Nose", "Mouth", "Ear_1.0"]:
+		if head.find_child(feature_name, true, false) == null:
+			_fail("Character face is missing expected feature: " + feature_name)
+			return
+	var left_eye := head.find_child("EyeWhite_-1.0", true, false) as MeshInstance3D
+	var eye_open_scale: float = left_eye.scale.y
+	visuals.call("_animate_blink", 0.08)
+	if left_eye.scale.y >= eye_open_scale:
+		_fail("Character eye blink did not close the eye geometry.")
+		return
 	visuals.call("set_motion_state", 0.0, 0.0, true)
 	if visuals.get("animation_state") != &"idle":
 		_fail("Idle state was not selected.")
