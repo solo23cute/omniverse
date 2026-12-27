@@ -33,15 +33,23 @@ jobs:
 
       - name: Import project resources
         shell: pwsh
-        run: godot --headless --editor --path godot --quit
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot/Godot_v4.4.1-stable_win64_console.exe"
+          if (-not (Test-Path $godot)) { throw "Godot console executable not found: $godot" }
+          & $godot --headless --editor --path godot --quit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Export Windows playtest executable
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path builds/windows | Out-Null
-          godot --headless --path godot --export-debug "Windows Desktop" "$env:GITHUB_WORKSPACE/builds/windows/Armyverse-No-Limits.exe"
-          if (-not (Test-Path "builds/windows/Armyverse-No-Limits.exe")) {
-            Write-Error "Expected export missing: builds/windows/Armyverse-No-Limits.exe"
+          $godot = Join-Path $env:USERPROFILE "godot/Godot_v4.4.1-stable_win64_console.exe"
+          $output = Join-Path $env:GITHUB_WORKSPACE "builds/windows/Armyverse-No-Limits.exe"
+          New-Item -ItemType Directory -Force -Path (Split-Path $output) | Out-Null
+          if (-not (Test-Path $godot)) { throw "Godot console executable not found: $godot" }
+          & $godot --headless --path godot --export-debug "Windows Desktop" $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path $output)) {
+            Write-Error "Expected export missing: $output"
             Get-ChildItem -Path . -Filter *.exe -Recurse | Select-Object -ExpandProperty FullName
             exit 1
           }
