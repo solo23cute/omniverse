@@ -15,6 +15,7 @@ func _ready() -> void:
 	_build_ground_and_roads()
 	_build_city_blocks()
 	_build_street_furniture()
+	_build_neighborhood_park()
 
 func _material(color: Color, roughness: float = 0.82, metallic: float = 0.0) -> StandardMaterial3D:
 	var key: String = "%s|%.2f|%.2f" % [color.to_html(true), roughness, metallic]
@@ -119,10 +120,10 @@ func _add_building(center: Vector3, index: int) -> void:
 		var window_y: float = 2.2 + float(floor_index) * 3.15
 		for column in range(3):
 			var window_x: float = center.x + (float(column) - 1.0) * (width * 0.29)
-			_box("Window", Vector3(window_x, window_y, center.z + depth * 0.5 + 0.035), Vector3(2.0, 1.45, 0.08), window_color)
-			_box("Window", Vector3(window_x, window_y, center.z - depth * 0.5 - 0.035), Vector3(2.0, 1.45, 0.08), window_color)
+			_add_glass_window(Vector3(window_x, window_y, center.z + depth * 0.5 + 0.035), Vector3(2.0, 1.45, 0.08))
+			_add_glass_window(Vector3(window_x, window_y, center.z - depth * 0.5 - 0.035), Vector3(2.0, 1.45, 0.08))
 		for side in [-1.0, 1.0]:
-			_box("SideWindow", Vector3(center.x + side * (width * 0.5 + 0.035), window_y, center.z), Vector3(0.08, 1.45, 2.0), window_color)
+			_add_glass_window(Vector3(center.x + side * (width * 0.5 + 0.035), window_y, center.z), Vector3(0.08, 1.45, 2.0))
 
 	# Visible entrance markers are placeholders until the venue/interior system is ported.
 	_box("EntryDoor", Vector3(center.x, 1.05, center.z + depth * 0.5 + 0.06), Vector3(1.7, 2.1, 0.12), Color("394b59"))
@@ -158,6 +159,63 @@ func _add_tree(position: Vector3) -> void:
 	crown.position = position + Vector3(0, 4.0, 0)
 	crown.material_override = _material(Color("477451"))
 	add_child(crown)
+
+func _add_glass_window(position: Vector3, size: Vector3) -> void:
+	var pane := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	pane.mesh = mesh
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.35, 0.72, 0.83, 0.38)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.12
+	glass.metallic = 0.12
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	pane.material_override = glass
+	pane.position = position
+	pane.name = "TransparentGlassWindow"
+	add_child(pane)
+
+func _build_neighborhood_park() -> void:
+	# A small green pocket at the quiet edge of the starter district.
+	_box("NeighborhoodParkGround", Vector3(-114.0, 0.025, -114.0), Vector3(28.0, 0.12, 28.0), Color("78956b"))
+	_box("PondShore", Vector3(-116.0, 0.105, -115.0), Vector3(13.0, 0.12, 8.5), Color("a5a17c"))
+	var water := MeshInstance3D.new()
+	var water_mesh := BoxMesh.new()
+	water_mesh.size = Vector3(11.8, 0.08, 7.3)
+	water.mesh = water_mesh
+	water.position = Vector3(-116.0, 0.19, -115.0)
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color(0.12, 0.48, 0.62, 0.82)
+	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_material.roughness = 0.16
+	water_material.metallic = 0.18
+	water.material_override = water_material
+	water.name = "NeighborhoodPondWater"
+	add_child(water)
+
+	for tree_position in [
+		Vector3(-124.0, 0.0, -124.0),
+		Vector3(-105.0, 0.0, -124.0),
+		Vector3(-126.0, 0.0, -105.0),
+		Vector3(-105.0, 0.0, -105.0),
+		Vector3(-119.0, 0.0, -99.0)
+	]:
+		_add_tree(tree_position)
+
+	for shrub_position in [
+		Vector3(-126.0, 0.0, -115.0),
+		Vector3(-106.0, 0.0, -117.0),
+		Vector3(-112.0, 0.0, -126.0)
+	]:
+		var shrub := MeshInstance3D.new()
+		var shrub_mesh := SphereMesh.new()
+		shrub_mesh.radius = 0.85
+		shrub_mesh.height = 1.3
+		shrub.mesh = shrub_mesh
+		shrub.position = shrub_position + Vector3(0.0, 0.7, 0.0)
+		shrub.material_override = _material(Color("527d4b"))
+		add_child(shrub)
 
 func _add_lamp(position: Vector3) -> void:
 	_box("LampPost", position + Vector3(0, 3.1, 0), Vector3(0.18, 6.2, 0.18), Color("333b42"))
