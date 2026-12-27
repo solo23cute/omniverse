@@ -1,15 +1,25 @@
-# OMNIVERSE
+# ARMYVERSE: NO LIMITS
 
-OMNIVERSE / Armyverse: No Limits is an original open-world sandbox game with a classic top-down mode AND a real 3D third-person mode (`3d.html`, Three.js/WebGL, vendored for offline play) for Android phones and tablets. It runs in the browser (HTML canvas, plain JavaScript, no build step).
+Armyverse is being consolidated into a **single-player native 3D game built with Godot 4.4**. The Godot project in `godot/` is the canonical gameplay implementation and the intended primary release target for PC and Android. Players should launch directly into the 3D world; the old top-down JavaScript game and separate Three.js `3d.html` build are legacy prototypes retained for reference during migration, not alternate primary game modes.
 
-All content is original: the city of San Aurelio, its districts, businesses, story, endings and art are not copied from any other game.
+The native project already contains a substantial 3D open-world foundation: 49 data-driven districts, third-person movement, driving, traffic, NPCs, animals, enterable buildings, portals, weather, missions, progression, HUD and save support. It is **not yet a finished AAA-scale game**; see [the native 3D migration plan](docs/NATIVE_3D_PRIMARY_PLAN.md) for the remaining work and release gates.
 
-## Play
+All Armyverse content is original. The project does not use GTA maps, characters, branding or proprietary assets. Armyverse remains single-player only.
 
-The game needs a static web server, because the offline service worker does not run from `file://`.
+## Primary game: Godot 4.4
 
-- Quick local test: `bun .freebuff/dev-server.js . 8765`, then open `http://127.0.0.1:8765/` on the computer or on a phone in the same network.
-- Hosting: upload the files to any static host (GitHub Pages, Netlify, a web server). All paths are relative.
+Open the `godot/` folder in Godot 4.4.1 and run `scenes/main.tscn`, or launch the project directly:
+
+```sh
+Godot_v4.4.1 --path godot
+Godot_v4.4.1 --headless --path godot -- --smoke
+```
+
+See [docs/GODOT-MIGRATION.md](docs/GODOT-MIGRATION.md), [BUILDING.md](BUILDING.md), and [the native 3D migration plan](docs/NATIVE_3D_PRIMARY_PLAN.md) for engine status, build requirements and remaining work.
+
+## Legacy browser prototype
+
+The root `index.html` and `3d.html` browser experiences are retained temporarily as reference implementations and sources for feature/data migration. They are not the intended primary launch experience. Do not add new player-facing systems there unless required for migration or compatibility.
 
 ## Files
 
