@@ -62,7 +62,7 @@ These are candidates to evaluate and prototype after the core movement and city 
 - **Exploration rewards:** landmarks, hidden interiors, collectibles, shortcuts and discoveries.
 - **Player expression:** clothing, hairstyles, accessories, vehicles, home décor and personal spaces.
 - **Replayability:** mission ratings, optional objectives, challenge boards, time trials and New Game+ if the story structure supports it.
-- **Co-op or online play:** consider only after a stable, fun single-player foundation; networking, moderation, security and server costs make this a separate major project.
+- **Single-player focus:** keep the world, missions, activities, progression and replayability designed for solo play; online or multiplayer modes are outside the project scope.
 
 ## Staged implementation roadmap
 
