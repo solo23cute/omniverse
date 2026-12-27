@@ -1,0 +1,30 @@
+name: Armyverse Puffle roster validation
+
+on:
+  push:
+    branches: [feat/armyverse-puffle-pet-roster]
+    paths:
+      - "js/**"
+      - "tests/**"
+      - ".github/workflows/puffle-roster-validation.yml"
+  pull_request:
+    paths:
+      - "js/**"
+      - "tests/**"
+      - ".github/workflows/puffle-roster-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  roster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check the Puffle catalogue
+        run: node --check js/puffle-pets.js
+      - name: Run gameplay and roster regression checks
+        run: node tests/weapons-creator-pets-world.test.js
