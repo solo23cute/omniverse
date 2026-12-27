@@ -79,7 +79,7 @@ core — honest scope: a playable 3D core, not AAA graphics.
 - Controls: WASD, drag camera, Shift run, Space jump, E interact, F punch,
   V ability, X transform, H hover, M mission, B buy, G garage, U rob/takeover,
   Y hero, 1–9 quick era. Touch joystick + buttons on phones.
-- Test: `node tests/armyverse3d.test.js`. Three.js r128 vendored in
+- Test: `node tests/armyverse3d.test.js`; Godot travel graph: `node tests/armyverse-portals.test.js`. Three.js r128 vendored in
   `js/vendor/` (MIT) so 3D works offline.
 
 
