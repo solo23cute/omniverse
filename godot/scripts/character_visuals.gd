@@ -89,22 +89,23 @@ func _build_face_detail() -> void:
 	var mouth := _material(Color(0.22, 0.075, 0.075, 1.0))
 	var lip := _material(Color(0.48, 0.22, 0.20, 1.0))
 	for side in [-1.0, 1.0]:
+		var side_label: String = "Left" if side < 0.0 else "Right"
 		var eye_x: float = side * 0.075
-		var white := _part(_head, "EyeWhite_%s" % str(side), _sphere(0.034), eye_white, Vector3(eye_x, 0.015, 0.196))
+		var white := _part(_head, "EyeWhite_%s" % side_label, _sphere(0.034), eye_white, Vector3(eye_x, 0.015, 0.196))
 		white.scale = Vector3(1.0, 0.92, 0.55)
 		_blink_parts.append(white)
 		_blink_base_scales.append(white.scale)
-		var iris_part := _part(_head, "Iris_%s" % str(side), _sphere(0.019), iris, Vector3(eye_x, 0.014, 0.222))
+		var iris_part := _part(_head, "Iris_%s" % side_label, _sphere(0.019), iris, Vector3(eye_x, 0.014, 0.222))
 		iris_part.scale = Vector3(1.0, 1.0, 0.48)
 		_blink_parts.append(iris_part)
 		_blink_base_scales.append(iris_part.scale)
-		var pupil_part := _part(_head, "Pupil_%s" % str(side), _sphere(0.009), pupil, Vector3(eye_x, 0.014, 0.232))
+		var pupil_part := _part(_head, "Pupil_%s" % side_label, _sphere(0.009), pupil, Vector3(eye_x, 0.014, 0.232))
 		pupil_part.scale = Vector3(1.0, 1.0, 0.5)
 		_blink_parts.append(pupil_part)
 		_blink_base_scales.append(pupil_part.scale)
-		var brow_part := _part(_head, "Eyebrow_%s" % str(side), _box(Vector3(0.078, 0.018, 0.025)), brow, Vector3(eye_x, 0.073, 0.188))
+		var brow_part := _part(_head, "Eyebrow_%s" % side_label, _box(Vector3(0.078, 0.018, 0.025)), brow, Vector3(eye_x, 0.073, 0.188))
 		brow_part.rotation.z = -side * 0.08
-		var ear := _part(_head, "Ear_%s" % str(side), _sphere(0.055), _skin, Vector3(side * 0.205, -0.005, 0.0))
+		var ear := _part(_head, "Ear_%s" % side_label, _sphere(0.055), _skin, Vector3(side * 0.205, -0.005, 0.0))
 		ear.scale = Vector3(0.42, 0.72, 0.48)
 	var nose := _part(_head, "Nose", _sphere(0.034), _skin, Vector3(0.0, -0.035, 0.211))
 	nose.scale = Vector3(0.58, 0.82, 0.62)
@@ -113,7 +114,7 @@ func _build_face_detail() -> void:
 	var lower_lip := _part(_head, "LowerLip", _sphere(0.018), lip, Vector3(0.0, -0.13, 0.195))
 	lower_lip.scale = Vector3(1.05, 0.22, 0.35)
 	for side in [-1.0, 1.0]:
-		var side_hair := _part(_head, "HairSide_%s" % str(side), _sphere(0.12), _dark, Vector3(side * 0.17, 0.005, -0.005))
+		var side_hair := _part(_head, "HairSide_%s" % side_label, _sphere(0.12), _dark, Vector3(side * 0.17, 0.005, -0.005))
 		side_hair.scale = Vector3(0.42, 0.82, 0.62)
 
 ## Subtle periodic blink gives the placeholder face a little life.
