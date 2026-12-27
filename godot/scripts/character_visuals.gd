@@ -10,6 +10,9 @@ var animation_state: StringName = &"idle"
 var emote_state: StringName = &""
 var _phase := 0.0
 var _emote_time := 0.0
+var _face_time := 0.0
+var _blink_parts: Array[MeshInstance3D] = []
+var _blink_base_scales: Array[Vector3] = []
 var _body: Node3D
 var _head: Node3D
 var _left_arm: Node3D
@@ -35,6 +38,7 @@ func _process(delta: float) -> void:
 		if _emote_time > 2.2:
 			emote_state = &""
 			_emote_time = 0.0
+	_animate_blink(delta)
 	_animate_pose()
 
 func set_motion_state(horizontal_speed: float, vertical_speed: float, grounded: bool) -> void:
@@ -88,10 +92,16 @@ func _build_face_detail() -> void:
 		var eye_x: float = side * 0.075
 		var white := _part(_head, "EyeWhite_%s" % str(side), _sphere(0.034), eye_white, Vector3(eye_x, 0.015, 0.196))
 		white.scale = Vector3(1.0, 0.92, 0.55)
+		_blink_parts.append(white)
+		_blink_base_scales.append(white.scale)
 		var iris_part := _part(_head, "Iris_%s" % str(side), _sphere(0.019), iris, Vector3(eye_x, 0.014, 0.222))
 		iris_part.scale = Vector3(1.0, 1.0, 0.48)
+		_blink_parts.append(iris_part)
+		_blink_base_scales.append(iris_part.scale)
 		var pupil_part := _part(_head, "Pupil_%s" % str(side), _sphere(0.009), pupil, Vector3(eye_x, 0.014, 0.232))
 		pupil_part.scale = Vector3(1.0, 1.0, 0.5)
+		_blink_parts.append(pupil_part)
+		_blink_base_scales.append(pupil_part.scale)
 		var brow_part := _part(_head, "Eyebrow_%s" % str(side), _box(Vector3(0.078, 0.018, 0.025)), brow, Vector3(eye_x, 0.073, 0.188))
 		brow_part.rotation.z = -side * 0.08
 		var ear := _part(_head, "Ear_%s" % str(side), _sphere(0.055), _skin, Vector3(side * 0.205, -0.005, 0.0))
@@ -105,6 +115,19 @@ func _build_face_detail() -> void:
 	for side in [-1.0, 1.0]:
 		var side_hair := _part(_head, "HairSide_%s" % str(side), _sphere(0.12), _dark, Vector3(side * 0.17, 0.005, -0.005))
 		side_hair.scale = Vector3(0.42, 0.82, 0.62)
+
+## Subtle periodic blink gives the placeholder face a little life.
+## Eye geometry and baseline scales remain reusable for a future authored face rig.
+func _animate_blink(delta: float) -> void:
+	_face_time += delta
+	var blink_phase: float = fposmod(_face_time, 4.0)
+	var blink_amount: float = 0.0
+	if blink_phase < 0.16:
+		blink_amount = sin(PI * blink_phase / 0.16)
+	for index in range(_blink_parts.size()):
+		var eye_part: MeshInstance3D = _blink_parts[index]
+		var base_scale: Vector3 = _blink_base_scales[index]
+		eye_part.scale.y = base_scale.y * lerpf(1.0, 0.12, blink_amount)
 
 func _limb_pivot(label: String, pivot_position: Vector3, radius: float, length: float, material: Material) -> Node3D:
 	var pivot := Node3D.new()
