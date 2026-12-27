@@ -4,7 +4,7 @@ var fs = require('fs'), path = require('path'), vm = require('vm'), assert = req
 var sandbox = { console: console, Math: Math, JSON: JSON };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-['js/data.js','js/gangs.js','js/districts.js','js/manifest.js','js/engine.js'].forEach(function(f){
+['js/data.js','js/puffle-pets.js','js/gangs.js','js/districts.js','js/manifest.js','js/engine.js'].forEach(function(f){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'), sandbox, {filename:f});
 });
 sandbox.save = { money: 100000, outfit:{shirt:'#111111',pants:'#222222',skin:'#c98f6a'},
@@ -39,8 +39,15 @@ assert.strictEqual(sandbox.normalizeCharacter({gender:'man',species:'alien',skin
 
 /* pets: adopt/feed/play, alien pets */
 assert.ok(sandbox.PET_TYPES.length >= 12);
+assert.strictEqual(sandbox.PUFFLE_PET_CATALOG.length, 751, 'all imported Puffle and companion records');
+assert.strictEqual(new Set(sandbox.PUFFLE_PET_CATALOG.map(function(p){return p.source_id;})).size, 751, 'stable source IDs stay unique');
+assert.strictEqual(sandbox.PET_TYPES.filter(function(p){return p.puffle;}).length, 751, 'every imported record is adoptable');
+assert.ok(sandbox.PET_TYPES.some(function(p){return p.id==='puffle_comp_dripple_classic' && p.puffle;}), 'companion Puffle is adoptable');
 assert.ok(sandbox.PET_TYPES.some(function(p){return p.id==='alien_dragon';}));
 assert.ok(sandbox.adoptPet('dog'));
+var puffleType = sandbox.PET_TYPES.filter(function(p){return p.puffle;})[0];
+var puffle = sandbox.adoptPet(puffleType.id, 'My Puffle');
+assert.ok(puffle && puffle.sourceId === puffleType.sourceId && puffle.color === puffleType.bodyColor, 'Puffle adoption keeps source identity and palette');
 var pet = sandbox.activePet(); assert.ok(pet && sandbox.S.pet, 'pet follows');
 var h0 = pet.hunger; pet.hunger = 40; sandbox.feedPet(); assert.ok(pet.hunger > 40);
 var hp0 = pet.happy; sandbox.playPet(); assert.ok(pet.happy >= hp0);

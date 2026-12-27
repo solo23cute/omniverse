@@ -330,8 +330,21 @@ function drawPet(ctx, pet, t) {
   var r = def ? def.size : 12, bob = def && def.fly ? Math.sin(t * 4 + pet.x * 0.01) * 4 : (def && def.hop ? Math.abs(Math.sin(t * 7)) * 5 : 0);
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(pet.x + 2, pet.y + r * 0.8, r, r * 0.45, 0, 0, TAU); ctx.fill();
   ctx.save(); ctx.translate(pet.x, pet.y - bob); ctx.rotate(pet.angle || 0);
-  ctx.fillStyle = pet.pet.color; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.85, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = pet.pet.accent; ctx.beginPath(); ctx.arc(r * 0.95, 0, r * 0.62, 0, TAU); ctx.fill();
+  ctx.fillStyle = pet.pet.color;
+  if (def && def.puffle) {
+    /* Puffles use their own soft round silhouette and source palette. */
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, TAU); ctx.fill();
+    for (var tuft = 0; tuft < 8; tuft++) {
+      var ta = tuft * TAU / 8;
+      ctx.beginPath(); ctx.arc(Math.cos(ta) * r * 0.78, Math.sin(ta) * r * 0.78, r * 0.30, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = def.lightColor || pet.pet.accent; ctx.globalAlpha = 0.72;
+    ctx.beginPath(); ctx.ellipse(-r * 0.28, -r * 0.35, r * 0.34, r * 0.18, -0.55, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = def.accentColor || pet.pet.accent; ctx.beginPath(); ctx.arc(r * 0.12, r * 0.48, r * 0.18, 0, TAU); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.85, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = pet.pet.accent; ctx.beginPath(); ctx.arc(r * 0.95, 0, r * 0.62, 0, TAU); ctx.fill();
+  }
   ctx.fillStyle = '#14181f'; ctx.beginPath(); ctx.arc(r * 1.15, -r * 0.22, 2, 0, TAU); ctx.arc(r * 1.15, r * 0.22, 2, 0, TAU); ctx.fill();
   ctx.strokeStyle = pet.pet.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-r * 1.05, 0); ctx.quadraticCurveTo(-r * 1.7, -r * 0.7, -r * 1.5, -r * 1.2); ctx.stroke();
   if (def && def.fly) { ctx.fillStyle = 'rgba(255,255,255,0.55)';

@@ -136,8 +136,9 @@ function adoptPet(typeId, name) {
   if (save.money < t.price) { toast('Not enough money to adopt a ' + t.name + '.', 'bad'); return null; }
   save.money -= t.price;
   var pet = { uid: 'pet' + Date.now() + Math.floor(Math.random() * 9999), type: t.id,
-    name: name || t.name, color: PET_COLORS[ps.owned.length % PET_COLORS.length],
-    accent: '#ffd23f', accessory: 'collar', hunger: 80, happy: 80, level: 1, xp: 0, home: false };
+    name: name || t.name, color: t.puffle ? (t.bodyColor || '#8FC9F2') : PET_COLORS[ps.owned.length % PET_COLORS.length],
+    accent: t.puffle ? (t.accentColor || '#FFD36E') : '#ffd23f', sourceId: t.sourceId || '',
+    family: t.family || '', familyName: t.familyName || '', finish: t.finish || '', accessory: 'collar', hunger: 80, happy: 80, level: 1, xp: 0, home: false };
   ps.owned.push(pet); ps.active = pet.uid;
   spawnPetEntity();
   toast('Adopted ' + pet.name + ' the ' + t.name + '! Feed and play in the Pets tab.', 'good');
