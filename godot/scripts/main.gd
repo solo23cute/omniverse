@@ -150,6 +150,83 @@ func _build_water() -> void:
 	Army.collide(body, Vector3(5200, 1.1, 5200), Vector3(0, -1.0, 0)) # surface at y=-0.45
 
 # --------------------------------------------------------------------- world
+
+# --------------------------------------------------------------- world travel
+## Mainland districts form one continuous driveable map. Time-era and alien
+## clusters are separate destinations, connected through visible portals.
+func _build_world_portals(world: Node3D) -> void:
+	var centro: Dictionary = GameState.district_by_id.get("centro", {})
+	var time_by_id: Dictionary = {}
+	var time_worlds: Array = []
+	var planet_worlds: Array = []
+	for d in GameState.districts:
+		match str(d.get("area", "")):
+			"time": time_by_id[str(d.get("id", ""))] = d
+			"planet": planet_worlds.append(d)
+	# Keep the portal chain in a deliberate historical order rather than raw
+	# JSON order, which starts with 1925 before prehistoric destinations.
+	var era_order := [
+		"continuum_age", "dinosaur_age", "stone_age", "bronze_age", "sun_kingdom",
+		"myth_age", "iron_age", "gods_war", "goddess_war", "marble_coast",
+		"eagle_empire", "medieval", "renaissance", "wild_west", "victorian",
+		"san_aurelio_1925", "san_aurelio_1955", "san_aurelio_1985",
+		"san_aurelio_2050", "san_aurelio_2099", "san_aurelio_2200", "san_aurelio_2500"
+	]
+	for era_id in era_order:
+		if time_by_id.has(era_id):
+			time_worlds.append(time_by_id[era_id])
+	for d in GameState.districts:
+		var did := str(d.get("id", ""))
+		if str(d.get("area", "")) == "time" and not era_order.has(did):
+			time_worlds.append(d)
+	if not centro.is_empty():
+		if not planet_worlds.is_empty():
+			_add_world_portal(world, centro, planet_worlds[0], "ALIEN WORLD — %s" % str(planet_worlds[0]["name"]), Vector3(-8, 0, -16))
+		if not time_worlds.is_empty():
+			_add_world_portal(world, centro, time_worlds[0], "TIME TRAVEL — %s" % str(time_worlds[0]["name"]), Vector3(8, 0, -16))
+	for i in time_worlds.size():
+		var target: Dictionary = time_worlds[i + 1] if i + 1 < time_worlds.size() else centro
+		var source: Dictionary = time_worlds[i]
+		_add_world_portal(world, source, target, "NEXT ERA — %s" % str(target.get("name", "San Aurelio")), Vector3(0, 0, -16))
+	for i in planet_worlds.size():
+		var target: Dictionary = planet_worlds[i + 1] if i + 1 < planet_worlds.size() else centro
+		var source: Dictionary = planet_worlds[i]
+		_add_world_portal(world, source, target, "NEXT WORLD — %s" % str(target.get("name", "San Aurelio")), Vector3(0, 0, -16))
+
+func _add_world_portal(parent: Node3D, source: Dictionary, target: Dictionary, label: String, offset: Vector3) -> void:
+	var source_center := Vector3(float(source.get("x", 0)), 0, float(source.get("z", 0)))
+	var target_center := Vector3(float(target.get("x", 0)), 0, float(target.get("z", 0)))
+	var portal_pos := source_center + offset
+	ctx.portals.append({
+		"pos": portal_pos,
+		"target_pos": target_center,
+		"label": label,
+		"district_id": str(source.get("id", ""))
+	})
+	var root := Node3D.new()
+	root.name = "Portal_%s_to_%s" % [str(source.get("id", "world")), str(target.get("id", "world"))]
+	root.position = portal_pos
+	parent.add_child(root)
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 2.25
+	torus.outer_radius = 2.6
+	ring.mesh = torus
+	ring.rotation.x = PI * 0.5
+	ring.position.y = 2.8
+	ring.material_override = Army.emissive(Color(1.0, 0.20, 0.72), 2.0)
+	root.add_child(ring)
+	var label_3d := Label3D.new()
+	label_3d.text = label
+	label_3d.font_size = 72
+	label_3d.pixel_size = 0.008
+	label_3d.modulate = Color(1.0, 0.72, 0.94)
+	label_3d.outline_size = 10
+	label_3d.outline_modulate = Color(0.04, 0.02, 0.08, 0.95)
+	label_3d.position = Vector3(0, 6.0, 0)
+	label_3d.double_sided = true
+	root.add_child(label_3d)
+
 func _build_world() -> void:
 	ctx = DistrictBuilder.Ctx.new()
 	var world := Node3D.new()
@@ -158,6 +235,7 @@ func _build_world() -> void:
 	for d in GameState.districts:
 		DistrictBuilder.build(world, d, ctx, GameState.building_types)
 	_build_multimeshes(world)
+	_build_world_portals(world)
 	for p in ctx.parked:
 		parked_by_district.get_or_add(str(p["district_id"]), []).append(p)
 	for l in ctx.traffic_loops:
