@@ -37,7 +37,9 @@ The player must never be forced into an encounter. Declining, ignoring or walkin
 
 ## Private-time transition and aftermath
 
-- Use a short camera cut/fade-to-black transition; do not render sexual activity, nudity, sexualized poses or explicit dialogue.
+- Use a brief, stylized privacy sequence: camera cuts to a neutral exterior/interior establishing shot, then applies a strong full-frame blur or frosted-glass effect with softened lighting and indistinct silhouettes only. Keep the scene non-explicit; do not render sexual activity, nudity, sexualized poses, body details or explicit dialogue.
+- The blur is a visual censorship treatment, not a way to reveal explicit imagery underneath. No clear or partially visible sexual content may appear before, during or after the effect.
+- Offer a content setting to choose **Blurred privacy scene** or **Fade to black**; default to fade-to-black until adult content is explicitly enabled.
 - Return control to the player at the same safe parked location or an authored nearby exit point.
 - Show only a neutral outcome line such as "You spent some time together." Avoid explicit descriptions.
 - If a fictional payment is part of the interaction, display the exact amount and require confirmation before the encounter begins.
