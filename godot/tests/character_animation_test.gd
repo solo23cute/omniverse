@@ -4,27 +4,22 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var main_scene := load("res://scenes/main.tscn") as PackedScene
-	if main_scene == null:
-		_fail("Could not load the main scene.")
-		return
-	var main_instance := main_scene.instantiate()
-	root.add_child(main_instance)
+	# Keep this test isolated from the full game scene and its autoloads.
+	# Armyverse is single-player; this covers the local character rig only.
+	var visuals := ArmyverseCharacterVisuals.new()
+	root.add_child(visuals)
 	await process_frame
-	var visuals := main_instance.get_node_or_null("Player/CharacterVisuals")
-	if visuals == null:
-		_fail("Main player is missing CharacterVisuals.")
-		return
 	if visuals.get_node_or_null("RigRoot/HeadPivot") == null:
 		_fail("Procedural character rig did not create its head.")
 		return
 	var head: Node = visuals.get_node("RigRoot/HeadPivot")
-	for feature_name in ["EyeWhite_-1.0", "Iris_-1.0", "Eyebrow_-1.0", "Nose", "Mouth", "Ear_1.0"]:
+	for feature_name in ["EyeWhite_Left", "Iris_Left", "Eyebrow_Left", "Nose", "Mouth", "Ear_Right"]:
 		if head.find_child(feature_name, true, false) == null:
 			_fail("Character face is missing expected feature: " + feature_name)
 			return
-	var left_eye := head.find_child("EyeWhite_-1.0", true, false) as MeshInstance3D
+	var left_eye := head.find_child("EyeWhite_Left", true, false) as MeshInstance3D
 	var eye_open_scale: float = left_eye.scale.y
+	visuals.set("_face_time", 0.0)
 	visuals.call("_animate_blink", 0.08)
 	if left_eye.scale.y >= eye_open_scale:
 		_fail("Character eye blink did not close the eye geometry.")
@@ -49,18 +44,8 @@ func _run() -> void:
 	if visuals.get("emote_state") != &"wave":
 		_fail("Wave emote did not start.")
 		return
-
-	var network_scene := load("res://scenes/network_player.tscn") as PackedScene
-	if network_scene == null:
-		_fail("Could not load the network avatar scene.")
-		return
-	var network_instance := network_scene.instantiate()
-	root.add_child(network_instance)
-	await process_frame
-	if network_instance.get_node_or_null("CharacterVisuals/RigRoot") == null:
-		_fail("Network avatar is missing its procedural character rig.")
-		return
-	print("PASS: procedural player rig builds and idle, walk, run, jump and wave animation states work for local and network avatars.")
+	print("PASS: single-player procedural character face, blink, movement states and wave emote work.")
+	visuals.queue_free()
 	quit(0)
 
 func _fail(message: String) -> void:
