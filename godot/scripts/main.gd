@@ -156,12 +156,29 @@ func _build_water() -> void:
 ## clusters are separate destinations, connected through visible portals.
 func _build_world_portals(world: Node3D) -> void:
 	var centro: Dictionary = GameState.district_by_id.get("centro", {})
+	var time_by_id: Dictionary = {}
 	var time_worlds: Array = []
 	var planet_worlds: Array = []
 	for d in GameState.districts:
 		match str(d.get("area", "")):
-			"time": time_worlds.append(d)
+			"time": time_by_id[str(d.get("id", ""))] = d
 			"planet": planet_worlds.append(d)
+	# Keep the portal chain in a deliberate historical order rather than raw
+	# JSON order, which starts with 1925 before prehistoric destinations.
+	var era_order := [
+		"continuum_age", "dinosaur_age", "stone_age", "bronze_age", "sun_kingdom",
+		"myth_age", "iron_age", "gods_war", "goddess_war", "marble_coast",
+		"eagle_empire", "medieval", "renaissance", "wild_west", "victorian",
+		"san_aurelio_1925", "san_aurelio_1955", "san_aurelio_1985",
+		"san_aurelio_2050", "san_aurelio_2099", "san_aurelio_2200", "san_aurelio_2500"
+	]
+	for era_id in era_order:
+		if time_by_id.has(era_id):
+			time_worlds.append(time_by_id[era_id])
+	for d in GameState.districts:
+		var did := str(d.get("id", ""))
+		if str(d.get("area", "")) == "time" and not era_order.has(did):
+			time_worlds.append(d)
 	if not centro.is_empty():
 		if not planet_worlds.is_empty():
 			_add_world_portal(world, centro, planet_worlds[0], "ALIEN WORLD — %s" % str(planet_worlds[0]["name"]), Vector3(-8, 0, -16))
