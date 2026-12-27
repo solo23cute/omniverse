@@ -1,0 +1,54 @@
+name: Godot 3D smoke test
+
+on:
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-smoke-test.yml"
+  push:
+    branches:
+      - main
+      - feat/armyverse-pc-playtest-pipeline
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-smoke-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  godot-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.4.1
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.4.1
+          use-dotnet: false
+
+      - name: Import project and validate resources
+        run: godot --headless --editor --path godot --quit
+
+      - name: Launch the 3D main scene
+        run: godot --headless --path godot --quit-after 120
+
+      - name: Exercise vehicle gameplay interactions
+        run: timeout 120s godot --headless --path godot --script res://tests/vehicle_integration_test.gd
+
+      - name: Exercise building interior interactions
+        run: timeout 120s godot --headless --path godot --script res://tests/building_interior_test.gd
+
+      - name: Validate controller input mappings
+        run: timeout 120s godot --headless --path godot --script res://tests/controller_support_test.gd
+
+      - name: Validate procedural character animations
+        run: timeout 120s godot --headless --path godot --script res://tests/character_animation_test.gd
+
+      - name: Validate single-player boot path
+        run: timeout 120s godot --headless --path godot --script res://tests/single_player_boot_test.gd
+
+      - name: Validate save and load persistence
+        run: timeout 120s godot --headless --path godot --script res://tests/save_load_test.gd

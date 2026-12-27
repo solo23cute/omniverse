@@ -172,3 +172,51 @@ repo's own files in encoded form. Regenerate them any time with
 - The engine move does not magically fix design gaps: each system above was
   rebuilt and verified in the engine, and the 🟡/❌ rows are the real
   remaining work, in the MVP order from docs/FEATURES-BY-GAME.md.
+
+## Detail pass (2026-12-25, branch feat/armyverse-godot-detail-pass)
+
+Solo reviewed the full-port screenshots and ordered: remove the flooded
+look, make water look like water, de-blockify the environment, and make
+the Liberty Coast elevated train rideable. Follow-ups the same day added:
+stations as real places, a first subway line, the world-flavour principle,
+a real-world events system (hurricane + tornado), and the recorded
+planned scope for life paths / travel / hospital / businesses / heists
+(see FEATURES-BY-GAME.md).
+
+What this pass built:
+
+- **Flood fix.** Every district now owns unique ground/road materials
+  (DistrictBuilder registers them in `ctx.surfaces`); `main._update_wetness`
+  wets a district only while its own mood is storm, while an event is
+  overhead, or where flood water actually stands. Sunny Westside is dry.
+- **Water.** A world-space animated water shader (`shaders/water.gdshader`)
+  drives the ocean, Mangrove channels, harbour water and the Centro plaza
+  fountain; murky animated sheets appear only as event flood water.
+- **De-blockify.** Trees gained offset canopy blobs and pine cone tiers;
+  buildings gained rooflines (gable/parapet/setback crowns), awnings,
+  shutters, balconies, viga beams; world-flavour props per district
+  (market row, neon blades, boardwalk + umbrellas, harbour sheds, plaza).
+- **Transit (`scripts/transit.gd`).** The El rebuilt as a real elevated
+  structure with two stations-as-places and a rideable 3-car train
+  (Liberty West ⇄ East), plus subway line A (Centro ⇄ Liberty Coast):
+  street entrances, tiled underground halls, rideable train, same
+  board/ride/alight flow, touch ACT button included.
+- **Events (`scripts/events.gd`).** Foundation (scheduler, F6/F7 debug
+  triggers, natural timer; radio/HUD/scanner alert pipeline; flood system;
+  NPC/traffic evacuation) + hurricane with genuine rising water in the 12
+  low districts and a tornado in the basin. Wider catalog is planned-only.
+
+Honest limits of this pass (what still remains simple):
+
+- Trains are clean primitive builds (boxes with lit window bands and
+  sliding doors), not modeled stock; stations are open shelters, not
+  enclosed buildings; the subway is one line with two stations.
+- Flood water is a flat animated sheet per district — it does not flow
+  around individual buildings or climb curbs.
+- The tornado is a stylized stacked-cone funnel with orbiting debris
+  boxes; hurricane weather is rain + fog + grey light, no flying debris
+  or building damage, and the world resets clean after the all-clear.
+- Trees/buildings are still primitive-based under the new shaping —
+  the detailed-models pass remains future work, as before.
+- Event NPC "evacuation" despawns people/traffic in warned districts
+  rather than showing them walking to shelter.

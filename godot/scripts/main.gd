@@ -18,6 +18,8 @@ extends Node3D
 const Player := preload("res://scripts/player.gd")
 const HUD := preload("res://scripts/hud.gd")
 const Interior := preload("res://scripts/interior.gd")
+const Transit := preload("res://scripts/transit.gd")
+const Events := preload("res://scripts/events.gd")
 
 var player: ArmyPlayer
 var hud: ArmyHUD
@@ -46,8 +48,12 @@ var _tick := 0.0
 var _social_tick := 0.0
 var _income_tick := 0.0
 var _mood := "clear"
-var _road_mats: Array = []
 var capture_mode := false
+var transit: ArmyTransit
+var events: ArmyEvents
+var world_root: Node3D
+var flood_planes: Dictionary = {} # district id -> {node, center}
+var rain_pm: ParticleProcessMaterial
 
 const CAR_COLORS := [Color(0.45, 0.02, 0.08), Color(0.02, 0.25, 0.35), Color(0.75, 0.55, 0.1),
 	Color(0.15, 0.15, 0.18), Color(0.65, 0.65, 0.68), Color(0.10, 0.35, 0.15),
@@ -58,6 +64,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_water()
 	_build_world()
+	_build_transit_and_events()
 	_spawn_player()
 	_build_interior_and_hud()
 	_update_proximity(true)
@@ -120,6 +127,7 @@ func _build_environment() -> void:
 	rain.lifetime = 0.9
 	rain.emitting = false
 	var pm := ParticleProcessMaterial.new()
+	rain_pm = pm
 	pm.direction = Vector3(0.15, -1, 0.05)
 	pm.spread = 6.0
 	pm.initial_velocity_min = 22.0
@@ -138,10 +146,10 @@ func _build_environment() -> void:
 	add_child(rain)
 
 func _build_water() -> void:
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.05, 0.27, 0.42)
-	water.metallic = 0.25
-	water.roughness = 0.14
+	# the ocean runs the animated water shader now — moving waves, fresnel
+	# sky reflection, crest sparkle — instead of the old flat mirror slab
+	var water := Army.water_mat(Color(0.02, 0.15, 0.28, 0.90), Color(0.42, 0.62, 0.84, 0.90),
+		1.0, 0.35, 0.22, 0.55)
 	Army.box(self, Vector3(5200, 0.3, 5200), Vector3(0, -0.62, 0), water)
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
@@ -155,6 +163,7 @@ func _build_world() -> void:
 	var world := Node3D.new()
 	world.name = "SanAurelio"
 	add_child(world)
+	world_root = world
 	for d in GameState.districts:
 		DistrictBuilder.build(world, d, ctx, GameState.building_types)
 	_build_multimeshes(world)
@@ -170,9 +179,32 @@ func _build_world() -> void:
 	for rp in ctx.stunt_ramps:
 		var ramp := Army.box(world, Vector3(6.5, 0.35, 6), rp + Vector3(0, 0.8, 0), Army.plain(Color(0.5, 0.35, 0.15), 0.7))
 		ramp.rotation.x = -0.38
-	# shared road materials (for the wet-mirror storm look)
-	_road_mats = [Army.pbr("asphalt", Color(0.55, 0.55, 0.60), Vector3(2.2, 22, 2.2)),
-		Army.pbr("asphalt", Color(0.55, 0.55, 0.60), Vector3(22, 2.2, 2.2))]
+	# flood sheets for the low districts: INVISIBLE on every normal day.
+	# They only appear when a hurricane event pushes real water up into
+	# the streets (see events.gd) — flooding is an event, never a texture.
+	var flood_mat := Army.water_mat(Color(0.16, 0.19, 0.13, 0.82), Color(0.45, 0.52, 0.48, 0.82),
+		1.6, 0.5, 0.3, 0.7)
+	for d in GameState.districts:
+		var did := str(d["id"])
+		if did in DistrictBuilder.LOW_DISTRICTS:
+			var c := Vector3(float(d["x"]), 0, float(d["z"]))
+			var sheet := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(150, 0.12, 150)
+			sheet.mesh = bm
+			sheet.material_override = flood_mat
+			sheet.position = c + Vector3(0, -1.0, 0)
+			sheet.visible = false
+			world.add_child(sheet)
+			flood_planes[did] = {"node": sheet, "center": c}
+
+func _build_transit_and_events() -> void:
+	transit = Transit.new()
+	add_child(transit)
+	transit.build_all(world_root)
+	events = Events.new()
+	add_child(events)
+	events.setup(self)
 
 func _build_multimeshes(parent: Node) -> void:
 	var win_mesh := BoxMesh.new()
@@ -193,6 +225,21 @@ func _build_multimeshes(parent: Node) -> void:
 	flat.radius = 2.3
 	flat.height = 1.6
 	_make_mm(parent, flat, Army.plain(Color(0.25, 0.48, 0.22), 0.9), ctx.canopy_xf[2])
+	# detail pass: offset canopy blobs + pine cone tiers, so trees read as
+	# shaped trees instead of green balls on sticks
+	var blob2 := SphereMesh.new()
+	blob2.radius = 1.35
+	blob2.height = 2.3
+	_make_mm(parent, blob2, Army.plain(Color(0.22, 0.45, 0.19), 0.9), ctx.canopy2_xf)
+	var blob3 := SphereMesh.new()
+	blob3.radius = 1.1
+	blob3.height = 1.9
+	_make_mm(parent, blob3, Army.plain(Color(0.24, 0.47, 0.21), 0.9), ctx.canopy3_xf)
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.02
+	cone.bottom_radius = 1.5
+	cone.height = 2.6
+	_make_mm(parent, cone, Army.plain(Color(0.13, 0.30, 0.16), 0.9), ctx.cone_xf)
 	var pole_mesh := CylinderMesh.new()
 	pole_mesh.top_radius = 0.05
 	pole_mesh.bottom_radius = 0.07
@@ -286,6 +333,9 @@ func _update_proximity(_force := false) -> void:
 func _spawn_district_life(d: Dictionary) -> Array:
 	var spawned: Array = []
 	var did := str(d["id"])
+	# during a weather event the warned districts empty out: no new
+	# pedestrians or traffic spawn there until the all-clear
+	var evacuated := GameState.evacuated_districts.has(did)
 	var rng := Army.seeded_rng("life:" + did + str(Time.get_ticks_msec() % 97))
 	# parked cars
 	for p in parked_by_district.get(did, []):
@@ -297,7 +347,7 @@ func _spawn_district_life(d: Dictionary) -> Array:
 		car.set_meta("home_district", did)
 		spawned.append(car)
 	# traffic on the ring loop
-	if loops_by_district.has(did):
+	if loops_by_district.has(did) and not evacuated:
 		var loop: Dictionary = loops_by_district[did]
 		var pts: Array = loop["points"]
 		for i in 2:
@@ -311,7 +361,7 @@ func _spawn_district_life(d: Dictionary) -> Array:
 			spawned.append(car)
 	# pedestrians
 	var loops: Array = npcs_by_district.get(did, [])
-	for i in mini(3, 6):
+	for i in (mini(3, 6) if not evacuated else 0):
 		if loops.is_empty():
 			break
 		var loop: Dictionary = loops[i % loops.size()]
@@ -389,10 +439,30 @@ func _nearest_interactable() -> Dictionary:
 		if dist < best_d and n.has_method("interact_label"):
 			best_d = dist
 			best = {"kind": str(n.get_meta("interact_kind", "")), "node": n, "label": n.interact_label()}
+	# transit stops (El platforms, subway entrances/exits) — detail pass
+	if transit != null:
+		for stop in transit.stops:
+			var dist := pp.distance_to(stop["pos"])
+			if dist >= best_d:
+				continue
+			if str(stop["kind"]) == "board":
+				var tr := transit.el_train if str(stop.get("line", "")) == "el" else transit.sub_train
+				if tr != null and tr.state == "dwell" and tr.at_station == int(stop.get("station", -1)):
+					best_d = dist
+					best = {"kind": "board", "data": stop, "label": "Board the %s train — %s" % [tr.line_name, tr.station_name(tr.at_station)]}
+				elif tr != null:
+					best_d = dist
+					best = {"kind": "info", "data": stop, "label": "The %s train isn't at this station right now" % tr.line_name}
+			else:
+				best_d = dist
+				best = {"kind": str(stop["kind"]), "data": stop, "label": str(stop["label"])}
 	return best
 
 func _try_interact() -> void:
 	if player.controls_locked:
+		return
+	if GameState.riding_train != null:
+		_try_alight()
 		return
 	if GameState.driving:
 		_exit_car()
@@ -422,6 +492,87 @@ func _try_interact() -> void:
 			(hit["node"] as ArmyNPC).talk()
 		"pet":
 			(hit["node"] as ArmyAnimal).pet()
+		"board":
+			_board_train(hit["data"])
+		"enter_sub":
+			var stop: Dictionary = hit["data"]
+			player.global_position = stop["target"]
+			GameState.in_subway = true
+			GameState.emit_toast("🚇 %s Station — the A line runs to %s." % [
+				str(stop.get("station", "")), "Liberty Coast" if str(stop.get("station", "")) == "Centro" else "Centro"], "info")
+			_update_proximity()
+		"exit_sub":
+			var stop2: Dictionary = hit["data"]
+			player.global_position = stop2["target"]
+			GameState.in_subway = false
+			GameState.emit_toast("🚇 Back on the street — %s." % str(stop2.get("station", "")), "info")
+			_update_proximity()
+		"info":
+			GameState.emit_toast("ℹ️ %s" % str(hit.get("label", "")), "info")
+
+# ------------------------------------------------------------------- transit
+func _board_train(stop: Dictionary) -> void:
+	var tr := transit.el_train if str(stop.get("line", "")) == "el" else transit.sub_train
+	if tr == null:
+		return
+	GameState.riding_train = tr
+	player.visible = false
+	player.set_physics_process(false)
+	player.set_process(false)
+	drive_cam.current = true
+	GameState.emit_toast("🚇 Riding the %s line toward %s. E gets off at the next stop." % [
+		tr.line_name, tr.station_name(1 - tr.at_station)], "info")
+
+func _try_alight() -> void:
+	var tr = GameState.riding_train
+	if tr == null:
+		return
+	if tr.state != "dwell":
+		GameState.emit_toast("🚇 Hold on — you can only get off at a station.", "info")
+		return
+	# step out onto the platform at the station we're dwelling at
+	var line := "el" if tr == transit.el_train else "sub"
+	for stop in transit.stops:
+		if str(stop.get("kind", "")) == "board" and str(stop.get("line", "")) == line \
+				and int(stop.get("station", -1)) == tr.at_station:
+			player.global_position = stop["pos"] + Vector3(0, 0.35, 0)
+			break
+	GameState.riding_train = null
+	player.visible = true
+	player.set_physics_process(true)
+	player.set_process(true)
+	if player.cam != null:
+		player.cam.current = true
+	GameState.emit_toast("🚇 %s. Mind the gap." % tr.station_name(tr.at_station), "info")
+
+# -------------------------------------------------------------------- events
+func _on_event_phase(kind: String, phase: String) -> void:
+	if phase == "warning":
+		for id in events.affected_districts():
+			if not GameState.evacuated_districts.has(id):
+				GameState.evacuated_districts.append(id)
+		_evacuate_active_districts()
+		if GameState.driving:
+			hud.set_radio("📻 ⚠ WEATHER ALERT: %s warning — evacuate low ground. (All stations carrying the bulletin.)" % kind.to_upper())
+
+func _evacuate_active_districts() -> void:
+	# people head indoors / to high ground, traffic flees the warned area
+	for id in active_districts.keys():
+		if not GameState.evacuated_districts.has(id):
+			continue
+		var keep: Array = []
+		for n in active_districts[id]:
+			if not is_instance_valid(n):
+				continue
+			if n == driven_car:
+				keep.append(n)
+			elif n is ArmyNPC:
+				n.queue_free()
+			elif n is ArmyCar and (n as ArmyCar).mode == "traffic":
+				n.queue_free()
+			else:
+				keep.append(n)
+		active_districts[id] = keep
 
 func _exit_interior() -> void:
 	interior.exit(player)
@@ -602,29 +753,78 @@ func _update_environment(delta: float) -> void:
 	sky_mat.sky_horizon_color = hor_night.lerp(hor_day, day_f).lerp(hor_dusk, clampf(dusk_f, 0.0, 0.85))
 	sky_mat.ground_horizon_color = sky_mat.sky_horizon_color.darkened(0.4)
 	sky_mat.sun_angle_max = 25.0
-	# district mood on top
+	# district mood on top — plus event weather: a hurricane or tornado
+	# overhead turns the local sky stormy wherever the player is caught
 	var storm := _mood == "storm"
-	rain.emitting = storm
+	var event_storm := false
+	if events != null and events.is_active_event() and events.phase == "active":
+		if events.affected_districts().has(str(d.get("id", ""))):
+			event_storm = true
+	storm = storm or event_storm
+	rain.emitting = storm and not GameState.in_subway # no rain underground
 	if storm:
 		rain.global_position = _focus_pos() + Vector3(0, 16, 0)
+	if rain_pm != null:
+		# hurricane rain drives sideways; ordinary storm rain mostly falls
+		rain_pm.direction = Vector3(0.5, -1, 0.12) if (event_storm and events.kind == "hurricane") else Vector3(0.15, -1, 0.05)
+		rain_pm.initial_velocity_min = 30.0 if event_storm else 22.0
+		rain_pm.initial_velocity_max = 38.0 if event_storm else 30.0
 	env.fog_density = 0.009 if storm else (0.003 if _mood == "golden" else 0.0016)
 	sun.light_energy *= 0.45 if storm else (0.9 if _mood == "golden" else 1.0)
 	if _mood == "golden":
 		sun.light_color = sun.light_color.lerp(Color(1.0, 0.6, 0.32), 0.45)
-	for m in _road_mats:
-		(m as StandardMaterial3D).roughness = 0.18 if storm else 1.0
-		(m as StandardMaterial3D).metallic = 0.35 if storm else 0.0
 	# car headlights at night
 	var night := day_f < 0.25
 	for id in active_districts.keys():
 		for n in active_districts[id]:
 			if n is ArmyCar:
 				(n as ArmyCar).set_beam(night and n.global_position.distance_to(player.global_position) < 45.0)
+	_update_wetness()
+
+func _update_wetness() -> void:
+	# THE FLOOD FIX (Solo's #1 complaint): wet, mirror-shiny roads ONLY
+	# where it is actually raining or genuinely wet — never world-wide.
+	# Every district owns its ground/road materials now (see
+	# DistrictBuilder), so each one wets and dries on its own: Liberty in
+	# the rain glistens while sunny Westside stays bone dry.
+	if ctx == null:
+		return
+	for s in ctx.surfaces:
+		var did := str(s["district_id"])
+		var sd: Dictionary = GameState.district_by_id.get(did, {})
+		var wet := false
+		if not sd.is_empty() and _mood_for(sd) == "storm":
+			wet = true # Liberty's rain mood, the Mangrove, the Strip's storms
+		if events != null and events.is_active_event() and events.phase != "warning" \
+				and events.affected_districts().has(did):
+			wet = true # the event is overhead here
+		if float(GameState.flood_heights.get(did, 0.0)) > 0.02:
+			wet = true # real flood water standing in this district
+		if bool(s.get("wet", false)) == wet:
+			continue
+		s["wet"] = wet
+		for m in s["roads"]:
+			(m as StandardMaterial3D).roughness = 0.22 if wet else 1.0
+			(m as StandardMaterial3D).metallic = 0.30 if wet else 0.0
+		var g := s["ground"] as StandardMaterial3D
+		var base: Color = s["base_tint"]
+		g.albedo_color = base.darkened(0.18) if wet else base
+		g.roughness = 0.55 if wet else 1.0
+	# flood sheets ride the event's water level, district by district
+	for did in flood_planes.keys():
+		var h := float(GameState.flood_heights.get(did, 0.0))
+		var entry: Dictionary = flood_planes[did]
+		var sheet := entry["node"] as MeshInstance3D
+		sheet.visible = h > 0.02
+		if sheet.visible:
+			var c: Vector3 = entry["center"]
+			sheet.position = Vector3(c.x, h - 0.06, c.z)
 
 # ------------------------------------------------------------------ main loop
 func _process(delta: float) -> void:
 	if capture_mode:
 		return
+	GameState.player_position = player.global_position
 	_update_environment(delta)
 	_update_social(delta)
 	_update_income(delta)
@@ -658,16 +858,30 @@ func _process(delta: float) -> void:
 		var want := driven_car.global_position + back
 		drive_cam.global_position = drive_cam.global_position.lerp(want, 6.0 * delta)
 		drive_cam.look_at(driven_car.global_position + Vector3(0, 1.4, 0), Vector3.UP)
+	# train riding: the player stands at the rider anchor; the drive cam
+	# rides inside the car looking along the direction of travel
+	if GameState.riding_train != null:
+		var tr = GameState.riding_train
+		player.global_position = tr.rider_anchor.global_position
+		GameState.player_position = player.global_position
+		drive_cam.global_position = tr.rider_anchor.global_position + Vector3(0, 0.7, 0)
+		drive_cam.look_at(tr.rider_anchor.global_position + tr.travel_dir() * 12.0 + Vector3(0, 0.5, 0), Vector3.UP)
 	# interact prompt
 	if GameState.in_interior:
 		hud.set_prompt("")
+	elif GameState.riding_train != null:
+		var tr2 = GameState.riding_train
+		hud.set_prompt("🚇 Riding the %s — next: %s · E at a station to get off" % [
+			tr2.line_name, tr2.station_name(1 - tr2.at_station) if tr2.state == "dwell" else "…"])
 	elif GameState.driving:
 		hud.set_prompt("E — get out · R — radio")
 	else:
 		var hit := _nearest_interactable()
 		hud.set_prompt(("E — " + str(hit["label"])) if not hit.is_empty() else "")
-	# fall safety (not in the interior, which lives at y=-300)
-	if not GameState.in_interior and player.global_position.y < -25.0:
+	# fall safety (not in the interior at y=-300, the subway at y=-340,
+	# or mid-train-ride)
+	if not GameState.in_interior and not GameState.in_subway and GameState.riding_train == null \
+			and player.global_position.y < -25.0:
 		var d := GameState.current_district
 		player.global_position = Vector3(float(d.get("x", 0)), 0.5, float(d.get("z", 0)))
 
@@ -675,8 +889,27 @@ func _physics_process(delta: float) -> void:
 	if capture_mode:
 		return
 	_update_police(delta)
+	# tornado wind: near the funnel you get shoved — dramatic, escapable
+	if events != null and events.funnel_active() and not GameState.driving \
+			and GameState.riding_train == null and not GameState.in_interior:
+		var to_f := events.tornado_pos - player.global_position
+		to_f.y = 0.0
+		var dist := to_f.length()
+		if dist < 26.0 and dist > 0.5:
+			var push := to_f.normalized().rotated(Vector3.UP, 1.1) * (26.0 - dist) * 1.4
+			player.velocity.x += push.x * delta * 3.0
+			player.velocity.z += push.z * delta * 3.0
 
 func _unhandled_input(event: InputEvent) -> void:
+	# debug event triggers (Solo can test the weather on demand):
+	# F6 = hurricane, F7 = tornado
+	if event is InputEventKey and event.pressed and not event.echo:
+		if (event as InputEventKey).keycode == KEY_F6:
+			events.start_event("hurricane")
+			return
+		if (event as InputEventKey).keycode == KEY_F7:
+			events.start_event("tornado")
+			return
 	if event.is_action_pressed("interact"):
 		_try_interact()
 	elif event.is_action_pressed("topdown_toggle") and not GameState.driving:
@@ -696,6 +929,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.set_radio("📻 %s %s — %s (%s)" % [st.get("dial", ""), st.get("name", ""), st.get("blurb", ""), st.get("era", "")])
 
 # -------------------------------------------------------------------- capture
+func _wait_until(callable: Callable, timeout: float) -> bool:
+	var t := 0.0
+	while t < timeout:
+		if bool(callable.call()):
+			return true
+		await get_tree().create_timer(0.25).timeout
+		t += 0.25
+	return false
+
 func _run_smoke() -> void:
 	await get_tree().create_timer(2.5).timeout
 	_update_proximity(true)
@@ -705,6 +947,66 @@ func _run_smoke() -> void:
 		" portals=", ctx.portals.size(), " tokens=", ctx.tokens.size(),
 		" workout=", ctx.workout_spots.size(),
 		" active=", active_districts.keys(), " player_pos=", player.global_position)
+	# ---- detail pass: ride the El from Liberty West to Liberty East ----
+	# long dwell (still time-compressed) so the smoke can reliably catch
+	# the train standing at each station
+	for tr in [transit.el_train, transit.sub_train]:
+		tr.dwell_time = 30.0
+		tr.time_scale = 6.0
+	var lc: Dictionary = GameState.district_by_id["liberty"]
+	var lc_c := Vector3(float(lc["x"]), 0, float(lc["z"]))
+	transit.el_train.debug_goto_station(0)
+	player.global_position = lc_c + Vector3(-42, 8.3, -4.9)
+	await get_tree().create_timer(0.4).timeout
+	_try_interact()
+	print("SMOKE_EL boarded=", GameState.riding_train != null)
+	var arrived := await _wait_until(func() -> bool:
+		return GameState.riding_train != null and transit.el_train.state == "dwell" \
+			and transit.el_train.at_station == 1, 40.0)
+	print("SMOKE_EL arrived_east=", arrived)
+	_try_interact() # alight
+	print("SMOKE_EL alighted=", GameState.riding_train == null,
+		" near_east_platform=", player.global_position.distance_to(lc_c + Vector3(42, 8.0, -4.9)) < 4.0)
+	# ---- subway: Centro street entrance -> ride -> Liberty -> street ----
+	var cc: Dictionary = GameState.district_by_id["centro"]
+	var cc_c := Vector3(float(cc["x"]), 0, float(cc["z"]))
+	player.global_position = cc_c + Vector3(12, 0.3, 18.8)
+	await get_tree().create_timer(0.4).timeout
+	_try_interact() # enter_sub
+	print("SMOKE_SUB entered=", GameState.in_subway, " y=", snappedf(player.global_position.y, 0.1))
+	transit.sub_train.debug_goto_station(0)
+	_try_interact() # board
+	print("SMOKE_SUB boarded=", GameState.riding_train != null)
+	var sub_arrived := await _wait_until(func() -> bool:
+		return GameState.riding_train != null and transit.sub_train.state == "dwell" \
+			and transit.sub_train.at_station == 1, 40.0)
+	print("SMOKE_SUB arrived_liberty=", sub_arrived)
+	_try_interact() # alight
+	player.global_position = ArmyTransit.SUBWAY_ORIGIN + Vector3(53, 0.9, 4.6)
+	await get_tree().create_timer(0.3).timeout
+	_try_interact() # exit_sub
+	print("SMOKE_SUB exited=", not GameState.in_subway, " y=", snappedf(player.global_position.y, 0.1))
+	# ---- events: hurricane floods the coast, never the desert ----
+	events.time_scale = 20.0 # compress minutes of weather into seconds
+	events.start_event("hurricane")
+	print("SMOKE_EVENT phase=", events.phase, " alert=", not GameState.alert_data().is_empty())
+	var playa: Dictionary = GameState.district_by_id["playa_sol"]
+	var playa_c := Vector3(float(playa["x"]), 0, float(playa["z"]))
+	var ws: Dictionary = GameState.district_by_id["westside"]
+	var ws_c := Vector3(float(ws["x"]), 0, float(ws["z"]))
+	var rose := await _wait_until(func() -> bool:
+		return GameState.flood_height_at(playa_c) > 0.3, 60.0)
+	print("SMOKE_EVENT flood_playa=", snappedf(GameState.flood_height_at(playa_c), 0.01),
+		" flood_westside=", snappedf(GameState.flood_height_at(ws_c), 0.01), " rose=", rose)
+	events.end_event()
+	var cleared := await _wait_until(func() -> bool: return events.kind == "", 60.0)
+	print("SMOKE_EVENT allclear=", cleared, " flood_after=", snappedf(GameState.flood_height_at(playa_c), 0.01))
+	# ---- tornado in the basin ----
+	events.start_event("tornado", "westside")
+	print("SMOKE_TORNADO district=", events.tornado_district, " phase=", events.phase)
+	events.end_event()
+	await _wait_until(func() -> bool: return events.kind == "", 60.0)
+	print("SMOKE_DONE")
 	get_tree().quit()
 
 func _run_capture() -> void:
@@ -745,8 +1047,83 @@ func _run_capture() -> void:
 	GameState.current_district = cw
 	_update_proximity(true)
 	await _take(capture_cam, deck_start + Vector3(-9.5, 3.2, 5.5), deck_start + Vector3(14, 1.0, 0), out_dir + "/causeway-driving.png")
+	# ---- detail pass shots -------------------------------------------------
+	player.visible = true
+	# 6 — Westside DRY roads under a clear midday sky (the flood fix)
+	GameState.day_time = 12.0
+	await _shot_at("westside", Vector3(30.0, 0.2, 36.0), Vector3(10.0, 1.6, 10.0), Vector3(-40.0, 1.0, -2.0), out_dir, "westside-dry")
+	# 7 — Liberty Coast in the rain: wet is correct HERE, under the new El
+	GameState.day_time = 11.0
+	await _shot_at("liberty", Vector3(-4.0, 0.2, -14.0), Vector3(-8.0, 2.2, -6.0), Vector3(14.0, 3.0, -24.0), out_dir, "liberty-rain")
+	# 8 — real water: low over the bay beside the Causeway deck
+	GameState.day_time = 15.5
+	_mood = "clear"
+	player.global_position = cw_c() + Vector3(40, 0.2, 10)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, cw_c() + Vector3(110, 2.5, 26), cw_c() + Vector3(20, 0.5, -2), out_dir + "/water-causeway-844x390.png")
+	# 9 — the El train dwelling at Liberty West station, from the platform
+	transit.el_train.debug_goto_station(0)
+	await _shot_at("liberty", Vector3(-42.0, 8.3, -4.9), Vector3(-16.0, 9.2, -8.5), Vector3(-48.0, 8.2, -1.0), out_dir, "el-station")
+	# 10 — riding the El: chase view of your train mid-line, over the avenue
+	transit.el_train.debug_goto_station(0)
+	transit.el_train._s = 0.45
+	transit.el_train.state = "run"
+	transit.el_train.global_position = transit.el_train.from.lerp(transit.el_train.to, 0.45)
+	var anchor := transit.el_train.rider_anchor.global_position
+	player.global_position = anchor
+	player.visible = false
+	_update_environment(0.016)
+	await _take(capture_cam, anchor + Vector3(-7.0, 3.4, 5.5), anchor + transit.el_train.travel_dir() * 8.0 + Vector3(0, 0.5, 0), out_dir + "/el-ride-844x390.png")
+	player.visible = true
+	# 11 — de-blockified street: Casco Viejo's market row
+	GameState.day_time = 10.5
+	await _shot_at("casco_viejo", Vector3(0.0, 0.2, 28.0), Vector3(20.0, 1.7, 41.0), Vector3(24.0, 1.2, 35.0), out_dir, "street-detail")
+	# 12 — subway entrance on a Centro street corner
+	await _shot_at("centro", Vector3(12.0, 0.2, 24.0), Vector3(19.5, 2.4, 25.0), Vector3(11.0, 1.0, 15.0), out_dir, "subway-entrance")
+	# 13 — inside Centro subway station, train at the platform
+	GameState.in_subway = true
+	transit.sub_train.debug_goto_station(0)
+	player.global_position = ArmyTransit.SUBWAY_ORIGIN + Vector3(-42, 0.8, 4.3)
+	_update_environment(0.016)
+	await _take(capture_cam, ArmyTransit.SUBWAY_ORIGIN + Vector3(-33.0, 1.8, 5.2), ArmyTransit.SUBWAY_ORIGIN + Vector3(-46.0, 1.0, -0.6), out_dir + "/subway-station-844x390.png")
+	# 14 — riding the subway: chase view down the tunnel behind your train
+	transit.sub_train.debug_goto_station(0)
+	transit.sub_train._s = 0.5
+	transit.sub_train.state = "run"
+	transit.sub_train.global_position = transit.sub_train.from.lerp(transit.sub_train.to, 0.5)
+	var s_anchor := transit.sub_train.rider_anchor.global_position
+	player.global_position = s_anchor
+	player.visible = false
+	await _take(capture_cam, s_anchor + Vector3(-7.0, 2.8, 4.5), s_anchor + transit.sub_train.travel_dir() * 8.0, out_dir + "/subway-ride-844x390.png")
+	player.visible = true
+	# 15 — hurricane WARNING at Playa Sol: banner up, streets still dry
+	GameState.in_subway = false
+	events.capture_setup("hurricane", "warning", 0.0)
+	GameState.day_time = 13.0
+	await _shot_at("playa_sol", Vector3(4.0, 0.2, 10.0), Vector3(8.0, 1.8, 16.0), Vector3(-6.0, 1.4, -4.0), out_dir, "event-alert")
+	# 16 — the same streets at the flood's peak
+	events.capture_setup("hurricane", "active", 1.0)
+	await _shot_at("playa_sol", Vector3(4.0, 0.2, 10.0), Vector3(9.0, 2.2, 17.0), Vector3(-8.0, 0.8, -6.0), out_dir, "event-flood")
+	# 17 — tornado on the ground in Westside Basin
+	events.capture_setup("tornado", "active", 0.0)
+	GameState.day_time = 15.0
+	var ws_d: Dictionary = GameState.district_by_id["westside"]
+	var ws_cc := Vector3(float(ws_d["x"]), 0, float(ws_d["z"]))
+	events.capture_move_tornado(ws_cc + Vector3(26, 0, 6)) # open ground by the junction
+	player.global_position = ws_cc + Vector3(6, 0.2, 4)
+	_update_environment(0.016)
+	await _take(capture_cam, ws_cc + Vector3(2, 2.2, 2), ws_cc + Vector3(26, 8.0, 6), out_dir + "/event-tornado-844x390.png")
+	# 18 — aftermath: all-clear up, water nearly gone, sun back
+	events.capture_setup("hurricane", "aftermath", 0.15)
+	GameState.day_time = 16.0
+	await _shot_at("playa_sol", Vector3(4.0, 0.2, 10.0), Vector3(8.0, 1.8, 16.0), Vector3(-6.0, 1.4, -4.0), out_dir, "event-aftermath")
 	print("CAPTURE_DONE")
 	get_tree().quit()
+
+func cw_c() -> Vector3:
+	var cw: Dictionary = GameState.district_by_id["causeway"]
+	return Vector3(float(cw["x"]), 0, float(cw["z"]))
 
 func _shot_at(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, out_dir: String, name: String) -> void:
 	var d: Dictionary = GameState.district_by_id[district_id]
@@ -757,6 +1134,8 @@ func _shot_at(district_id: String, player_off: Vector3, cam_pos: Vector3, look: 
 	await _take(capture_cam, c + cam_pos, c + look, "%s/%s-844x390.png" % [out_dir, name])
 
 func _take(cam: Camera3D, pos: Vector3, look: Vector3, path: String) -> void:
+	if hud != null:
+		hud.clear_toasts()
 	cam.global_position = pos
 	cam.look_at(look, Vector3.UP)
 	await RenderingServer.frame_post_draw
