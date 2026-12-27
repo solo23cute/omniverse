@@ -14,9 +14,15 @@ class Ctx:
 	var win_lit: Array[Transform3D] = []
 	var trunk_xf: Array[Transform3D] = []
 	var canopy_xf: Array = [[], [], []] # 3 colour families
+	var canopy2_xf: Array[Transform3D] = [] # offset blob layer — trees stop being balls
+	var canopy3_xf: Array[Transform3D] = [] # top blob layer
+	var cone_xf: Array[Transform3D] = []    # pine tiers (two per pine, baked into transforms)
 	var lamp_xf: Array[Transform3D] = []
 	var bulb_xf: Array[Transform3D] = []
 	var crystal_xf: Array[Transform3D] = []
+	# per-district unique ground/road materials + flags, for the weather
+	# system: {district_id, ground: Material, roads: Array, low: bool}
+	var surfaces: Array = []
 	var doors: Array = []        # {pos, kind, bname, district_id}
 	var parked: Array = []       # {pos, rot_y, district_id}
 	var traffic_loops: Array = []# {points, district_id, gridlock}
@@ -74,6 +80,35 @@ static func facade_palette(d: Dictionary) -> Array:
 		return [[0.45, 0.40, 0.65], [0.55, 0.45, 0.70], [0.40, 0.50, 0.68]]
 	return [[0.80, 0.76, 0.70], [0.74, 0.70, 0.66], [0.84, 0.80, 0.74], [0.70, 0.68, 0.64]]
 
+## Districts whose streets sit low enough to flood in a hurricane event.
+## Everywhere else stays dry even then — flooding is an event, never a
+## default texture (Solo's rule from the detail pass).
+const LOW_DISTRICTS := ["solara", "neon", "playa_sol", "causeway", "fort",
+	"liberty", "los_muelles", "mangrove", "marisma", "los_cayos",
+	"isla_cepo", "plataforma_9"]
+
+## World-flavour pass (Solo's standing principle: "we're building a world —
+## it's No Limits"): districts borrow their character from real places all
+## over the world, implemented originally. One flavour per district drives
+## rooflines, trims, props and palettes in _build_building/_build_flavor.
+static func flavor_for(d: Dictionary) -> String:
+	match str(d["id"]):
+		"casco_viejo": return "oldtown"     # old-town: shutters, balconies, market row
+		"neon": return "neon"               # neon alley blades off the Deco strip
+		"playa_sol", "los_cayos": return "med"  # pastel Mediterranean waterfront
+		"westside", "dust", "ceniza", "cantera": return "adobe" # desert adobe + vigas
+		"los_muelles": return "dock"        # working harbour sheds + bollards
+		"centro": return "downtown"         # taller setbacks, awnings, plaza
+		"liberty": return "tenement"        # brick tenements, fire-escape balconies
+		"solara", "marisma": return "coastal"
+	match str(d.get("look", {}).get("arch", "")):
+		"deco": return "deco"
+		"retro": return "retro"
+		"strip": return "strip"
+		"fort": return "fort"
+		"everglades", "wetland": return "swamp"
+	return "plain"
+
 static func build(parent: Node, d: Dictionary, ctx: Ctx, types: Dictionary) -> void:
 	var center := Vector3(float(d["x"]), 0, float(d["z"]))
 	var look: Dictionary = d.get("look", {})
@@ -88,8 +123,8 @@ static func build(parent: Node, d: Dictionary, ctx: Ctx, types: Dictionary) -> v
 	body.collision_mask = 0
 	root.add_child(body)
 
-	_build_ground(root, body, d, rng)
-	_build_roads(root, d)
+	_build_ground(root, body, d, ctx, rng)
+	_build_roads(root, d, ctx)
 	_build_district_sign(root, d)
 	var plots := [Vector2(-22, -22), Vector2(22, -22), Vector2(-22, 22), Vector2(22, 22),
 		Vector2(-50, -22), Vector2(50, -22), Vector2(-50, 22), Vector2(50, 22),
@@ -104,23 +139,36 @@ static func build(parent: Node, d: Dictionary, ctx: Ctx, types: Dictionary) -> v
 	_build_trees(root, ctx, d, rng)
 	_build_lamps(ctx, center, d)
 	DistrictSignatures.build(root, body, ctx, d, rng)
+	_build_flavor_props(root, body, d, rng)
 	_register_spawns(ctx, center, d, rng)
 
-static func _build_ground(root: Node, body: StaticBody3D, d: Dictionary, _rng: RandomNumberGenerator) -> void:
+static func _build_ground(root: Node, body: StaticBody3D, d: Dictionary, ctx: Ctx, _rng: RandomNumberGenerator) -> void:
 	var tint := ground_tint(d)
-	var mat := Army.pbr("grass", tint, Vector3(26, 26, 26))
+	# UNIQUE material per district (not the shared cache) so rain can wet
+	# this district's ground without shining the whole world at once.
+	var mat := Army.pbr_unique("grass", tint, Vector3(26, 26, 26))
 	if str(d["id"]) in ["isla_cepo", "plataforma_9"]:
-		mat = Army.pbr("concrete", tint, Vector3(26, 26, 26))
+		mat = Army.pbr_unique("concrete", tint, Vector3(26, 26, 26))
 	Army.box(root, Vector3(150, 0.2, 150), Vector3(0, -0.11, 0), mat)
 	Army.collide(body, Vector3(150, 1, 150), Vector3(0, -0.55, 0))
+	ctx.surfaces.append({"district_id": str(d["id"]), "ground": mat, "roads": [],
+		"low": str(d["id"]) in LOW_DISTRICTS, "base_tint": tint})
 	# sand ring for coastal districts
 	if d.get("look", {}).get("coast", false):
 		Army.box(root, Vector3(154, 0.1, 154), Vector3(0, -0.16, 0),
 			Army.pbr("concrete", Color(0.85, 0.76, 0.55), Vector3(30, 30, 30)))
 
-static func _build_roads(root: Node, d: Dictionary) -> void:
-	var road_mat := Army.pbr("asphalt", Color(0.55, 0.55, 0.60), Vector3(2.2, 22, 2.2))
-	var road_mat_v := Army.pbr("asphalt", Color(0.55, 0.55, 0.60), Vector3(22, 2.2, 2.2))
+static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
+	# UNIQUE materials per district — the flood fix. The old build shared
+	# two cached asphalt materials across all 49 districts, so storm mode
+	# turned every road on the map into a mirror at once (Westside's
+	# "flooded desert"). Now main.gd wets only the districts where it is
+	# actually raining, plus genuinely wet places.
+	var road_mat := Army.pbr_unique("asphalt", Color(0.55, 0.55, 0.60), Vector3(2.2, 22, 2.2))
+	var road_mat_v := Army.pbr_unique("asphalt", Color(0.55, 0.55, 0.60), Vector3(22, 2.2, 2.2))
+	for s in ctx.surfaces:
+		if str(s["district_id"]) == str(d["id"]):
+			s["roads"] = [road_mat, road_mat_v]
 	# edge ring roads (shared with neighbours -> one continuous network)
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(8, 0.06, 150), Vector3(s * 71, 0.02, 0), road_mat)
@@ -176,8 +224,16 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 		plot: Vector2, kind: String, idx: int, rng: RandomNumberGenerator) -> void:
 	var look: Dictionary = d.get("look", {})
 	var arch := str(look.get("arch", ""))
+	var flavor := flavor_for(d)
 	var palette := facade_palette(d)
 	var tint: Color = Army.col(palette[idx % palette.size()])
+	if flavor == "med":
+		# pastel Mediterranean waterfront palette (original, not copied)
+		var med_pal := [Color(0.96, 0.87, 0.78), Color(0.98, 0.80, 0.72), Color(0.85, 0.90, 0.95),
+			Color(0.97, 0.90, 0.82), Color(0.90, 0.85, 0.92), Color(0.82, 0.92, 0.86)]
+		tint = med_pal[idx % med_pal.size()]
+	elif flavor == "adobe":
+		tint = tint.lerp(Color(0.85, 0.62, 0.42), 0.45) # sun-baked adobe warmth
 	var center: Vector3 = root.global_position
 	var local := Vector3(plot.x, 0, plot.y)
 	# face the nearest cross road
@@ -210,9 +266,24 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 		Army.collide(body, Vector3(w, h, dep), local + Vector3(0, h * 0.5, 0))
 	else:
 		Army.box(b, Vector3(w, h, dep), Vector3(0, h * 0.5, 0), mat)
-		var roof_c := Army.col(look.get("roof"), Color(0.35, 0.30, 0.28))
-		Army.box(b, Vector3(w + 0.5, 0.35, dep + 0.5), Vector3(0, h + 0.15, 0), Army.plain(roof_c, 0.9))
 		Army.collide(body, Vector3(w, h, dep), local + Vector3(0, h * 0.5, 0))
+		var roof_c := Army.col(look.get("roof"), Color(0.35, 0.30, 0.28))
+		# rooflines vary now — gabled tile roofs in the old town and on the
+		# pastel waterfront, parapets and rooftop boxes elsewhere, so the
+		# skyline stops reading as identical slabs
+		if flavor in ["oldtown", "med"] and rng.randf() < 0.6:
+			var tile := Army.plain(Color(0.62, 0.30, 0.20), 0.85) if flavor == "med" else Army.plain(roof_c, 0.9)
+			_gable_roof(b, w, dep, h, tile)
+		else:
+			Army.box(b, Vector3(w + 0.5, 0.35, dep + 0.5), Vector3(0, h + 0.15, 0), Army.plain(roof_c, 0.9))
+			if rng.randf() < 0.65:
+				_parapet(b, w, dep, h, mat)
+			if rng.randf() < 0.4:
+				Army.box(b, Vector3(w * 0.3, 1.1, dep * 0.3), Vector3(w * 0.18, h + 0.55, -dep * 0.15), mat)
+			if flavor == "downtown" and h > 13.0:
+				Army.box(b, Vector3(w * 0.7, 1.7, dep * 0.7), Vector3(0, h + 0.85, 0), mat) # setback crown
+			if flavor == "adobe":
+				_parapet(b, w, dep, h, mat) # adobe blocks always carry a parapet
 		if arch == "retro":
 			var ac := Army.col(look.get("accent"), Color(0.15, 1, 0.8))
 			Army.box(b, Vector3(w + 0.24, 0.14, dep + 0.24), Vector3(0, h * 0.66, 0), Army.emissive(ac, 2.4))
@@ -254,6 +325,7 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 		"action": str(tdef.get("action", "talk")), "district_id": str(d["id"])})
 	if kind == "gym":
 		ctx.workout_spots.append(door_pos + fdir * 2.2)
+	_facade_details(root, local, w, dep, h, flavor, face_x, fdir, commercial, rng, look)
 	# windows on the road-facing facade (accumulated into shared MultiMeshes)
 	var cols := int(w / 1.7) if face_x else int(dep / 1.7)
 	var rows := int(h / 2.2)
@@ -275,6 +347,201 @@ static func _build_building(root: Node, body: StaticBody3D, ctx: Ctx, d: Diction
 				ctx.win_lit.append(t)
 			else:
 				ctx.win_dark.append(t)
+
+## Two sloped slabs meeting at a ridge — a real gable roofline.
+static func _gable_roof(parent: Node, w: float, dep: float, h: float, mat: Material) -> void:
+	var rh := clampf(minf(w, dep) * 0.20, 1.0, 2.6)
+	if w >= dep:
+		var ang := atan2(rh, dep * 0.5)
+		var sl := sqrt(dep * dep * 0.25 + rh * rh) + 0.4
+		for s in [-1.0, 1.0]:
+			var slab := Army.box(parent, Vector3(w + 0.7, 0.16, sl), Vector3(0, h + rh * 0.5, s * dep * 0.25), mat)
+			slab.rotation.x = s * ang
+	else:
+		var ang := atan2(rh, w * 0.5)
+		var sl := sqrt(w * w * 0.25 + rh * rh) + 0.4
+		for s in [-1.0, 1.0]:
+			var slab := Army.box(parent, Vector3(sl, 0.16, dep + 0.7), Vector3(s * w * 0.25, h + rh * 0.5, 0), mat)
+			slab.rotation.z = -s * ang
+
+static func _parapet(parent: Node, w: float, dep: float, h: float, mat: Material) -> void:
+	var t := 0.28
+	var ph := 0.55
+	Army.box(parent, Vector3(w + t, ph, t), Vector3(0, h + ph * 0.5, dep * 0.5), mat)
+	Army.box(parent, Vector3(w + t, ph, t), Vector3(0, h + ph * 0.5, -dep * 0.5), mat)
+	Army.box(parent, Vector3(t, ph, dep + t), Vector3(w * 0.5, h + ph * 0.5, 0), mat)
+	Army.box(parent, Vector3(t, ph, dep + t), Vector3(-w * 0.5, h + ph * 0.5, 0), mat)
+
+## Facade life by flavour: awnings over shops everywhere; shutters and
+## balconies in the old town; white trim on the pastel waterfront; viga
+## beam-ends on adobe; stacked fire-escape balconies on tenements.
+static func _facade_details(root: Node, local: Vector3, w: float, dep: float, h: float,
+		flavor: String, face_x: bool, fdir: Vector3, commercial: bool,
+		rng: RandomNumberGenerator, look: Dictionary) -> void:
+	var accent := Army.col(look.get("accent"), Color(0.9, 0.5, 0.3))
+	var half := w * 0.5 if face_x else dep * 0.5
+	var span := dep if face_x else w # length along the facade
+	var dark_metal := Army.plain(Color(0.16, 0.16, 0.19), 0.5, 0.7)
+	if commercial:
+		var awn_mat := Army.plain(accent.darkened(0.15), 0.8)
+		if face_x:
+			var awn := Army.box(root, Vector3(1.7, 0.08, span * 0.8),
+				local + Vector3(fdir.x * (half + 0.75), 3.15, 0), awn_mat)
+			awn.rotation.z = -fdir.x * 0.42
+		else:
+			var awn2 := Army.box(root, Vector3(span * 0.8, 0.08, 1.7),
+				local + Vector3(0, 3.15, fdir.z * (half + 0.75)), awn_mat)
+			awn2.rotation.x = fdir.z * 0.42
+	match flavor:
+		"oldtown":
+			var shut := Army.plain(accent.darkened(0.35), 0.85)
+			for along in [-span * 0.26, span * 0.26]:
+				for wy in [4.6, 6.8]:
+					if wy > h - 1.2:
+						continue
+					for s in [-1.0, 1.0]:
+						var off := Vector3(fdir.x * (half + 0.07), wy, along + s * 0.85) if face_x \
+							else Vector3(along + s * 0.85, wy, fdir.z * (half + 0.07))
+						var sz := Vector3(0.1, 1.35, 0.55) if face_x else Vector3(0.55, 1.35, 0.1)
+						Army.box(root, sz, local + off, shut)
+			if rng.randf() < 0.55 and h > 6.5:
+				_balcony(root, local, half, span * 0.5, 5.4, face_x, fdir, Army.plain(Color(0.42, 0.30, 0.20), 0.9))
+		"med":
+			Army.box(root, Vector3(w + 0.26, 0.32, dep + 0.26), local + Vector3(0, h * 0.8, 0),
+				Army.plain(Color(0.97, 0.96, 0.94), 0.7)) # white trim band
+			if rng.randf() < 0.5 and h > 6.0:
+				_balcony(root, local, half, span * 0.45, 4.9, face_x, fdir, Army.plain(Color(0.97, 0.96, 0.94), 0.7))
+		"tenement":
+			if rng.randf() < 0.6:
+				for lvl in range(1, 4):
+					var wy := 3.4 + lvl * 2.4
+					if wy > h - 1.0:
+						break
+					_balcony(root, local, half, span * 0.7, wy, face_x, fdir, dark_metal)
+		"adobe":
+			var viga := Army.plain(Color(0.40, 0.28, 0.16), 0.95)
+			var n := int(span / 2.2)
+			for i in n:
+				var along := -span * 0.5 + 1.1 + i * 2.2
+				var vp := local + (Vector3(fdir.x * (half + 0.25), h - 0.8, along) if face_x
+					else Vector3(along, h - 0.8, fdir.z * (half + 0.25)))
+				var v := Army.cyl(root, 0.09, 0.09, 0.8, vp, viga)
+				if face_x:
+					v.rotation.z = PI * 0.5
+				else:
+					v.rotation.x = PI * 0.5
+
+static func _balcony(root: Node, local: Vector3, half: float, width: float, y: float,
+		face_x: bool, fdir: Vector3, mat: Material) -> void:
+	if face_x:
+		Army.box(root, Vector3(1.15, 0.16, width), local + Vector3(fdir.x * (half + 0.55), y, 0), mat)
+		Army.box(root, Vector3(0.08, 0.7, width), local + Vector3(fdir.x * (half + 1.1), y + 0.4, 0), mat)
+	else:
+		Army.box(root, Vector3(width, 0.16, 1.15), local + Vector3(0, y, fdir.z * (half + 0.55)), mat)
+		Army.box(root, Vector3(width, 0.7, 0.08), local + Vector3(0, y + 0.4, fdir.z * (half + 1.1)), mat)
+
+# ------------------------------------------------------------ flavour props
+## District-scale flavour: Casco Viejo's market row, Neon Reach's alley
+## blades, the pastel waterfront's boardwalk, the harbour's sheds and
+## bollards, Centro's plaza fountain, desert boulders out west.
+static func _build_flavor_props(root: Node, body: StaticBody3D, d: Dictionary, rng: RandomNumberGenerator) -> void:
+	match flavor_for(d):
+		"oldtown":
+			var wood := Army.plain(Color(0.45, 0.34, 0.22), 0.9)
+			var accent := Army.col(d.get("look", {}).get("accent"), Color(0.9, 0.4, 0.3))
+			for sx in [-1.0, 1.0]:
+				for i in 3:
+					var x: float = sx * (15.0 + i * 10.0)
+					var stall := Node3D.new()
+					stall.position = Vector3(x, 0, 36)
+					root.add_child(stall)
+					Army.box(stall, Vector3(3.2, 0.9, 1.6), Vector3(0, 0.65, 0), wood)
+					for px in [-1.4, 1.4]:
+						for pz in [-0.9, 0.9]:
+							Army.box(stall, Vector3(0.14, 2.3, 0.14), Vector3(px, 1.15, pz), wood)
+					var stripe := accent if i % 2 == 0 else Color(0.95, 0.93, 0.88)
+					var can := Army.box(stall, Vector3(3.8, 0.1, 2.6), Vector3(0, 2.45, 0), Army.plain(stripe, 0.85))
+					can.rotation.x = 0.16
+					Army.box(stall, Vector3(0.7, 0.55, 0.7), Vector3(1.9, 0.28, 0.6), Army.plain(Color(0.55, 0.42, 0.25), 0.9))
+					Army.box(stall, Vector3(0.6, 0.45, 0.6), Vector3(-1.9, 0.23, -0.5), Army.plain(Color(0.6, 0.3, 0.2), 0.9))
+					Army.label3d(stall, "MERCADO", Vector3(0, 3.3, 0), 54, accent, 0.005)
+		"neon":
+			var cols := [Color(1.0, 0.25, 0.75), Color(0.2, 0.9, 1.0), Color(1.0, 0.6, 0.15), Color(0.65, 0.4, 1.0)]
+			var pole := Army.plain(Color(0.10, 0.10, 0.13), 0.5, 0.6)
+			var k := 0
+			for sx in [-1.0, 1.0]:
+				for sz in [-1.0, 1.0]:
+					Army.cyl(root, 0.06, 0.08, 4.6, Vector3(sx * 10.5, 2.3, sz * 10.5), pole)
+					Army.box(root, Vector3(0.35, 2.9, 1.05), Vector3(sx * 10.5, 3.9, sz * 10.5),
+						Army.emissive(cols[k % cols.size()], 2.2))
+					k += 1
+		"med":
+			var wood2 := Army.plain(Color(0.52, 0.40, 0.26), 0.9)
+			Army.box(root, Vector3(120, 0.18, 5), Vector3(0, 0.1, 63), wood2) # boardwalk
+			var ucols := [Color(0.95, 0.45, 0.4), Color(0.4, 0.75, 0.95), Color(0.98, 0.85, 0.35), Color(0.55, 0.9, 0.6)]
+			for i in 6:
+				var ux := -50.0 + i * 20.0
+				Army.cyl(root, 0.05, 0.05, 2.3, Vector3(ux, 1.15, 69), wood2)
+				var cone := MeshInstance3D.new()
+				var cm := CylinderMesh.new()
+				cm.top_radius = 0.06
+				cm.bottom_radius = 1.7
+				cm.height = 0.75
+				cone.mesh = cm
+				cone.position = Vector3(ux, 2.45, 69)
+				cone.material_override = Army.plain(ucols[i % ucols.size()], 0.8)
+				root.add_child(cone)
+		"dock":
+			var shed_mat := Army.pbr("concrete", Color(0.55, 0.58, 0.62), Vector3(4, 2, 4))
+			for sx in [-32.0, 32.0]:
+				Army.box(root, Vector3(26, 6, 14), Vector3(sx, 3, -56), shed_mat)
+				Army.collide(body, Vector3(26, 6, 14), Vector3(sx, 3, -56))
+				Army.box(root, Vector3(27, 0.4, 15), Vector3(sx, 6.2, -56), Army.plain(Color(0.30, 0.32, 0.36), 0.7, 0.4))
+				Army.box(root, Vector3(6, 4.4, 0.3), Vector3(sx, 2.2, -48.9), Army.plain(Color(0.22, 0.24, 0.28), 0.5, 0.6))
+			var pier_mat := Army.plain(Color(0.45, 0.36, 0.24), 0.9)
+			Army.box(root, Vector3(7, 0.4, 22), Vector3(0, 0.25, -70), pier_mat)
+			var bol := Army.plain(Color(0.15, 0.15, 0.18), 0.4, 0.8)
+			for i in 5:
+				for s in [-1.0, 1.0]:
+					Army.cyl(root, 0.16, 0.2, 0.7, Vector3(s * 3.1, 0.6, -62 - i * 4.4), bol)
+		"downtown":
+			var basin := MeshInstance3D.new()
+			var bm := CylinderMesh.new()
+			bm.top_radius = 4.2
+			bm.bottom_radius = 4.6
+			bm.height = 0.85
+			basin.mesh = bm
+			basin.position = Vector3(0, 0.42, -38)
+			basin.material_override = Army.pbr("concrete", Color(0.75, 0.73, 0.70), Vector3(3, 1, 3))
+			root.add_child(basin)
+			var disc := MeshInstance3D.new()
+			var dm := CylinderMesh.new()
+			dm.top_radius = 3.9
+			dm.bottom_radius = 3.9
+			dm.height = 0.1
+			disc.mesh = dm
+			disc.position = Vector3(0, 0.82, -38)
+			disc.material_override = Army.water_mat(Color(0.02, 0.20, 0.32, 0.9), Color(0.45, 0.65, 0.85, 0.9), 1.4, 0.5, 0.01, 0.4)
+			root.add_child(disc)
+			Army.cyl(root, 0.35, 0.5, 1.9, Vector3(0, 1.3, -38), basin.material_override)
+			Army.label3d(root, "⛲ PLAZA CENTRAL", Vector3(0, 4.4, -38), 64, Color(0.85, 0.92, 1.0), 0.006)
+		"adobe":
+			var rock := Army.plain(Color(0.50, 0.42, 0.35), 0.95)
+			for i in 6:
+				var rx := rng.randf_range(-64.0, 64.0)
+				var rz := rng.randf_range(-64.0, 64.0)
+				if absf(rx) < 13.0 or absf(rz) < 13.0:
+					continue
+				var rm := MeshInstance3D.new()
+				var sm := SphereMesh.new()
+				sm.radius = rng.randf_range(0.9, 2.2)
+				sm.height = sm.radius * 1.3
+				rm.mesh = sm
+				rm.scale = Vector3(1.25, 0.62, 1.0)
+				rm.rotation.y = rng.randf() * TAU
+				rm.position = Vector3(rx, 0.25, rz)
+				rm.material_override = rock
+				root.add_child(rm)
 
 static func _build_trees(root: Node, ctx: Ctx, d: Dictionary, rng: RandomNumberGenerator) -> void:
 	var arch := str(d.get("look", {}).get("arch", ""))
@@ -300,14 +567,33 @@ static func _build_trees(root: Node, ctx: Ctx, d: Dictionary, rng: RandomNumberG
 		if tree_kind == "crystal":
 			ctx.crystal_xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), pos + Vector3(0, 0.8 * s, 0)))
 			continue
-		ctx.trunk_xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), pos + Vector3(0, 1.1 * s, 0)))
-		var fam := 0
+		var yaw := rng.randf() * TAU
+		var ybasis := Basis(Vector3.UP, yaw)
 		if tree_kind == "pine":
-			fam = 1
-		elif tree_kind in ["mangrove", "palm"]:
+			# a pine silhouette: short trunk + two stacked cone tiers,
+			# replacing the old elongated green ball
+			ctx.trunk_xf.append(Transform3D(ybasis.scaled(Vector3(s, s * 0.75, s)), pos + Vector3(0, 0.8 * s, 0)))
+			ctx.cone_xf.append(Transform3D(ybasis.scaled(Vector3.ONE * s), pos + Vector3(0, 2.6 * s, 0)))
+			ctx.cone_xf.append(Transform3D(ybasis.scaled(Vector3.ONE * s * 0.66), pos + Vector3(0, 4.2 * s, 0)))
+			continue
+		ctx.trunk_xf.append(Transform3D(ybasis.scaled(Vector3.ONE * s), pos + Vector3(0, 1.1 * s, 0)))
+		var fam := 0
+		if tree_kind in ["mangrove", "palm"]:
 			fam = 2
-		var cy := 2.6 * s if tree_kind != "pine" else 2.2 * s
-		ctx.canopy_xf[fam].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), pos + Vector3(0, cy, 0)))
+		var cy := 2.6 * s
+		ctx.canopy_xf[fam].append(Transform3D(ybasis.scaled(Vector3.ONE * s), pos + Vector3(0, cy, 0)))
+		if tree_kind == "palm":
+			# a second, spun frond layer lifts the crown off the trunk
+			var b2 := Basis(Vector3.UP, yaw + 0.7).scaled(Vector3(s * 1.12, s * 0.8, s * 1.12))
+			ctx.canopy_xf[2].append(Transform3D(b2, pos + Vector3(0, cy + 0.42 * s, 0)))
+		else:
+			# two offset blobs break the perfect-ball silhouette
+			var o1: Vector3 = (ybasis * Vector3(0.85, 0, 0.3)) * s
+			ctx.canopy2_xf.append(Transform3D(Basis(Vector3.UP, yaw * 1.7).scaled(Vector3.ONE * s * 0.66),
+				pos + Vector3(o1.x, cy + 0.55 * s, o1.z)))
+			var o2: Vector3 = (ybasis * Vector3(-0.6, 0, -0.45)) * s
+			ctx.canopy3_xf.append(Transform3D(Basis(Vector3.UP, yaw * 0.6).scaled(Vector3.ONE * s * 0.5),
+				pos + Vector3(o2.x, cy + 1.05 * s, o2.z)))
 
 static func _build_lamps(ctx: Ctx, center: Vector3, _d: Dictionary) -> void:
 	for s in [-1.0, 1.0]:
