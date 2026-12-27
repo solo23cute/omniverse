@@ -39,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path builds/windows | Out-Null
-          godot --headless --path godot --export-debug "Windows Desktop"
+          godot --headless --path godot --export-debug "Windows Desktop" "$env:GITHUB_WORKSPACE/builds/windows/Armyverse-No-Limits.exe"
           if (-not (Test-Path "builds/windows/Armyverse-No-Limits.exe")) {
             Write-Error "Expected export missing: builds/windows/Armyverse-No-Limits.exe"
             Get-ChildItem -Path . -Filter *.exe -Recurse | Select-Object -ExpandProperty FullName
