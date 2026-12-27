@@ -22,28 +22,34 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Install Godot 4.3 and Windows export templates
+      - name: Install Godot 4.4.1 and Windows export templates
         uses: chickensoft-games/setup-godot@v1
         with:
-          version: 4.3.0
+          version: 4.4.1
           use-dotnet: false
           include-templates: true
 
       - name: Import project resources
+        shell: pwsh
         run: godot --headless --editor --path godot --quit
 
       - name: Export Windows playtest executable
-        run: |
-          New-Item -ItemType Directory -Force -Path build | Out-Null
-          godot --headless --path godot --export-debug "Windows Desktop"
         shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path builds/windows | Out-Null
+          godot --headless --path godot --export-debug "Windows Desktop"
+          if (-not (Test-Path "builds/windows/Armyverse-No-Limits.exe")) {
+            Write-Error "Expected export missing: builds/windows/Armyverse-No-Limits.exe"
+            Get-ChildItem -Path . -Filter *.exe -Recurse | Select-Object -ExpandProperty FullName
+            exit 1
+          }
 
       - name: Upload Windows playtest build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: armyverse-windows-playtest
-          path: build/Armyverse-San-Aurelio.exe
+          path: builds/windows/Armyverse-No-Limits.exe
           if-no-files-found: error
           retention-days: 14
