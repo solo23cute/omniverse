@@ -402,6 +402,52 @@ func _build_multimeshes(parent: Node) -> void:
 	var cry_mesh := PrismMesh.new()
 	cry_mesh.size = Vector3(0.9, 2.2, 0.9)
 	_make_mm(parent, cry_mesh, Army.emissive(Color(0.55, 0.85, 1.0), 1.6), ctx.crystal_xf)
+	# nature pass: species tree parts (see nature.gd) — unit meshes the
+	# builder's transforms scale into trunks, crowns, tiers and fronds
+	var nat_trunk_mesh := CylinderMesh.new()
+	nat_trunk_mesh.top_radius = 0.15
+	nat_trunk_mesh.bottom_radius = 0.25
+	nat_trunk_mesh.height = 1.0
+	var bark := Army.plain(Color(0.32, 0.24, 0.16), 1.0)
+	_make_mm(parent, nat_trunk_mesh, bark, ctx.nat_trunk)
+	_make_mm(parent, nat_trunk_mesh, bark, ctx.nat_branch)
+	_make_mm(parent, nat_trunk_mesh, Army.plain(Color(0.45, 0.40, 0.36), 1.0), ctx.nat_dead)
+	_make_mm(parent, nat_trunk_mesh, Army.plain(Color(0.16, 0.10, 0.24), 1.0), ctx.nat_alien_trunk)
+	_make_mm(parent, nat_trunk_mesh, Army.plain(Color(0.75, 0.72, 0.62), 1.0), ctx.nat_stem)
+	var nat_blob := SphereMesh.new()
+	nat_blob.radius = 1.0
+	nat_blob.height = 2.0
+	_make_mm(parent, nat_blob, Army.plain(Color(0.16, 0.38, 0.15), 1.0), ctx.nat_canopy_a)
+	_make_mm(parent, nat_blob, Army.plain(Color(0.21, 0.45, 0.18), 1.0), ctx.nat_canopy_b)
+	var nat_flat := SphereMesh.new()
+	nat_flat.radius = 1.0
+	nat_flat.height = 1.15
+	_make_mm(parent, nat_flat, Army.plain(Color(0.13, 0.33, 0.20), 1.0), ctx.nat_canopy_c)
+	_make_mm(parent, nat_blob, Army.plain(Color(0.45, 0.42, 0.22), 1.0), ctx.nat_scrub)
+	_make_mm(parent, nat_blob, Army.plain(Color(0.38, 0.36, 0.33), 1.0), ctx.nat_rock)
+	_make_mm(parent, nat_blob, Army.emissive(Color(0.25, 0.85, 1.0), 1.3), ctx.nat_glow_a)
+	_make_mm(parent, nat_blob, Army.emissive(Color(0.95, 0.32, 0.80), 1.3), ctx.nat_glow_b)
+	_make_mm(parent, nat_blob, Army.emissive(Color(0.30, 0.95, 0.80), 1.8), ctx.nat_cap)
+	var nat_frond_mesh := SphereMesh.new()
+	nat_frond_mesh.radius = 1.0
+	nat_frond_mesh.height = 0.7
+	_make_mm(parent, nat_frond_mesh, Army.plain(Color(0.20, 0.50, 0.20), 1.0), ctx.nat_frond)
+	var nat_cone := CylinderMesh.new()
+	nat_cone.top_radius = 0.03
+	nat_cone.bottom_radius = 1.0
+	nat_cone.height = 1.0
+	_make_mm(parent, nat_cone, Army.plain(Color(0.10, 0.27, 0.14), 1.0), ctx.nat_pine)
+	_make_mm(parent, nat_cone, Army.plain(Color(0.88, 0.92, 0.97), 0.7), ctx.nat_snow)
+	var nat_tuft_mesh := CylinderMesh.new()
+	nat_tuft_mesh.top_radius = 0.02
+	nat_tuft_mesh.bottom_radius = 0.5
+	nat_tuft_mesh.height = 1.0
+	_make_mm(parent, nat_tuft_mesh, Army.plain(Color(0.30, 0.50, 0.20), 1.0), ctx.nat_tuft)
+	var nat_reed_mesh := CylinderMesh.new()
+	nat_reed_mesh.top_radius = 0.01
+	nat_reed_mesh.bottom_radius = 0.12
+	nat_reed_mesh.height = 1.0
+	_make_mm(parent, nat_reed_mesh, Army.plain(Color(0.35, 0.45, 0.20), 1.0), ctx.nat_reed)
 
 func _make_mm(parent: Node, mesh: Mesh, mat: Material, xforms: Array) -> void:
 	if xforms.is_empty():
@@ -1272,6 +1318,11 @@ func _run_smoke() -> void:
 	print("SMOKE_CARS traffic_checked=", tr_checked,
 		" worst_clearance=", snappedf(tr_worst, 0.001),
 		" ok=", tr_checked >= 1 and tr_worst <= 0.06)
+	# ---- nature pass: species planting, groves and ponds are in ----
+	print("SMOKE_NATURE trees=", ctx.nature_trees, " glow_trees=", ctx.nature_glow_trees,
+		" ponds=", ctx.ponds.size(), " forests=", ctx.forests,
+		" sierra_trees=", _nature_trees_near("sierra_negra"),
+		" glow_pond=", _nature_pond_kind("glow_forest"))
 	print("SMOKE_DONE")
 	get_tree().quit()
 
@@ -1289,6 +1340,27 @@ func _car_clearance(car: ArmyCar) -> float:
 		return 999.0
 	return car.global_position.y - (hit["position"] as Vector3).y
 
+func _nature_trees_near(district_id: String) -> int:
+	# nature trees are transforms in the ctx arrays; count the trunks
+	# (one per tree) whose position falls inside the district square
+	var d: Dictionary = GameState.district_by_id.get(district_id, {})
+	if d.is_empty():
+		return -1
+	var c := Vector3(float(d["x"]), 0, float(d["z"]))
+	var n := 0
+	for arr in [ctx.nat_trunk, ctx.nat_alien_trunk]:
+		for xf in arr:
+			var p: Vector3 = xf.origin
+			if absf(p.x - c.x) < 76.0 and absf(p.z - c.z) < 76.0:
+				n += 1
+	return n
+
+func _nature_pond_kind(district_id: String) -> String:
+	for p in ctx.ponds:
+		if str(p["district_id"]) == district_id:
+			return str(p["kind"])
+	return ""
+
 func _run_capture() -> void:
 	var out_dir := "/tmp"
 	for a in OS.get_cmdline_user_args():
@@ -1305,6 +1377,8 @@ func _run_capture() -> void:
 		print("CAPTURE_DONE")
 		get_tree().quit()
 		return
+	if "--nature-only" in OS.get_cmdline_user_args():
+		await _capture_nature(out_dir)
 	if "--real-people-only" in OS.get_cmdline_user_args():
 		await _capture_real_people(out_dir)
 	if "--puffle-fix" in OS.get_cmdline_user_args():
@@ -1662,6 +1736,38 @@ func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look
 	await get_tree().create_timer(0.8).timeout
 	await _take(capture_cam, cw_c() + Vector3(72.5, 4.2, 5.5), cw_c() + Vector3(96.0, 2.0, 0.0), out_dir + "/building-causeway-844x390.png")
 	deck_proof.queue_free()
+
+## Nature pass captures: inside the Sierra Negra grove, at the Colinas
+## park pond, among the Glow Forest's alien trees, and one wide over
+## the Sierra forest edge. Camera positions are district-local, like
+## _shot_at's convention. Output names are the pass's required set:
+## forest.png, pond.png, alien-trees.png, nature-wide.png.
+func _capture_nature(out_dir: String) -> void:
+	GameState.day_time = 10.5
+	_mood = "clear"
+	GameState.in_subway = false
+	player.visible = false
+	# 1 — inside the Sierra Negra pine-oak grove (north strip), looking
+	# along the tree line with trunks and undergrowth around the camera
+	await _shot_at("sierra_negra", Vector3(-52.0, 0.2, -58.0), Vector3(-56.0, 1.9, -64.8), Vector3(-24.0, 2.4, -66.8), out_dir, "nature-forest")
+	# 2 — the Colinas Verdes park pond: water disc, mud rim, rocks, reeds
+	await _shot_at("colinas_verdes", Vector3(27.0, 0.2, -27.0), Vector3(28.5, 1.8, -28.5), Vector3(36.5, 0.3, -36.5), out_dir, "nature-pond")
+	# 3 — Glow Forest alien grove: glow trees and spore mushrooms
+	GameState.day_time = 17.6
+	await _shot_at("glow_forest", Vector3(20.0, 0.2, -48.0), Vector3(26.0, 2.0, -53.0), Vector3(54.0, 3.0, -65.5), out_dir, "nature-alien")
+	# 4 — wide: high over Sierra Negra, the forest strips ringing the town
+	GameState.day_time = 11.5
+	var sn: Dictionary = GameState.district_by_id["sierra_negra"]
+	var sn_c := Vector3(float(sn["x"]), 0, float(sn["z"]))
+	player.global_position = sn_c + Vector3(30, 0.2, 30)
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, sn_c + Vector3(2, 17, 34), sn_c + Vector3(-4, 1, -70), out_dir + "/nature-wide.png")
+	# the required filenames (the standard shots above keep the house
+	# -844x390 suffix; the pass's deliverables use the plain names)
+	for pair in [["nature-forest-844x390.png", "forest.png"], ["nature-pond-844x390.png", "pond.png"],
+			["nature-alien-844x390.png", "alien-trees.png"]]:
+		DirAccess.rename_absolute(out_dir + "/" + pair[0], out_dir + "/" + pair[1])
 
 ## The showcase cast wears billboard name labels in play; hide them for
 ## the portrait captures and put them back afterwards.

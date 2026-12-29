@@ -470,6 +470,46 @@
    "status": "have"
   },
   {
+   "armyverse": "Trees are species, not green balls on sticks: OAKS with branched trunks and broad broken crowns, PINES in stacked tiers, PALMS with curved trunks and frond crowns, MANGROVES standing on prop roots in the bayou water, and a snow-capped WINTER PINE for the cold country. Each species is planted only where it belongs (see nature_climates) and built at world scale — the same tree system everywhere, species-deep. First slice built in the nature pass (docs/NATURE-PASS.md): generator-level species construction in the district builder, accumulated as MultiMesh parts like the rest of the world's trees. Part of the core game — no DLC. Cross-links: nature_climates, nature_forests.",
+   "from": "Solo",
+   "id": "nature_species_trees",
+   "name": "Real species trees — oak, pine, palm, mangrove & winter pine",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Real forests, not tree wallpaper: dense groves planted along the open edges and green bands of the wild districts — Sierra Negra's pine-oak woods first of all, Colinas Verdes, the dinosaur jungle, the medieval and stone-age woods, Frostbay's snow pines and the Glow Forest — with UNDERGROWTH at their feet: bushes, ferns, grass tufts, rocks, spore mushrooms in the alien wood. ENTERABLE is the rule: walkable spacing, clearings, no fences and no invisible walls — you walk in off the road and you are in the woods, where the wildlife (dangerous_wildlife) and the hunting/taming systems (wildlife_hunting, wild_taming) live. First slice built in the nature pass: grove planting + undergrowth in the named districts. Part of the core game — no DLC. Cross-links: nature_species_trees, dangerous_wildlife, scattered_waters.",
+   "from": "Solo",
+   "id": "nature_forests",
+   "name": "Enterable forests — groves you walk into, with undergrowth",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The standing-water build of scattered_waters' design: ponds and lakes placed where they belong and nowhere else — backcountry ponds in Mangrove Flats and Marisma, park ponds in Port Solara and Colinas Verdes, a two-disc lake in the Westside Basin country, a jungle pond in the Dinosaur Age, garden water on the Marble Coast, a village pond in the Castle Kingdom, a frozen pond in Frostbay and a glowing pool in the Glow Forest. Built honest: a wet-earth rim, the shared animated water shader (animated_water), rocks and reeds at the edge, one good tree overhanging — shallow water for wading, never a flooded-looking default (the flood rule stands: standing water is a place, not a texture). First slice built in the nature pass; rain-fed puddles and drying stay with scattered_waters. Part of the core game — no DLC. Cross-links: scattered_waters, animated_water, nature_forests.",
+   "from": "Solo",
+   "id": "nature_ponds",
+   "name": "Ponds & lakes — the still-water half of scattered waters",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The planet worlds grow their own nature, in Armyverse's own detailed alien style (never Earth plants recolored): GLOW TREES with near-black violet trunks and emissive cyan/magenta crowns, SPORE MUSHROOMS with glowing caps, and CRYSTAL FIELDS clustering the world's crystal spires with shrooms at their feet. The GLOW FOREST is the showcase — a full alien grove with a glowing pool — Xeno Prime plants a garden ring around its portal plaza, and the Crystal Wastes and Nebula Port carry their own sparser sets. First slice built in the nature pass (docs/NATURE-PASS.md). Part of the core game — no DLC. Cross-links: nature_forests, nature_climates.",
+   "from": "Solo",
+   "id": "nature_alien_flora",
+   "name": "Alien flora — glow trees, spore mushrooms & crystal fields",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Every district's planting follows its own climate, derived from the district's data (region, era, coast, planet) so the world plants itself correctly and a new district arrives dressed: LUSH oak-and-pine country, COASTAL palms, DESERT SCRUB with dry puffs, twig bushes, dead trees and rocks, BAYOU mangroves along the sawgrass channels, SNOW country in capped winter pines, JUNGLE in big palms and broad oaks, ALIEN flora on the planets — and concrete districts (the prison island, the offshore platform) honestly unplanted. The climate drives the species mix (nature_species_trees), the groves (nature_forests) and the water (nature_ponds). First slice built in the nature pass. Part of the core game — no DLC. Cross-links: nature_species_trees, nature_forests, nature_ponds, nature_alien_flora.",
+   "from": "Solo",
+   "id": "nature_climates",
+   "name": "Climate-tied nature — lush, coastal, desert scrub, bayou, snow, jungle, alien",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
    "id": "companion_puffle_line",
    "name": "Companion Puffles (sprite-inspired pet line)",
    "status": "partial",
@@ -529,8 +569,7 @@
    "id": "beast_tamer_path_people",
    "name": "People of the Beast Tamer path: Dresan Voke, Maren, Daren",
    "status": "planned",
-   "priority": "P2",
-   "status": "planned"
+   "priority": "P2"
   },
   {
    "armyverse": "The character creator's core layer, and the direct fix for the 'cartoonish humans' verdict: a wide skintone range, skin-detail layers (freckles, moles, scars, vitiligo, stretch marks, body hair, face shine) and full skin overlays (pores, shading, anatomy definition), all non-default options layered over one strong realistic default — never a forced replacement. Builds on the realism pass's coated MakeHuman people. Survey doc/SIMS-SYSTEMS-SURVEY.md §1.5; shortlist #1.",

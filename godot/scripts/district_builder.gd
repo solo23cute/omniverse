@@ -28,6 +28,30 @@ class Ctx:
 	var lamp_xf: Array[Transform3D] = []
 	var bulb_xf: Array[Transform3D] = []
 	var crystal_xf: Array[Transform3D] = []
+	# nature pass (see nature.gd): species tree parts, flushed as
+	# world MultiMeshes in main.gd alongside the sets above
+	var nat_trunk: Array[Transform3D] = []
+	var nat_branch: Array[Transform3D] = []
+	var nat_canopy_a: Array[Transform3D] = [] # oak green, mid
+	var nat_canopy_b: Array[Transform3D] = [] # oak green, light
+	var nat_canopy_c: Array[Transform3D] = [] # mangrove green, flat blobs
+	var nat_pine: Array[Transform3D] = []     # conifer tiers
+	var nat_snow: Array[Transform3D] = []     # snow caps + drifts
+	var nat_frond: Array[Transform3D] = []    # palm fronds
+	var nat_scrub: Array[Transform3D] = []    # desert scrub puffs
+	var nat_dead: Array[Transform3D] = []     # bare grey wood (dead trees, scrub twigs)
+	var nat_alien_trunk: Array[Transform3D] = []
+	var nat_glow_a: Array[Transform3D] = []   # emissive cyan crowns
+	var nat_glow_b: Array[Transform3D] = []   # emissive magenta crowns
+	var nat_stem: Array[Transform3D] = []     # mushroom stems
+	var nat_cap: Array[Transform3D] = []      # emissive mushroom caps
+	var nat_rock: Array[Transform3D] = []
+	var nat_reed: Array[Transform3D] = []     # pond-edge reeds
+	var nat_tuft: Array[Transform3D] = []     # grass/fern tufts
+	var ponds: Array = []        # {pos, radius, district_id, kind}
+	var forests: Array = []      # district ids carrying a grove
+	var nature_trees: int = 0
+	var nature_glow_trees: int = 0
 	# per-district unique ground/road materials + flags, for the weather
 	# system: {district_id, ground: Material, roads: Array, low: bool}
 	var surfaces: Array = []
@@ -145,6 +169,7 @@ static func build(parent: Node, d: Dictionary, ctx: Ctx, types: Dictionary) -> v
 			kind = "gym" # the Bear Den Gym anchors the starter district
 		_build_building(root, body, ctx, d, types, plots[i], kind, i, rng)
 	_build_trees(root, ctx, d, rng)
+	ArmyNature.build(root, ctx, d, rng)
 	_build_lamps(ctx, center, d)
 	DistrictSignatures.build(root, body, ctx, d, rng)
 	_build_flavor_props(root, body, d, rng)
