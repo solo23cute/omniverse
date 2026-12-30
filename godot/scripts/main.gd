@@ -80,6 +80,8 @@ func _ready() -> void:
 		_run_smoke()
 	elif "--mapshot" in OS.get_cmdline_user_args():
 		_run_mapshot()
+	elif "--feet" in OS.get_cmdline_user_args():
+		_run_feet_check()
 	else:
 		if not GameState.loaded_save:
 			hud.show_creator()
@@ -1602,9 +1604,50 @@ func _capture_realism(out_dir: String) -> void:
 ## against the old MakeHuman twins directly. Saved under the review
 ## names (no size suffix), same as the character pass.
 func _capture_real_people(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false)
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
+	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
+	# V3 crown views: high three-quarter shots of each twin's head so the
+	# hair covering the crown and the hairline can be judged directly.
+	for key in ["ciro", "rio"]:
+		var tw := showcase.get(key) as Node3D
+		if tw == null:
+			continue
+		var hp := tw.global_position + Vector3(0, 1.70, 0)
+		var fwd := tw.global_transform.basis.z.normalized()
+		var side := tw.global_transform.basis.x.normalized()
+		var cam := hp + fwd * 0.55 + side * 0.30 + Vector3(0, 0.55, 0)
+		await _take(capture_cam, cam, hp, out_dir + "/" + key + "-crown.png")
 ## Puffle fix captures: the rebuilt puffle at the realism pass's exact
 ## portrait framing (R6), plus a two-shot beside Ciro for scale.
 func _capture_puffle_fix(out_dir: String) -> void:
+	GameState.day_time = 10.8
+	_mood = "clear"
+	GameState.in_subway = false
+	transit.el_train.debug_goto_station(0)
+	player.visible = false
+	_set_showcase_labels(false) # portraits read better without name billboards
+	# hold the puffle still, facing front, so the portrait shows the design
+	var pf := showcase.get("puffle") as ArmyPuffle
+	if pf:
+		pf.set_process(false)
+		var pb := pf.get_child(0) as Node3D # _body, added first in _build_body
+		if pb:
+			pb.rotation.y = 0.0
+			pb.position.y = 0.0
+	# P1 — the puffle close-up: identical framing to realism R6
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "puffle-closeup")
+	# P2 — in the world beside Ciro on the platform, for scale: shot from
+	# the west end (Ciro's front), puffle mid-ground at his side
+	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
+	_set_showcase_labels(true)
+	player.visible = true
 ## Vehicle pass captures: a fixed showcase of cars on Centro's centre-cross
 ## road — same spawns, same cameras every run, so the before/after shots of
 ## the car rebuild compare honestly. Cars are spawned parked (mode stays
@@ -1648,6 +1691,10 @@ func _capture_vehicles(out_dir: String) -> void:
 ## pass's R3/R4/R5 camera setups, so Solo can compare before/after
 ## directly. Saved under the review names (no size suffix).
 func _capture_character(out_dir: String) -> void:
+	# STACK REPAIR: bodiless stub on the stack head (same merge damage
+	# as _capture_real_people/_capture_puffle_fix) — minimal body so the
+	# stack parses; the character-pass shots live in that pass's copy.
+	print("CAPTURE character: no-op on the main stack (see character pass) -> ", out_dir)
 ## Building pass captures: the grain fix + facade treatment, shot from
 ## the SAME angles as earlier passes so Solo can compare directly —
 ## B1 is the realism pass's El-street camera, B5 is the detail pass's
@@ -1659,54 +1706,6 @@ func _capture_building(out_dir: String) -> void:
 	GameState.in_subway = false
 	transit.el_train.debug_goto_station(0)
 	player.visible = false
-	_set_showcase_labels(false)
-	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
-	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
-	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
-	# V3 crown views: high three-quarter shots of each twin's head so the
-	# hair covering the crown and the hairline can be judged directly.
-	for key in ["ciro", "rio"]:
-		var tw := showcase.get(key) as Node3D
-		if tw == null:
-			continue
-		var hp := tw.global_position + Vector3(0, 1.70, 0)
-		var fwd := tw.global_transform.basis.z.normalized()
-		var side := tw.global_transform.basis.x.normalized()
-		var cam := hp + fwd * 0.55 + side * 0.30 + Vector3(0, 0.55, 0)
-		await _take(capture_cam, cam, hp, out_dir + "/" + key + "-crown.png")
-	_set_showcase_labels(false) # portraits read better without name billboards
-	# hold the puffle still, facing front, so the portrait shows the design
-	var pf := showcase.get("puffle") as ArmyPuffle
-	if pf:
-		pf.set_process(false)
-		var pb := pf.get_child(0) as Node3D # _body, added first in _build_body
-		if pb:
-			pb.rotation.y = 0.0
-			pb.position.y = 0.0
-	# P1 — the puffle close-up: identical framing to realism R6
-	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-48.6, 8.50, -3.65), Vector3(-49.45, 8.12, -4.75), out_dir, "puffle-closeup")
-	# P2 — in the world beside Ciro on the platform, for scale: shot from
-	# the west end (Ciro's front), puffle mid-ground at his side
-	await _shot_at("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-54.6, 9.25, -3.3), Vector3(-50.2, 8.75, -5.25), out_dir, "puffle-with-ciro")
-	_set_showcase_labels(true)
-	player.visible = true
-
-	_set_showcase_labels(false)
-	# Ciro close first (same setup as realism R4), then Rio (R5), then
-	# the twins (R3) — close-ups are the point of this pass.
-	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-52.9, 9.50, -5.12), Vector3(-51.50, 9.34, -5.60), out_dir + "/ciro-closeup.png")
-	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-51.3, 9.48, -4.60), Vector3(-50.25, 9.33, -5.92), out_dir + "/rio-closeup.png")
-	await _shot_file("liberty", Vector3(-44.0, 8.3, -4.9), Vector3(-55.2, 9.32, -2.9), Vector3(-50.6, 9.05, -5.85), out_dir + "/twins.png")
-	_set_showcase_labels(true)
-	player.visible = true
-
-func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, path: String) -> void:
-	var d: Dictionary = GameState.district_by_id[district_id]
-	var c := Vector3(float(d["x"]), 0, float(d["z"]))
-	player.global_position = c + player_off
-	_update_proximity(true)
-	_update_environment(0.016)
-	await _take(capture_cam, c + cam_pos, c + look, path)
 	# B1 — Liberty street under the El, realism R2's exact camera
 	await _shot_at("liberty", Vector3(-38.0, 0.2, 6.0), Vector3(-47.5, 1.9, 7.5), Vector3(-30.5, 3.4, -8.0), out_dir, "building-street")
 	# B2 — close on a tenement facade: brick at world scale, framed
@@ -1737,11 +1736,15 @@ func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look
 	await _take(capture_cam, cw_c() + Vector3(72.5, 4.2, 5.5), cw_c() + Vector3(96.0, 2.0, 0.0), out_dir + "/building-causeway-844x390.png")
 	deck_proof.queue_free()
 
-## Nature pass captures: inside the Sierra Negra grove, at the Colinas
-## park pond, among the Glow Forest's alien trees, and one wide over
-## the Sierra forest edge. Camera positions are district-local, like
-## _shot_at's convention. Output names are the pass's required set:
-## forest.png, pond.png, alien-trees.png, nature-wide.png.
+func _shot_file(district_id: String, player_off: Vector3, cam_pos: Vector3, look: Vector3, path: String) -> void:
+	var d: Dictionary = GameState.district_by_id[district_id]
+	var c := Vector3(float(d["x"]), 0, float(d["z"]))
+	player.global_position = c + player_off
+	_update_proximity(true)
+	_update_environment(0.016)
+	await _take(capture_cam, c + cam_pos, c + look, path)
+
+
 func _capture_nature(out_dir: String) -> void:
 	GameState.day_time = 10.5
 	_mood = "clear"
@@ -1873,6 +1876,216 @@ func _take(cam: Camera3D, pos: Vector3, look: Vector3, path: String) -> void:
 		hud.clear_toasts()
 	cam.global_position = pos
 	cam.look_at(look, Vector3.UP)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var err := img.save_png(path)
+	print("SHOT ", path, " err=", err, " size=", img.get_size())
+
+## Mapshot mode:  godot --path . -- --mapshot --out=/abs/dir
+## STACK REPAIR: the --mapshot dispatch in _ready() survived on this
+## stack but the function itself was lost in a merge (it exists in no
+## working copy). Minimal real version: open the HUD's full map, let it
+## draw, save one screenshot, quit.
+func _run_mapshot() -> void:
+	var out_dir := "/tmp"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+	await get_tree().create_timer(1.5).timeout
+	hud.creator_panel.hide()
+	player.controls_locked = true
+	hud.set_map_open(true)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var err := img.save_png(out_dir + "/map.png")
+	print("MAPSHOT ", out_dir + "/map.png", " err=", err, " size=", img.get_size())
+	get_tree().quit()
+
+# ------------------------------------------------------------ feet check
+## Feet/ground collision check (main stack):  godot --path . -- --feet --out=/abs/dir
+## Boots the real game (physics live, a low feet-level camera), rests the
+## player on grass / road / sidewalk, walks a line crossing grass ->
+## sidewalk -> road -> sidewalk -> grass (curb steps both ways), rests an
+## NPC on the sidewalk, then checks an interior floor and the club dance
+## stage. Prints resting Y vs each visual surface top and saves feet
+## close-up screenshots. A character is planted when its origin Y (the
+## capsule bottom = the models' sole plane) equals the surface top.
+## Surface tops on THIS stack: grass -0.01, road -0.005, sidewalk 0.14.
+var _feet_cam: Camera3D
+
+func _run_feet_check() -> void:
+	var out_dir := "/tmp"
+	var phase := "all"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+		if a.begins_with("--phase="):
+			phase = a.trim_prefix("--phase=")
+	await get_tree().create_timer(1.5).timeout
+	hud.creator_panel.hide()
+	player.controls_locked = false
+	player.cam.current = false
+	_feet_cam = Camera3D.new()
+	_feet_cam.fov = 55.0
+	add_child(_feet_cam)
+	_feet_cam.current = true
+	var solara: Dictionary = GameState.district_by_id.get("solara", {})
+	var cx := float(solara.get("x", 0))
+	var cz := float(solara.get("z", 150))
+	print("FEET_CHECK centre=", Vector3(cx, 0, cz), " model=", GameState.model_choice, " phase=", phase)
+	if phase == "npc":
+		await _feet_npc_part(cx, cz, out_dir)
+		print("FEET_DONE")
+		get_tree().quit()
+		return
+	if phase == "npcrest":
+		var npc2 := _feet_find_npc()
+		if npc2:
+			var np2 := Vector3(cx + 7.4, 0.8, cz + 16.0)
+			npc2.global_position = np2
+			npc2.velocity = Vector3.ZERO
+			npc2.waypoints = [np2 + Vector3(0, -0.66, 0), np2 + Vector3(0, -0.66, 6.0)]
+			npc2.wp_i = 0
+			await get_tree().create_timer(1.2).timeout
+			print("FEET_NPC pos=", npc2.global_position, " y=", snappedf(npc2.global_position.y, 0.001),
+				" expect=0.14")
+			await _feet_shot_at(npc2.global_position, out_dir + "/feet-npc-sidewalk.png")
+		else:
+			print("FEET_NPC none active")
+		print("FEET_DONE")
+		get_tree().quit()
+		return
+	if phase == "interior":
+		await _feet_interior_part(solara, out_dir)
+		print("FEET_DONE")
+		get_tree().quit()
+		return
+	await _feet_rest(Vector3(cx + 13.0, 0.8, cz + 33.0), "grass", -0.01)
+	await _feet_shot(out_dir + "/feet-grass.png")
+	await _feet_rest(Vector3(cx + 3.0, 0.8, cz + 3.0), "road", -0.005)
+	await _feet_shot(out_dir + "/feet-road.png")
+	await _feet_rest(Vector3(cx + 7.4, 0.8, cz + 20.0), "sidewalk", 0.14)
+	await _feet_shot(out_dir + "/feet-sidewalk.png")
+	# walk the crossing line at x = centre+3, heading -z from z = centre+20
+	player.global_position = Vector3(cx + 3.0, 0.3, cz + 20.0)
+	player.velocity = Vector3.ZERO
+	player.yaw = 0.0
+	await get_tree().create_timer(0.5).timeout
+	print("FEET_WALK begin pos=", player.global_position)
+	GameState.touch_move = Vector2(0, -1)
+	var t := 0.0
+	while t < 9.0:
+		await get_tree().create_timer(0.25).timeout
+		t += 0.25
+		var p := player.global_position
+		print("FEET_TRACE t=", snappedf(t, 0.01), " pos=", p, " y=", snappedf(p.y, 0.001),
+			" on_floor=", player.is_on_floor())
+	GameState.touch_move = Vector2.ZERO
+	print("FEET_WALK end pos=", player.global_position)
+	print("FEET_DONE")
+	get_tree().quit()
+
+func _feet_npc_part(cx: float, cz: float, out_dir: String) -> void:
+	# the 0.15 curb: at x = centre+9.5 a -z walk crosses grass (-0.01) ->
+	# sidewalk band (0.14) -> road (-0.005). Player first, then an NPC on
+	# the same line, then the NPC resting on the sidewalk strip.
+	player.global_position = Vector3(cx + 9.5, 0.3, cz + 12.0)
+	player.velocity = Vector3.ZERO
+	player.yaw = 0.0
+	await get_tree().create_timer(0.5).timeout
+	GameState.touch_move = Vector2(0, -1)
+	var tx := 0.0
+	while tx < 4.5:
+		await get_tree().create_timer(0.25).timeout
+		tx += 0.25
+		var px := player.global_position
+		print("FEET_X_TRACE t=", snappedf(tx, 0.01), " pos=", px, " y=", snappedf(px.y, 0.001),
+			" on_floor=", player.is_on_floor())
+	GameState.touch_move = Vector2.ZERO
+	var npc := _feet_find_npc()
+	if npc:
+		npc.global_position = Vector3(cx + 9.5, 0.3, cz + 12.0)
+		npc.velocity = Vector3.ZERO
+		npc.waypoints = [Vector3(cx + 9.5, 0.14, cz - 20.0)]
+		npc.wp_i = 0
+		var tn := 0.0
+		while tn < 8.0:
+			await get_tree().create_timer(0.4).timeout
+			tn += 0.4
+			var pn := npc.global_position
+			print("FEET_NPC_TRACE t=", snappedf(tn, 0.01), " pos=", pn, " y=", snappedf(pn.y, 0.001),
+				" on_floor=", npc.is_on_floor())
+		var np := Vector3(cx + 7.4, 0.8, cz + 16.0)
+		npc.global_position = np
+		npc.velocity = Vector3.ZERO
+		npc.waypoints = [np + Vector3(0, -0.66, 0), np + Vector3(0, -0.66, 6.0)]
+		npc.wp_i = 0
+		await get_tree().create_timer(1.2).timeout
+		print("FEET_NPC pos=", npc.global_position, " y=", snappedf(npc.global_position.y, 0.001),
+			" expect=0.14")
+		await _feet_shot_at(npc.global_position, out_dir + "/feet-npc-sidewalk.png")
+	else:
+		print("FEET_NPC none active")
+
+func _feet_interior_part(solara: Dictionary, out_dir: String) -> void:
+	# interior floor
+	interior.enter({"kind": "store", "bname": "Feet Check Store"}, solara, player.global_position, player)
+	await get_tree().create_timer(0.8).timeout
+	print("FEET_INTERIOR y=", snappedf(player.global_position.y, 0.001),
+		" expect=", InteriorRoom.ORIGIN.y)
+	await _feet_shot(out_dir + "/feet-interior.png")
+	interior.exit(player)
+	await get_tree().create_timer(0.5).timeout
+	# club dance stage: enter, then walk -z onto the raised platform
+	interior.enter({"kind": "club", "bname": "Feet Check Club"}, solara, player.global_position, player)
+	await get_tree().create_timer(0.8).timeout
+	print("FEET_CLUB floor y=", snappedf(player.global_position.y, 0.001),
+		" expect=", InteriorRoom.ORIGIN.y)
+	GameState.touch_move = Vector2(0, 1) # yaw is PI inside: back-input walks -z, toward the stage
+	var t2 := 0.0
+	while t2 < 2.6:
+		await get_tree().create_timer(0.25).timeout
+		t2 += 0.25
+		var p2 := player.global_position
+		print("FEET_CLUB_TRACE t=", snappedf(t2, 0.01), " pos=", p2, " y=", snappedf(p2.y, 0.001))
+	GameState.touch_move = Vector2.ZERO
+	print("FEET_CLUB stage y=", snappedf(player.global_position.y, 0.001),
+		" expect=", InteriorRoom.ORIGIN.y + 0.255)
+	await _feet_shot(out_dir + "/feet-club-stage.png")
+
+func _feet_rest(pos: Vector3, label: String, expect: float) -> void:
+	# independent probe: what does a ray straight down hit at this spot?
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(pos + Vector3(0, 2.5, 0), pos + Vector3(0, -2.5, 0), 1)
+	var hit := space.intersect_ray(q)
+	var hit_y := "none"
+	if not hit.is_empty():
+		hit_y = str(snappedf((hit["position"] as Vector3).y, 0.001))
+	player.global_position = pos
+	player.velocity = Vector3.ZERO
+	await get_tree().create_timer(0.7).timeout
+	var y := player.global_position.y
+	print("FEET_REST ", label, " y=", snappedf(y, 0.001), " expect=", expect,
+		" delta=", snappedf(y - expect, 0.001), " on_floor=", player.is_on_floor(),
+		" ray_top=", hit_y)
+
+func _feet_find_npc() -> ArmyNPC:
+	for id in active_districts:
+		for n in active_districts[id]:
+			if n is ArmyNPC:
+				return n
+	return null
+
+func _feet_shot(path: String) -> void:
+	await _feet_shot_at(player.global_position, path)
+
+func _feet_shot_at(feet: Vector3, path: String) -> void:
+	_feet_cam.global_position = feet + Vector3(1.25, 0.38, 1.25)
+	_feet_cam.look_at(feet + Vector3(0, 0.16, 0), Vector3.UP)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw

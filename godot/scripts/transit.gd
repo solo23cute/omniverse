@@ -37,6 +37,12 @@ const EL_STOPS := [
 # plus a small overhang at each end so the ends read as finished.
 const EL_SPAN := 228.0
 const SUB_STATIONS := [-42.0, 42.0]          # local x of the subway halls
+# STACK REPAIR: map_data.gd (map-style pass) indexes EL_STATIONS[0]/[1]
+# for its Liberty West / Liberty East line endpoints; this transit
+# generation names its stops EL_STOPS, so the const the map pass expects
+# was missing and the stack would not parse. Values are the Liberty
+# West / East entries of EL_STOPS.
+const EL_STATIONS := [-42.0, 42.0]           # local x of the Liberty El stations
 
 var el_train: ArmyTrain
 var sub_train: ArmyTrain
@@ -401,6 +407,10 @@ func _build_el_station(parent: Node, c: Vector3, sx: float, name: String, idx: i
 	house.position = Vector3(-out_dir * 6.0, 0, -10.8)
 	g.add_child(house)
 	Army.box(house, Vector3(11, 0.25, 5.6), Vector3(0, 0.12, 0), conc)
+	# GROUND-COLLISION FIX (Solo, 2026-12-30): the station-house floor
+	# slab was visual-only — feet sank ~0.25 through it to the street
+	# plane. Collider matches the slab exactly (top 0.245).
+	Army.collide(body, Vector3(11, 0.25, 5.6), Vector3(-out_dir * 6.0, 0.12, -10.8))
 	Army.box(house, Vector3(11, 3.6, 0.35), Vector3(0, 1.8, -2.65), conc)
 	Army.collide(body, Vector3(11, 3.6, 0.35), Vector3(-out_dir * 6.0, 1.8, -13.45))
 	for px in [-5.2, 5.2]:
@@ -483,7 +493,10 @@ func _build_subway(parent: Node) -> void:
 	var floor_mat := Army.pbr("concrete", Color(0.42, 0.42, 0.45), Vector3(10, 6, 10))
 	# one long hall at track level: floor slab, tiled walls, ceiling
 	Army.box(g, Vector3(120, 0.3, 15), Vector3(0, -0.15, 0), floor_mat)
-	Army.collide(body, Vector3(120, 1, 15), Vector3(0, -0.6, 0))
+	# GROUND-COLLISION FIX (Solo, 2026-12-30): hall floor collider
+	# topped out 0.10 under the visible floor; centre -0.5 puts its
+	# top exactly at the floor surface (0.0).
+	Army.collide(body, Vector3(120, 1, 15), Vector3(0, -0.5, 0))
 	Army.box(g, Vector3(120, 5.6, 0.4), Vector3(0, 2.8, 7.5), tile)
 	Army.collide(body, Vector3(120, 5.6, 0.4), Vector3(0, 2.8, 7.5))
 	Army.box(g, Vector3(120, 5.6, 0.4), Vector3(0, 2.8, -7.5), tile2)

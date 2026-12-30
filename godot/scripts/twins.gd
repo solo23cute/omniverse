@@ -97,7 +97,7 @@ static func build(parent: Node, pos: Vector3, kind: String, facing: float) -> No
 			root.set_meta("has_vela", true)
 			root.set_meta("has_long_hair", true)
 		else:
-			_glasses(skel)
+			_glasses_skel(skel)
 			root.set_meta("has_glasses", true)
 	Army.label3d(root, "Ciro Ferreira" if kind == "ciro" else "Rio Ferreira",
 		Vector3(0, 2.02, 0), 64, Color(0.85, 0.92, 1.0), 0.0055)
@@ -199,7 +199,12 @@ static func _long_hair(skel: Skeleton3D) -> void:
 ## Rio's glasses: round dark frames, real transparent lenses, a bridge and
 ## temple arms running back to the ears — on the Head bone, centred on the
 ## eye line measured from the model (eyes at y +0.038, z +0.083).
-static func _glasses(skel: Skeleton3D) -> void:
+## STACK REPAIR: renamed from _glasses — this file carries two merged
+## generations of the glasses builder (one on the model root, one on the
+## Head bone) and GDScript has no overloads, so the duplicate name kept
+## the stack from parsing. Both implementations and both call sites are
+## preserved; only this one's name changed.
+static func _glasses_skel(skel: Skeleton3D) -> void:
 	var head := _attach(skel, "Head", Vector3(0, 0.030, 0.090))
 	var frame := Army.plain(Color(0.05, 0.05, 0.07), 0.35, 0.6)
 	var lens := StandardMaterial3D.new()
@@ -276,3 +281,53 @@ static func _vela(root: Node3D) -> void:
 	# a faint blue seam down the scabbard — the seal, visible up close
 	Army.box(back, Vector3(0.006, 0.66, 0.002), Vector3(0, -0.085, 0.017),
 		Army.emissive(Color(0.20, 0.45, 1.0), 0.55))
+
+# ---------------------------------------------------------------------------
+# STACK REPAIR: plumbing helpers this file's own body calls (_attach,
+# _dup_surface_mat, _find_mesh, _find_skeleton) were lost from this copy
+# in a merge; restored verbatim from the glass-interiors copy of this
+# same file, where the same generation of the twins builder is complete.
+const SURFACE_FALLBACK := {"Skin": 0, "Eyes": 2, "Shoes": 7, "Outfit": 8, "Hair": 9}
+
+static func _surface(mi: MeshInstance3D, mat_name: String) -> int:
+	for i in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(i)
+		if m != null and m.resource_name == mat_name:
+			return i
+	return int(SURFACE_FALLBACK.get(mat_name, -1))
+
+static func _dup_surface_mat(mi: MeshInstance3D, mat_name: String) -> StandardMaterial3D:
+	var i := _surface(mi, mat_name)
+	if i < 0 or i >= mi.mesh.get_surface_count():
+		return null
+	var base := mi.mesh.surface_get_material(i) as StandardMaterial3D
+	if base == null:
+		return null
+	var m := base.duplicate() as StandardMaterial3D
+	mi.set_surface_override_material(i, m)
+	return m
+
+static func _attach(skel: Skeleton3D, bone: String, pos: Vector3) -> BoneAttachment3D:
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = bone
+	skel.add_child(ba)
+	ba.position = pos
+	return ba
+
+static func _find_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 1:
+		return n
+	for c in n.get_children():
+		var f := _find_mesh(c)
+		if f:
+			return f
+	return null
+
+static func _find_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var f := _find_skeleton(c)
+		if f:
+			return f
+	return null

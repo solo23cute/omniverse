@@ -25,6 +25,9 @@ var controls_locked := false   # creator panel / interior menus open
 func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1 | 2
+	# GROUND-COLLISION FIX (Solo, 2026-12-30): snap keeps the feet
+	# glued through small drops so curbs read as steps, not bumps.
+	floor_snap_length = 0.30
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.32
@@ -161,7 +164,10 @@ func _physics_process(delta: float) -> void:
 			var want_yaw := atan2(-input_dir.x, input_dir.y) + PI
 			yaw = lerp_angle(yaw, want_yaw, 3.5 * delta)
 
-	swimming = global_position.y < -0.25
+	# GROUND-COLLISION FIX: interiors live at y = -300, far below the
+	# swim line — indoors the player "swam" and floated up through the
+	# ceiling. Never swim inside a building.
+	swimming = global_position.y < -0.25 and not GameState.in_interior
 	var running := (Input.is_action_pressed("sprint") or GameState.touch_run) and not swimming
 	var speed := walk_speed
 	if running:
@@ -202,4 +208,37 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, speed)
 		if anim and anim.current_animation != "Idle":
 			anim.play("Idle")
+	_grounded_move()
+
+## Step-up assist: city curbs (sidewalk 0.15 from grass, station slab
+## 0.19, club stage 0.26) are steeper than the capsule's round bottom can
+## climb (the curb edge meets the capsule at ~58 degrees, past
+## floor_max_angle), so without this the player bonks on every curb.
+## When a grounded horizontal move is blocked, lift the body by
+## STEP_HEIGHT and re-run the move from the lifted pose: as the capsule
+## crosses the edge its support becomes the step's top face and gravity
+## + floor snap settle it there. A tall wall still blocks the re-run —
+## the body just falls back to the floor it came from.
+const STEP_HEIGHT := 0.30
+
+func _grounded_move() -> void:
+	if swimming or velocity.y > 0.5:
+		move_and_slide()
+		return
+	var intent := velocity
+	var start := global_position
+	var was_floor := is_on_floor()
+	var want := Vector3(intent.x, 0.0, intent.z) * get_physics_process_delta_time()
 	move_and_slide()
+	if not was_floor or want.length() < 0.002 or not is_on_wall():
+		return
+	var got := Vector3(global_position.x - start.x, 0.0, global_position.z - start.z)
+	if got.length() >= want.length() * 0.8:
+		return
+	global_position = start
+	velocity = intent
+	move_and_collide(Vector3.UP * STEP_HEIGHT)
+	velocity = intent
+	move_and_slide()
+	velocity.x = intent.x
+	velocity.z = intent.z

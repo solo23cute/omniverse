@@ -14,6 +14,7 @@ signal request_respray
 const ORIGIN := Vector3(0, -300, 0)
 var props_root: Node3D
 var clerk: Node3D
+var shell_body: StaticBody3D # kept so per-kind props (club stage) can add colliders
 var current: Dictionary = {}        # the building we're inside
 var current_district: Dictionary = {}
 var return_pos := Vector3.ZERO
@@ -32,7 +33,11 @@ func _build_shell() -> void:
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add_child(body)
-	Army.collide(body, Vector3(26, 1, 19), Vector3(0, -0.55, 0))
+	shell_body = body
+	# GROUND-COLLISION FIX (Solo, 2026-12-30): the floor collider
+	# topped out 0.05 UNDER the visible floor (centre -0.55); centre
+	# -0.50 puts its top exactly at the floor surface (0.0).
+	Army.collide(body, Vector3(26, 1, 19), Vector3(0, -0.50, 0))
 	var wall := Army.plain(Color(0.78, 0.74, 0.70), 0.9)
 	Army.box(self, Vector3(26, 4.4, 0.4), Vector3(0, 2.2, -9.5), wall)
 	Army.collide(body, Vector3(26, 4.4, 0.4), Vector3(0, 2.2, -9.5))
@@ -158,6 +163,11 @@ func _dress(kind: String, _district: Dictionary) -> void:
 					Army.plain(Color(0.05, 0.05, 0.05), 0.9))
 		"club":
 			Army.box(props_root, Vector3(9, 0.25, 7), Vector3(0, 0.13, -2.0), Army.emissive(Color(0.8, 0.2, 0.9), 0.7))
+			# GROUND-COLLISION FIX: the dance stage was visual-only —
+			# dancers sank through it to the room floor. Collider
+			# matches the visual box exactly (top 0.255).
+			if shell_body:
+				Army.collide(shell_body, Vector3(9, 0.25, 7), Vector3(0, 0.13, -2.0))
 			for i in 3:
 				var ball := MeshInstance3D.new()
 				var sm := SphereMesh.new()
