@@ -1,28 +1,67 @@
 class_name ArmyPuffle
 extends Node3D
-## A puffle — SpriteHollow's alien creature, visiting Armyverse as a pet
-## (the pet system in docs/FEATURES-BY-GAME.md).
+## A puffle — Solo's alien creature, in Armyverse as a pet (the pet system
+## in docs/FEATURES-BY-GAME.md).
 ##
-## PUFFLE FIX (Solo's verdict, 2026-12-25): the realism-pass puffle had
-## drifted into a generic fuzz-ball that didn't read as Solo's puffles.
-## This rebuild follows the established design — the Puffle Rush 3D
-## puffle as built in the Super Bear Rush proof (course.gd
-## _make_puffle_visual), cross-checked against the Puffle Rush face
-## texture (puffle_face.png) and the SpriteHollow collection sheet:
-##   * squashed round body (scale 1, 0.88, 1) resting ON the ground —
-##     no feet, the body itself sits on the floor
-##   * pale cream belly patch on the lower front, whatever the body colour
-##   * THREE tapered tuft spikes on top in a CONTRASTING tuft colour
-##   * small eyes: a white ball with a plain near-black OVAL pupil and
-##     one tiny white highlight dot low in the pupil — no coloured iris,
-##     no anime shine
-##   * NO ears, NO fangs, NO blush cheeks — none of those are puffle parts
-##   * NO fresnel fuzz shell: the silhouette stays clean like the design;
-##     the alien-creature detail lives in a fine coat grain instead
-## Puffles are Solo's ALIEN creatures: their own design, rendered with
-## real detail — never Earth animals, never a generic plush ball.
+## REAL MODEL PASS (Solo's direction, 2026-12-25): PR #42's code-built
+## puffle was rejected — "that does not look like a Puffle." So the code
+## body is GONE. Every puffle in Armyverse is now the ACTUAL 3D model from
+## Solo's own Puffle Rush / Candy Rush files (the model registry in the
+## Puffle Rush web build — assets/characters/*.glb + the root pet GLBs).
+## The hero model is "puffle" — characters/puffle.glb, the model literally
+## named Puffle, bound in Puffle Rush to the pet "Classic Puffle — The
+## original." ALL puffle types ride on these real models; per-type colour
+## variants tint a model's own materials (exactly how Puffle Rush tints
+## its white player puffle for skins).
 ##
-## Everything is procedural (code only); no new binaries.
+## The models ship as .glb.b64 text (base64) because the GitHub push path
+## is UTF-8-only; they are decoded here and imported with GLTFDocument.
+## Oversize models ship as concatenated base64 parts (<file>.part0,
+## .part1, ...) which _state_for joins back together before decoding.
+##
+## TEXTURE-REPAIR PASS (2026-12-25, docs/PUFFLE-REAL-MODEL.md): the first
+## import's density pass decimated the scanned models by clustering
+## vertices on position alone, which welded their UV islands together —
+## in game the textures read as cracked/mosaic and the painted eyes were
+## mangled (Solo's verdict). The models were re-imported faithfully:
+## Draco/meshopt/quantized streams decoded losslessly (interleaved
+## strides honoured), reduction done with an attribute-aware simplifier
+## that weights UV error heavily so islands survive, and textures taken
+## from the originals at working resolution (WebP decoded losslessly to
+## PNG/JPEG — Godot's runtime importer cannot read WebP). Every model's
+## face close-up was render-compared against its untouched source.
+##
+## There is NO code-built fallback: if a model fails to load, the puffle
+## reports model_loaded=false (the smoke test fails) instead of quietly
+## substituting a lookalike.
+
+const MODEL_DIR := "res://assets/models/puffles/"
+## key -> [file, display name] — the full model-backed pet registry from
+## Puffle Rush (which inherited the Candy Rush characters as pets).
+const MODELS := {
+	"puffle": ["puffle.glb.b64", "Classic Puffle"],
+	"puffle2": ["puffle2.glb.b64", "Puffle Two"],
+	"puffle_new": ["puffle_new.glb.b64", "New Puffle"],
+	"puffle_copy": ["puffle_copy.glb.b64", "Puffle Copy"],
+	"white": ["white.glb.b64", "Puffle Rush Puffle"],
+	"blue_puffle": ["blue_puffle.glb.b64", "Blue Puffle"],
+	"bunny": ["bunny.glb.b64", "Bunny Puffle"],
+	"crystal_creature": ["crystal_creature.glb.b64", "Crystal Creature"],
+	"donut_sphere": ["donut_sphere.glb.b64", "Donut Sphere"],
+	"fluffy_creature": ["fluffy_creature.glb.b64", "Fluffy Creature"],
+	"galaxy_ram": ["galaxy_ram.glb.b64", "Galaxy Ram"],
+	"penguin": ["penguin.glb.b64", "Penguin Puffle"],
+	"cute_penguin": ["cute_penguin.glb.b64", "Cute Penguin"],
+	"pink_fluffy": ["pink_fluffy.glb.b64", "Pink Fluffy"],
+	"sprite": ["sprite.glb.b64", "Sprite Puffle"],
+	"confetti": ["confetti.glb.b64", "Confetti Puffle"],
+	"glitter": ["glitter.glb.b64", "Glitter Puffle"],
+}
+## Every pet stands this tall in the world — knee height next to Ciro,
+## the scale the puffle-fix captures established.
+const TARGET_HEIGHT := 0.62
+
+static var _states: Dictionary = {} # model key -> GLTFState (or null)
 
 var _t := 0.0
 var _hop_at := 5.0
@@ -31,23 +70,37 @@ var _body: Node3D
 var _held := false
 var _rng := RandomNumberGenerator.new()
 
-static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78),
-		companion: Dictionary = {}) -> ArmyPuffle:
+## body_col tints the model's own materials (WHITE = the model's natural
+## colours, untouched). tuft_col is kept for signature compatibility with
+## the old code-built puffle; the real models carry their own tufts, so it
+## no longer applies. model_key picks which real model; label_text
+## overrides the billboard name.
+static func build(parent: Node, pos: Vector3, body_col := Color.WHITE,
+		tuft_col = Color.WHITE, model_key := "puffle",
+		label_text := "") -> ArmyPuffle:
 	var p := ArmyPuffle.new()
 	p.position = pos
 	parent.add_child(p)
-	if companion.is_empty():
-		p._build_body(body_col)
+	# STACK REPAIR: main.gd on the nature stack also calls build() with
+	# a companion Dictionary in the tuft_col slot (the Puffle World herd,
+	# PR #48) — dispatch on the argument type so both call generations
+	# work; the companion builder is grafted below.
+	if tuft_col is Dictionary:
+		p._build_companion(tuft_col)
 	else:
-		p._build_companion(companion)
+		p._build_body(body_col, model_key, label_text)
 	return p
 
 ## Companion Puffles (DESIGN.md §8): the approved one-true-body GLB,
 ## shipped as base64 text and loaded at runtime via GLTFDocument
 ## (PR #45's pattern). Body geometry is never touched here — the model
-## is only scaled (uniformly) and placed. Falls back to the procedural
-## body if the model file cannot be read, so a missing asset never
-## breaks the world.
+## is only scaled (uniformly) and placed. Falls back to the hero model
+## if the companion file cannot be read, so a missing asset never
+## breaks the world. (Grafted from this stack's own earlier puffle.gd
+## generation during the stack repair; the file it lived in had been
+## mangled by a merge — see the note in build() above.)
+var _base_y := 0.0
+
 func _build_companion(companion: Dictionary) -> void:
 	_rng.randomize()
 	_base_y = position.y
@@ -78,103 +131,152 @@ func _build_companion(companion: Dictionary) -> void:
 					_body.add_child(scene)
 					loaded = true
 	if not loaded:
-		_build_body(Color(0.42, 0.30, 0.78))
+		_build_body(Color(0.42, 0.30, 0.78), "puffle", "")
 		return
 	var tinfo: Dictionary = ArmyCompanions.TYPES.get(type_id, {})
 	Army.label3d(self, String(tinfo.get("display", type_id.capitalize())),
 		Vector3(0, 0.86, 0), 56, Color(0.85, 0.80, 1.0), 0.005)
 
-func _build_body(body_col: Color) -> void:
-## body_col is the type's fluff colour; tuft_col its contrasting tuft /
-## accent colour (SpriteHollow palettes carry both per type — e.g. the
-## violet puffle wears a yellow tuft, like Charm and Potion on the
-## collection sheet).
-static func build(parent: Node, pos: Vector3, body_col := Color(0.42, 0.30, 0.78),
-		tuft_col := Color(0.98, 0.80, 0.25)) -> ArmyPuffle:
-	var p := ArmyPuffle.new()
-	p.position = pos
-	parent.add_child(p)
-	p._build_body(body_col, tuft_col)
-	return p
+static func _state_for(model_key: String) -> GLTFState:
+	if _states.has(model_key):
+		return _states[model_key]
+	var info: Array = MODELS.get(model_key, MODELS["puffle"])
+	var path := MODEL_DIR + String(info[0])
+	var state: GLTFState = null
+	var text := ""
+	# Oversize models ship as concatenated base64 parts; parts win over a
+	# stale single file so a split model can never be shadowed by one.
+	var pi := 0
+	while true:
+		var pf := FileAccess.open(path + ".part" + str(pi), FileAccess.READ)
+		if pf == null:
+			break
+		text += pf.get_as_text().strip_edges()
+		pi += 1
+	if text == "":
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			text = f.get_as_text().strip_edges()
+	if text != "":
+		var raw := Marshalls.base64_to_raw(text)
+		if raw.size() > 0:
+			var doc := GLTFDocument.new()
+			var st := GLTFState.new()
+			if doc.append_from_buffer(raw, "", st) == OK:
+				state = st
+	if state == null:
+		push_warning("ArmyPuffle: could not load real model " + path)
+	_states[model_key] = state
+	return state
 
-func _build_body(body_col: Color, tuft_col: Color) -> void:
+func _build_body(body_col: Color, model_key: String, label_text: String) -> void:
 	_rng.randomize()
 	_body = Node3D.new()
 	add_child(_body)
-	# ---- coat: fine grain only — detail without the fuzz-ball silhouette
-	var coat := Army.coat_maps(5177)
-	var fur := StandardMaterial3D.new()
-	fur.albedo_color = body_col
-	fur.albedo_texture = coat["albedo"]
-	fur.normal_enabled = true
-	fur.normal_texture = coat["normal"]
-	fur.normal_scale = 0.32
-	fur.roughness = 0.92
-	fur.uv1_scale = Vector3(2.5, 2.5, 2.5)
-	# ---- body: the squashed round puffle body, resting on the ground
-	var body := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.32
-	sm.height = 0.64
-	sm.radial_segments = 36
-	sm.rings = 24
-	body.mesh = sm
-	body.scale = Vector3(1.0, 0.88, 1.0)
-	body.position.y = 0.282 # bottom of the squash sits at y = 0
-	body.material_override = fur
-	_body.add_child(body)
-	# ---- belly patch: pale cream, low on the front, every type
-	var belly := MeshInstance3D.new()
-	var bm := SphereMesh.new()
-	bm.radius = 0.216
-	bm.height = 0.432
-	bm.radial_segments = 28
-	bm.rings = 18
-	belly.mesh = bm
-	belly.scale = Vector3(1.0, 0.85, 0.55)
-	belly.position = Vector3(0, 0.227, 0.205)
-	belly.material_override = Army.plain(Color(0.99, 0.97, 0.92), 0.85)
-	_body.add_child(belly)
-	# ---- eyes: white ball + near-black oval pupil + one low highlight
-	# (the Puffle Rush face texture) — small, centred, no coloured iris
-	for s in [-1.0, 1.0]:
-		var eye := Node3D.new()
-		eye.position = Vector3(s * 0.113, 0.357, 0.263)
-		_body.add_child(eye)
-		_eyes.append(eye)
-		_ball(eye, 0.070, Vector3.ZERO, _eye_mat(Color(0.98, 0.97, 0.95), 0.28))
-		var pupil := _ball(eye, 0.036, Vector3(0, 0.004, 0.058),
-			Army.plain(Color(0.05, 0.04, 0.06), 0.25))
-		pupil.scale = Vector3(0.82, 1.3, 0.55) # the tall oval pupil
-		var cl := _ball(eye, 0.011, Vector3(0.0, -0.018, 0.080),
-			Army.emissive(Color(1, 1, 1), 1.0))
-		cl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# ---- tuft: three tapered spikes in the contrasting tuft colour
-	var tuft_mat := Army.plain(tuft_col, 0.6)
-	for off in [Vector3(0, 0.597, 0), Vector3(0.095, 0.562, 0.03), Vector3(-0.095, 0.562, -0.03)]:
-		var spike := MeshInstance3D.new()
-		var tm := CylinderMesh.new()
-		tm.top_radius = 0.014
-		tm.bottom_radius = 0.047
-		tm.height = 0.15
-		tm.radial_segments = 10
-		spike.mesh = tm
-		spike.position = off
-		spike.rotation.z = -off.x * 2.2
-		spike.material_override = tuft_mat
-		_body.add_child(spike)
-	Army.label3d(self, "Puffle", Vector3(0, 0.84, 0), 56, Color(0.85, 0.80, 1.0), 0.005)
+	var loaded := false
+	var state := _state_for(model_key)
+	if state != null:
+		var doc := GLTFDocument.new()
+		var model := doc.generate_scene(state) as Node3D
+		if model != null:
+			_realize_meshes(model)
+			_body.add_child(model)
+			_fit_to_ground(model)
+			if body_col != Color.WHITE:
+				_tint(model, body_col)
+			loaded = true
+	var info: Array = MODELS.get(model_key, MODELS["puffle"])
+	var label := label_text if label_text != "" else String(info[1])
+	Army.label3d(self, label, Vector3(0, TARGET_HEIGHT + 0.22, 0), 56,
+		Color(0.85, 0.80, 1.0), 0.005)
 	set_meta("is_puffle", true)
-	set_meta("puffle_design", "puffle-rush-3d")
+	set_meta("puffle_real_model", true)
+	set_meta("puffle_model", model_key)
+	set_meta("model_loaded", loaded)
 
-func _eye_mat(c: Color, rough: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = rough
-	m.clearcoat_enabled = true
-	m.clearcoat = 0.4
-	m.clearcoat_roughness = 0.25
-	return m
+## When the game runs on the editor binary (as all the headless smoke and
+## capture runs do), GLTFDocument.generate_scene returns editor-only
+## ImporterMeshInstance3D nodes, which never draw in a running game.
+## Convert each one to a plain MeshInstance3D (same name, transform, skin
+## and skeleton path) so the model renders everywhere. In an exported
+## build the nodes already are MeshInstance3D and this is a no-op.
+func _realize_meshes(node: Node) -> void:
+	for child in node.get_children():
+		_realize_meshes(child)
+	if node is ImporterMeshInstance3D:
+		var imi := node as ImporterMeshInstance3D
+		var importer_mesh := imi.get_mesh()
+		if importer_mesh == null:
+			return
+		var mi := MeshInstance3D.new()
+		mi.name = imi.name
+		mi.transform = imi.transform
+		mi.mesh = importer_mesh.get_mesh()
+		mi.skin = imi.get_skin()
+		mi.skeleton = imi.get_skeleton_path()
+		mi.cast_shadow = imi.cast_shadow
+		mi.visible = imi.visible
+		var parent := imi.get_parent()
+		if parent != null:
+			var idx := imi.get_index()
+			parent.remove_child(imi)
+			parent.add_child(mi)
+			parent.move_child(mi, idx)
+			imi.queue_free()
+
+## Scale the model so it stands TARGET_HEIGHT tall, centred on x/z, with
+## its lowest point exactly on y=0 — whatever units the source file used.
+func _fit_to_ground(model: Node3D) -> void:
+	var aabb := _combined_aabb(model, model)
+	if aabb.size.y <= 0.0:
+		return
+	var s := TARGET_HEIGHT / aabb.size.y
+	model.scale = Vector3.ONE * s
+	var c := aabb.get_center()
+	model.position = Vector3(-c.x * s, -aabb.position.y * s, -c.z * s)
+
+func _combined_aabb(root: Node, node: Node) -> AABB:
+	var out := AABB()
+	var first := true
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		out = _transform_to(root, mi) * mi.get_aabb()
+		first = false
+	for child in node.get_children():
+		var sub := _combined_aabb(root, child)
+		if sub.size != Vector3.ZERO:
+			if first:
+				out = sub
+				first = false
+			else:
+				out = out.merge(sub)
+	return out
+
+func _transform_to(root: Node, node: Node) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+## Multiply the model's own materials by a colour — Puffle Rush's skin
+## system, reused for Armyverse's per-type colour variants.
+func _tint(model: Node, col: Color) -> void:
+	if model is MeshInstance3D:
+		var mi := model as MeshInstance3D
+		if mi.mesh != null:
+			for s in mi.mesh.get_surface_count():
+				var mat := mi.get_surface_override_material(s)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(s)
+				if mat is BaseMaterial3D:
+					var dup := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					dup.albedo_color = col
+					mi.set_surface_override_material(s, dup)
+	for child in model.get_children():
+		_tint(child, col)
 
 ## Captures hold the puffle still, facing front.
 func hold_still() -> void:

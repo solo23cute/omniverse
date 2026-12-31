@@ -28,6 +28,30 @@ class Ctx:
 	var lamp_xf: Array[Transform3D] = []
 	var bulb_xf: Array[Transform3D] = []
 	var crystal_xf: Array[Transform3D] = []
+	# nature pass (see nature.gd): species tree parts, flushed as
+	# world MultiMeshes in main.gd alongside the sets above
+	var nat_trunk: Array[Transform3D] = []
+	var nat_branch: Array[Transform3D] = []
+	var nat_canopy_a: Array[Transform3D] = [] # oak green, mid
+	var nat_canopy_b: Array[Transform3D] = [] # oak green, light
+	var nat_canopy_c: Array[Transform3D] = [] # mangrove green, flat blobs
+	var nat_pine: Array[Transform3D] = []     # conifer tiers
+	var nat_snow: Array[Transform3D] = []     # snow caps + drifts
+	var nat_frond: Array[Transform3D] = []    # palm fronds
+	var nat_scrub: Array[Transform3D] = []    # desert scrub puffs
+	var nat_dead: Array[Transform3D] = []     # bare grey wood (dead trees, scrub twigs)
+	var nat_alien_trunk: Array[Transform3D] = []
+	var nat_glow_a: Array[Transform3D] = []   # emissive cyan crowns
+	var nat_glow_b: Array[Transform3D] = []   # emissive magenta crowns
+	var nat_stem: Array[Transform3D] = []     # mushroom stems
+	var nat_cap: Array[Transform3D] = []      # emissive mushroom caps
+	var nat_rock: Array[Transform3D] = []
+	var nat_reed: Array[Transform3D] = []     # pond-edge reeds
+	var nat_tuft: Array[Transform3D] = []     # grass/fern tufts
+	var ponds: Array = []        # {pos, radius, district_id, kind}
+	var forests: Array = []      # district ids carrying a grove
+	var nature_trees: int = 0
+	var nature_glow_trees: int = 0
 	# per-district unique ground/road materials + flags, for the weather
 	# system: {district_id, ground: Material, roads: Array, low: bool}
 	var surfaces: Array = []
@@ -132,7 +156,7 @@ static func build(parent: Node, d: Dictionary, ctx: Ctx, types: Dictionary) -> v
 	root.add_child(body)
 
 	_build_ground(root, body, d, ctx, rng)
-	_build_roads(root, d, ctx)
+	_build_roads(root, body, d, ctx)
 	_build_district_sign(root, d)
 	var plots := [Vector2(-22, -22), Vector2(22, -22), Vector2(-22, 22), Vector2(22, 22),
 		Vector2(-50, -22), Vector2(50, -22), Vector2(-50, 22), Vector2(50, 22),
@@ -145,6 +169,7 @@ static func build(parent: Node, d: Dictionary, ctx: Ctx, types: Dictionary) -> v
 			kind = "gym" # the Bear Den Gym anchors the starter district
 		_build_building(root, body, ctx, d, types, plots[i], kind, i, rng)
 	_build_trees(root, ctx, d, rng)
+	ArmyNature.build(root, ctx, d, rng)
 	_build_lamps(ctx, center, d)
 	DistrictSignatures.build(root, body, ctx, d, rng)
 	_build_flavor_props(root, body, d, rng)
@@ -177,7 +202,7 @@ static func _build_ground(root: Node, body: StaticBody3D, d: Dictionary, ctx: Ct
 		Army.box(root, Vector3(154, 0.1, 154), Vector3(0, -0.16, 0),
 			Army.walk_mat(Color(0.85, 0.76, 0.55), Vector3(30, 30, 30)))
 
-static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
+static func _build_roads(root: Node, body: StaticBody3D, d: Dictionary, ctx: Ctx) -> void:
 	# UNIQUE materials per district — the flood fix. The old build shared
 	# two cached asphalt materials across all 49 districts, so storm mode
 	# turned every road on the map into a mirror at once (Westside's
@@ -205,11 +230,31 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 	# centre cross avenues
 	Army.box(root, Vector3(12, 0.06, 150), Vector3(0, -0.035, 0), road_mat)
 	Army.box(root, Vector3(150, 0.06, 12), Vector3(0, -0.035, 0), road_mat_v)
+	# GROUND-COLLISION FIX (Solo, 2026-12-30): the road slabs used to
+	# carry NO colliders, so feet stood on the district ground plane
+	# 5 mm under the asphalt. Every road now gets a collider whose top
+	# is EXACTLY the visible surface (-0.005).
+	Army.collide(body, Vector3(8, 0.1, 150), Vector3(-71, -0.055, 0))
+	Army.collide(body, Vector3(8, 0.1, 150), Vector3(71, -0.055, 0))
+	Army.collide(body, Vector3(150, 0.1, 8), Vector3(0, -0.055, -71))
+	Army.collide(body, Vector3(150, 0.1, 8), Vector3(0, -0.055, 71))
+	Army.collide(body, Vector3(12, 0.1, 150), Vector3(0, -0.055, 0))
+	Army.collide(body, Vector3(150, 0.1, 12), Vector3(0, -0.055, 0))
 	# sidewalks flanking the cross (walk_mat: matte, same fix as the roads)
 	var walk := Army.walk_mat(Color(0.75, 0.72, 0.70), Vector3(1.2, 30, 1.2))
 	for s in [-1.0, 1.0]:
 		Army.box(root, Vector3(2.6, 0.16, 150), Vector3(s * 7.4, 0.06, 0), walk)
 		Army.box(root, Vector3(150, 0.16, 2.6), Vector3(0, 0.06, s * 7.4), walk)
+	# GROUND-COLLISION FIX: the sidewalk slabs were visual-only — feet
+	# sank the full 0.15 m curb height THROUGH the concrete to the
+	# ground plane below (Solo: "the legs are going under the
+	# concrete"). Colliders now top out exactly at the visible
+	# sidewalk surface (0.14); the 0.15 m step up from road/grass is a
+	# real curb, climbed by the controllers' step-up assist.
+	Army.collide(body, Vector3(2.6, 0.1, 150), Vector3(-7.4, 0.09, 0))
+	Army.collide(body, Vector3(2.6, 0.1, 150), Vector3(7.4, 0.09, 0))
+	Army.collide(body, Vector3(150, 0.1, 2.6), Vector3(0, 0.09, -7.4))
+	Army.collide(body, Vector3(150, 0.1, 2.6), Vector3(0, 0.09, 7.4))
 	# dashed centre lines on the cross (ride on the lowered avenue tops)
 	var dash := Army.plain(Color(0.85, 0.82, 0.70), 0.6)
 	for i in range(-16, 17):
@@ -222,6 +267,9 @@ static func _build_roads(root: Node, d: Dictionary, ctx: Ctx) -> void:
 		# (top a hair above the ground surface too — same sinking fix)
 		Army.box(root, Vector3(64, 0.05, 44), Vector3(38, -0.03, 40),
 			Army.road_mat(Color(0.6, 0.6, 0.62), Vector3(10, 8, 10)))
+		# GROUND-COLLISION FIX: the lot was visual-only (feet sank to
+		# the ground plane); collider top flush with its surface.
+		Army.collide(body, Vector3(64, 0.1, 44), Vector3(38, -0.055, 40))
 
 static func _build_district_sign(root: Node, d: Dictionary) -> void:
 	var accent := Army.col(d.get("look", {}).get("accent"), Color(0.4, 0.8, 1.0))

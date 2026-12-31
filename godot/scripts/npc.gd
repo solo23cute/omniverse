@@ -35,6 +35,8 @@ func _ready() -> void:
 	_rng.randomize()
 	collision_layer = 4
 	collision_mask = 1 | 2
+	# GROUND-COLLISION FIX (Solo, 2026-12-30): same snap as the player.
+	floor_snap_length = 0.30
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.32
@@ -120,4 +122,28 @@ func _physics_process(delta: float) -> void:
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
 		if anim and anim.current_animation != "Walk":
 			anim.play("Walk")
+	_grounded_move()
+
+## Step-up assist, same as the player's (see player.gd for the full
+## story): without it an NPC bonks on the sidewalk curb and never
+## reaches its next waypoint.
+const STEP_HEIGHT := 0.30
+
+func _grounded_move() -> void:
+	var intent := velocity
+	var start := global_position
+	var was_floor := is_on_floor()
+	var want := Vector3(intent.x, 0.0, intent.z) * get_physics_process_delta_time()
 	move_and_slide()
+	if not was_floor or want.length() < 0.002 or not is_on_wall():
+		return
+	var got := Vector3(global_position.x - start.x, 0.0, global_position.z - start.z)
+	if got.length() >= want.length() * 0.8:
+		return
+	global_position = start
+	velocity = intent
+	move_and_collide(Vector3.UP * STEP_HEIGHT)
+	velocity = intent
+	move_and_slide()
+	velocity.x = intent.x
+	velocity.z = intent.z
