@@ -183,7 +183,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -1.0
 	match mode:
 		"traffic":
-			_drive_traffic(delta)
+			# traffic will not drive into a flooded street (event water only)
+			if GameState.flood_height_at(global_position) > 0.55:
+				speed = move_toward(speed, 0.0, 20.0 * delta)
+				velocity.x = 0.0
+				velocity.z = 0.0
+				move_and_slide()
+			else:
+				_drive_traffic(delta)
 		"player":
 			_drive_player(delta)
 		_:
@@ -223,6 +230,16 @@ func _drive_traffic(delta: float) -> void:
 	_apply_drive(delta, steer)
 
 func _drive_player(delta: float) -> void:
+	# flood water: a driven car bogs down in deep event water and stalls
+	# past wading depth (hurricane events only — roads are dry otherwise)
+	var flood := GameState.flood_height_at(global_position)
+	var cap := max_speed
+	if flood > 0.05:
+		cap = max_speed * clampf(1.0 - flood * 0.55, 0.0, 1.0)
+		if flood > 1.15:
+			cap = 0.0
+			if absf(speed) > 0.5 and Engine.get_physics_frames() % 240 == 0:
+				GameState.emit_toast("🚗 The engine flooded out! Wait for the water to drop.", "bad")
 	var throttle := 0.0
 	var steer := 0.0
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
@@ -239,7 +256,7 @@ func _drive_player(delta: float) -> void:
 	if braking:
 		speed = move_toward(speed, 0.0, 34.0 * delta)
 	elif throttle > 0.05:
-		speed = move_toward(speed, max_speed * throttle, accel * delta)
+		speed = move_toward(speed, cap * throttle, accel * delta)
 	elif throttle < -0.05:
 		speed = move_toward(speed, -8.0, accel * 0.7 * delta)
 	else:

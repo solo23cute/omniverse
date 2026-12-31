@@ -230,12 +230,12 @@
    "status": "planned"
   },
   {
-   "armyverse": "Hero/empire/vigilante/president/mafia paths; hero & takeover counters exist.",
+   "armyverse": "Live a whole life and choose your path: family, real jobs, criminal empire, run for PRESIDENT (campaign path), mafia leader, world ruler, alien takeover, space travel, hero/vigilante/superhero paths, and named careers like ANIMAL TAMER (pet system) and DOCTOR (working hospital). Then REBIRTH WITH MEMORY: you are reborn remembering your past life and the things you've done, so you can change them and improve them in the new life — memory echoes carry across lives. Vision recorded in Solo's framing; not built yet.",
    "from": "GTA 5 + Solo",
    "id": "life_paths",
    "name": "Multiple life paths + rebirth",
    "priority": "P1",
-   "status": "partial"
+   "status": "planned"
   },
   {
    "armyverse": "Loud vs Smart approach, setups, NPC crew skill vs cut %, payout split.",
@@ -332,6 +332,174 @@
    "status": "partial",
    "priority": "P1",
    "armyverse": "Q button cycles Auto/HD/Mobile (auto = HD on capable devices incl. high-density phones). HD: pixelRatio 2, 2048 shadows; Mobile: 1.5/1024 for a stable frame rate and sharp phone UI. Real photo textures + real human models + lighting = 'real style' at our scale, NOT AAA photorealism. Higher-res texture sets planned for the PC build."
+  },
+  {
+   "armyverse": "Rebirth keeps your memories: past-life deeds echo into the new life and unlock different choices. Supersedes any 'forget everything' wording.",
+   "from": "Solo",
+   "id": "rebirth_memory",
+   "name": "Rebirth with memory",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A named career/life path built on the pet system: 22 animal species + puffle pets (Armyverse gets puffles as pets only). Tame, train and work with animals across the world.",
+   "from": "Solo",
+   "id": "animal_tamer_path",
+   "name": "Animal tamer life path",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "An enterable, working hospital: visit friends and patients there; DOCTOR career — become the doctor and treat patients. Clinic building types are the seed.",
+   "from": "Solo",
+   "id": "working_hospital",
+   "name": "Working hospital + doctor path",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The world is multiple cities/places in one continuous world of regions; driving between them seamlessly is the framing for all map growth. Mainland driving exists today.",
+   "from": "Solo",
+   "id": "intercity_travel",
+   "name": "Travel between cities",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Airports, and airplanes you can fly — and steal — to travel between places. Space travel/other planets already exist as portal districts.",
+   "from": "Solo",
+   "id": "air_travel",
+   "name": "Airports + flyable planes",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Own a restaurant and other businesses and actually run them (staff, stock, prices, customers) — beyond the current buy + income. Business counter + shops + income exist.",
+   "from": "Solo",
+   "id": "own_and_run_businesses",
+   "name": "Own AND RUN businesses",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Rob registers, safes and stock in businesses, with wanted heat — beyond the single bank-robbery action that exists today.",
+   "from": "Solo",
+   "id": "rob_businesses",
+   "name": "Rob businesses",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Plan heists in steps — scout, choose Loud vs Smart, pick an NPC crew, run setups, split the payout — beyond the single bank-robbery action.",
+   "from": "Solo + GTA 5",
+   "id": "planned_heists",
+   "name": "Planned multi-step heists",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Liberty Coast's elevated line rebuilt as a real structure (columns, bracing, track bed, ties, rails) with a working 3-car train, Liberty West <-> Liberty East. Board while it dwells at a station, ride, alight. Stations are places: station house, ticket machines, fare gates, benches, signage, switchback ramp, canopied platform.",
+   "from": "Detail pass",
+   "id": "rideable_el_train",
+   "name": "Rideable elevated train (the El)",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "First underground line: street entrances (stairwell, red globe lamp, sign), tiled underground halls with platforms/columns/ads, rideable subway train, same board/ride/alight flow as the El. One solid line; a network is planned expansion.",
+   "from": "Detail pass",
+   "id": "subway_line_a",
+   "name": "Subway — A line (Centro <-> Liberty Coast)",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "Foundation: scheduler + debug triggers (F6 hurricane, F7 tornado) + long natural timer; alert pipeline (car radio interrupt, HUD banner, scanner/social feed); flood-water system for low districts; NPC/traffic evacuation. Warnings come with lead time; flooding is an event, never a default texture.",
+   "from": "Solo",
+   "id": "world_events_system",
+   "name": "Real-world events system",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "Warning -> driving rain/wind -> water genuinely rises in low districts (coast, Mangrove Flats, Causeway approaches, Liberty docks); Causeway impassable at peak; cars bog/stall in deep water; NPCs evacuate -> all-clear, water recedes.",
+   "from": "Solo",
+   "id": "event_hurricane",
+   "name": "Hurricane with coastal flooding",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "Warning + sirens -> visible funnel touches down in the basin with spinning debris and shoving wind -> all-clear.",
+   "from": "Solo",
+   "id": "event_tornado",
+   "name": "Tornado in open country",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "Planned events on the same foundation: heat wave, northern snow/blizzard, wildfire smoke in the dry hills, earthquake, city blackout, parade/festival.",
+   "from": "Solo",
+   "id": "event_catalog_planned",
+   "name": "Event catalog (planned)",
+   "priority": "P3",
+   "status": "planned"
+  },
+  {
+   "armyverse": "Standing principle: 'we're building a world — it's No Limits.' Districts draw character from real places worldwide, implemented originally (old-town market row in Casco Viejo, neon blades in Neon Reach, Mediterranean pastel waterfront in Playa Sol/Los Cayos, desert adobe in the west, harbour sheds in Los Muelles, downtown setbacks + plaza in Centro, tenement balconies in Liberty). No copied maps or designs.",
+   "from": "Solo",
+   "id": "world_flavor",
+   "name": "World flavour principle",
+   "priority": "P1",
+   "status": "partial"
+  },
+  {
+   "armyverse": "Every district owns its ground/road materials; roads glisten only while that district is actually raining, during an event overhead, or where flood water stands. Dry districts (Westside above all) stay dry under a clear sky.",
+   "from": "Detail pass",
+   "id": "per_district_wetness",
+   "name": "Wet look only where it makes sense",
+   "priority": "P0",
+   "status": "have"
+  },
+  {
+   "armyverse": "Animated world-space water shader (waves, fresnel sky reflection, crest sparkle) for the ocean, Mangrove channels, harbour and plaza fountain; murky animated sheets for event flood water.",
+   "from": "Detail pass",
+   "id": "animated_water",
+   "name": "Water that looks like water",
+   "priority": "P1",
+   "status": "have"
+  },
+  {
+   "armyverse": "Signature ORIGIN in the character creator: an original half-demon young man whose blue-flame power sleeps in a sealed sword; drawing the sword unleashes the flames (the sword seals his POWER, not what he is). WORLD RULE: demons are KNOWN in this world — no masquerade, no hiding; he lives openly as a demon among humans, they know what he is and are NOT afraid of him, and he can have a family and a full life like anyone else. His tension is never secrecy about being a demon — it is his double life and his brother. Torn between a normal life and hunting demons. Solo's framing: 'Half hero, half demon, and half crazy.' His starting life is a working UNDERTAKER (funeral home in Casco Viejo — a real life-sim job and his cover), and underneath he is the CRIMINAL UNDERTAKER: the one the underworld calls when someone dies, burying their dead and their secrets with them — his natural tie into gangs, mafia and heists. The origin is a starting identity, NOT a class lock: he can take any job or career in the world (doctor, driver, president, mafia — the whole list). Name Ciro Ferreira, 'the Blue Undertaker', and his sword Vela, the Candle Sword — APPROVED by Solo (Dec 25). The backstory remains a PROPOSAL for Solo. QUALITY REQUIREMENT (Solo): when the twins are modeled they must look like real, realistic people — real proportions, detailed faces, real hair (blue streaks included) — NOT cartoonish or blocky; same bar as the detailed-models pass, twins held to it first. Full sheet: docs/MAIN-CHARACTER.md.",
+   "from": "Solo",
+   "id": "blue_flame_heir_origin",
+   "name": "Main character: Blue-Flame Heir origin (undertaker's double life)",
+   "priority": "P1",
+   "status": "planned"
+  },
+  {
+   "armyverse": "A story thread anchored on the main character: strange blue-flame incidents surface across the world (dock fires that burn blue, graveyard lights, sightings) and the scanner/social layer reacts in-world, through the same channels as the events system. Some incidents are his; some belong to something else with blue fire. The thread keeps finding him whatever life path he is living.",
+   "from": "Solo",
+   "id": "demon_incidents_thread",
+   "name": "Demon-incidents thread (blue-flame incidents)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The main character's TWIN BROTHER is the game's secondary main character — and the twin is the REAL criminal. The brothers are IDENTICAL twins (same face), so witnesses, cameras and cops cannot tell them apart: the undertaker's underworld work is tangled in his brother's crimes (he buries what his brother leaves behind), and the world suspects the WRONG twin — the respectable undertaker takes the heat for the criminal twin. The only visual tells: the MAIN CHARACTER has the LONG HAIR with BLUE STREAKS in it (the blue is his demon part showing — a visible sign of his open demon nature), while the TWIN has the GLASSES and no blue streaks (his demon side is hidden); otherwise they differ by manner/style and by nature — Ciro's demon side is open, while THE TWIN IS A DEMON WHO DOESN'T KNOW HE IS ONE: his power has been hidden/sealed away for years, even from himself, while he lives as a human criminal. His awakening/reveal is a major story beat (reveal mechanics are a PROPOSAL for Solo). The misdirection is the pair's core story engine and anchors lead-switching / the duo system. Single-player only. Name Rio Ferreira — APPROVED by Solo (Dec 25; renamed from the proposed Ruy). The twin's other specifics are PROPOSALS for Solo to approve.",
+   "from": "Solo",
+   "id": "twin_brother",
+   "name": "The twin — secondary main character (the real criminal)",
+   "priority": "P2",
+   "status": "planned"
+  },
+  {
+   "armyverse": "The main character's friend circle is DEMONKIND: all different kinds of demons (original designs) as his friends, allies and informants — a demon social network alongside the human world, feeding the demon-incidents thread and giving the half-demon origin its own social layer. Proposed examples: a grave-digger imp, a lantern demon, a tide demon at Los Muelles, an ash-cat demon in the hearse. Specific demon friends are PROPOSALS for Solo to approve.",
+   "from": "Solo",
+   "id": "demon_friend_circle",
+   "name": "Demon friend circle",
+   "priority": "P2",
+   "status": "planned"
   }
  ],
  "game": "Armyverse: No Limits",

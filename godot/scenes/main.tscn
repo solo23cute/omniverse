@@ -1,6 +1,56 @@
-[gd_scene load_steps=2 format=3 uid="uid://b1armyverse01"]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/city_builder.gd" id="1_city"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/vehicle_world.gd" id="5_vehicles"]
+[ext_resource type="Script" path="res://scripts/interior_manager.gd" id="6_interiors"]
+[ext_resource type="Script" path="res://scripts/character_visuals.gd" id="7_visuals"]
 
-[node name="Main" type="Node3D"]
-script = ExtResource("1_main")
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.36
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.36
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Material_player"]
+albedo_color = Color(0.16, 0.62, 0.82, 1)
+roughness = 0.72
+
+[node name="OMNIVERSE3D" type="Node3D"]
+script = ExtResource("1_city")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1.05, 24)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape_player")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_player")
+surface_material_override/0 = SubResource("Material_player")
+
+[node name="CharacterVisuals" type="Node3D" parent="Player"]
+script = ExtResource("7_visuals")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 1.45, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+rotation = Vector3(-0.22, 0, 0)
+spring_length = 6.0
+margin = 0.25
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+fov = 72.0
+
+[node name="VehicleWorld" type="Node3D" parent="."]
+script = ExtResource("5_vehicles")
+
+[node name="InteriorManager" type="Node3D" parent="."]
+script = ExtResource("6_interiors")

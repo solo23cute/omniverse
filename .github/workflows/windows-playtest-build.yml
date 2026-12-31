@@ -1,0 +1,63 @@
+name: Windows PC playtest build
+
+on:
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/windows-playtest-build.yml"
+  push:
+    branches:
+      - "**"
+    paths:
+      - "godot/**"
+      - ".github/workflows/windows-playtest-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-playtest-build:
+    name: Export Windows development build
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Install Godot 4.4.1 and Windows export templates
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+
+      - name: Import project resources
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot/Godot_v4.4.1-stable_win64_console.exe"
+          if (-not (Test-Path $godot)) { throw "Godot console executable not found: $godot" }
+          & $godot --headless --editor --path godot --quit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Export Windows playtest executable
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot/Godot_v4.4.1-stable_win64_console.exe"
+          $output = Join-Path $env:GITHUB_WORKSPACE "builds/windows/Armyverse-No-Limits.exe"
+          New-Item -ItemType Directory -Force -Path (Split-Path $output) | Out-Null
+          if (-not (Test-Path $godot)) { throw "Godot console executable not found: $godot" }
+          & $godot --headless --path godot --export-debug "Windows Desktop" $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path $output)) {
+            Write-Error "Expected export missing: $output"
+            Get-ChildItem -Path . -Filter *.exe -Recurse | Select-Object -ExpandProperty FullName
+            exit 1
+          }
+
+      - name: Upload Windows playtest build
+        uses: actions/upload-artifact@v6
+        with:
+          name: armyverse-windows-playtest
+          path: builds/windows/Armyverse-No-Limits.exe
+          if-no-files-found: error
+          retention-days: 14
